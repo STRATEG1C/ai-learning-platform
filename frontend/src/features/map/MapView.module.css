@@ -1,33 +1,52 @@
-.panel {
-  display: grid;
-  justify-items: center;
-  gap: var(--space-4);
-  text-align: center;
+.map {
+  inline-size: 100%;
+  max-inline-size: 55rem;
+  margin-inline: auto;
 }
 
 .title {
   margin: 0;
 }
 
-.art {
-  inline-size: 100%;
-  max-inline-size: 20rem;
+/*
+ * The measured box. Its height is set from the projection once the width is known. Until then
+ * the skeleton uses the same formula in CSS, so the page below does not jump.
+ */
+.stage {
+  position: relative;
+  container-type: inline-size;
+  overflow-x: clip;
+  border-radius: var(--radius-lg);
+  /* An art layer is wider than this for a frame only while the page is resized. */
+  direction: ltr;
 }
 
-.path {
-  fill: none;
-  stroke: var(--color-route);
-  stroke-dasharray: 6 6;
-  stroke-linecap: round;
-  stroke-width: 3;
+/* sy = max(width / 1000, 0.55), so height = total units * max(width, 550px) / 1000. */
+.skeleton {
+  block-size: calc(max(100cqi, 550px) * var(--total-units) / 1000);
+  background: var(--color-surface);
+  border-radius: var(--radius-lg);
 }
 
-.dot {
-  fill: var(--color-accent);
-}
-
-.text {
+.sections,
+.nodes {
   margin: 0;
-  color: var(--color-text-muted);
-  font-size: var(--text-lg);
+  padding: 0;
+  list-style: none;
+}
+
+.sections {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.section {
+  position: absolute;
+  inset-inline: 0;
+}
+
+.nodes {
+  position: absolute;
+  inset: 0;
 }

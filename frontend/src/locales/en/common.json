@@ -224,9 +224,15 @@
     }
   },
   "map": {
-    "title": "World map",
-    "text": "The world map is being drawn. Use the list for now.",
-    "showList": "Show list"
+    "title": "Course map",
+    "openLesson": "Open lesson",
+    "openBoss": "Open boss level",
+    "backToLesson": "Back to your lesson",
+    "card": {
+      "duration": "Duration",
+      "xp": "XP",
+      "status": "Status"
+    }
   },
   "list": {
     "title": "All lessons",
@@ -246,5 +252,11 @@
     "durationShort": "{{count}} min",
     "xpPartial": "{{xp}} / {{max}} XP",
     "xpDone": "{{xp}} XP"
+  },
+  "lessonLabel": {
+    "lesson": "Lesson {{id}}: {{title}}",
+    "boss": "Boss level {{id}}: {{title}}",
+    "score": "{{correct}} of {{total}}",
+    "xpPartial": "{{xp}} of {{max}} XP"
   }
 }

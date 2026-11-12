@@ -5,7 +5,14 @@ import { i18n } from '@/i18n';
 import { EMPTY_PROGRESS } from '@/domain/progress';
 import { useProgressStore } from '@/features/progress/progressStore';
 import { useSettingsStore } from '@/features/settings/settingsStore';
-import { DEFAULT_VIEWPORT_WIDTH, installMatchMedia, setViewportWidth } from '@/test/matchMedia';
+import { installIntersectionObserver } from '@/test/intersectionObserver';
+import {
+  DEFAULT_VIEWPORT_WIDTH,
+  installMatchMedia,
+  setHoverCapable,
+  setViewportWidth,
+} from '@/test/matchMedia';
+import { installResizeObserver, resetObservedWidth } from '@/test/resizeObserver';
 
 // jsdom has no layout, so scrolling does nothing there. Tests that care replace these mocks.
 window.scrollTo = vi.fn();
@@ -13,6 +20,11 @@ Element.prototype.scrollIntoView = vi.fn();
 
 // jsdom has no matchMedia. This one follows setViewportWidth(), a desktop width by default.
 installMatchMedia();
+
+// jsdom has no layout, so these observers are mocks: every element is 880px wide, and
+// nothing is "on screen" unless a test says so (see test/resizeObserver.ts, intersectionObserver.ts).
+installResizeObserver();
+installIntersectionObserver();
 
 // jsdom has no <dialog>.showModal(). This minimal version is enough for our ConfirmDialog.
 HTMLDialogElement.prototype.showModal ??= function showModal(this: HTMLDialogElement) {
@@ -26,6 +38,8 @@ HTMLDialogElement.prototype.close ??= function close(this: HTMLDialogElement) {
 
 beforeEach(async () => {
   setViewportWidth(DEFAULT_VIEWPORT_WIDTH);
+  setHoverCapable(true);
+  resetObservedWidth();
   useSettingsStore.setState({
     theme: 'system',
     locale: null,

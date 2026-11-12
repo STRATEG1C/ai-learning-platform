@@ -10,10 +10,17 @@ interface Subscription {
 }
 
 let width = DEFAULT_VIEWPORT_WIDTH;
+/** A mouse by default. Touch screens say `(hover: none)`. */
+let hoverCapable = true;
 const subscriptions = new Set<Subscription>();
 
-/** Understands `(min-width: Npx)` and `(max-width: Npx)`, alone or joined with `and`. */
+/**
+ * Understands `(min-width: Npx)` and `(max-width: Npx)`, alone or joined with `and`, and
+ * `(hover: hover)` / `(hover: none)` (see `setHoverCapable`).
+ */
 function evaluate(query: string): boolean {
+  if (/\(hover:\s*hover\)/.test(query)) return hoverCapable;
+  if (/\(hover:\s*none\)/.test(query)) return !hoverCapable;
   const conditions = [...query.matchAll(/\((min|max)-width:\s*([\d.]+)px\)/g)];
   if (conditions.length === 0) return false; // e.g. prefers-reduced-motion
   return conditions.every(([, kind, value]) =>
@@ -51,6 +58,16 @@ export function installMatchMedia(): void {
  */
 export function setViewportWidth(px: number): void {
   width = px;
+  notify();
+}
+
+/** Pretends the device has a mouse (`true`, the default) or only touch (`false`). */
+export function setHoverCapable(value: boolean): void {
+  hoverCapable = value;
+  notify();
+}
+
+function notify(): void {
   for (const subscription of [...subscriptions]) {
     const matches = evaluate(subscription.query);
     if (matches === subscription.matches) continue;

@@ -17,6 +17,14 @@
   --color-route-done: #306998;
   --color-focus: #0b5fff;
 
+  /* Map */
+  --map-path-bed: rgb(93 82 64 / 0.22);
+  --map-node-shadow: rgb(43 36 23 / 0.38);
+  --map-halo: #306998;
+  --map-on-accent: #ffffff;
+  --map-star: #f2b01e;
+  --map-star-ink: #5a3b00;
+
   /* Biomes */
   --biome-meadow-bg: #dff0c8;
   --biome-meadow-fg: #1f3d17;
@@ -148,6 +156,14 @@
     --biome-castle-fg: #efd9de;
     --biome-castle-accent: #e0708f;
 
+    /* Map */
+    --map-path-bed: rgb(0 0 0 / 0.3);
+    --map-node-shadow: rgb(0 0 0 / 0.6);
+    --map-halo: #ffd166;
+    --map-on-accent: #1c1a17;
+    --map-star: #ffd166;
+    --map-star-ink: #3b2a00;
+
     /* Code */
     --code-bg: #1a1814;
     --code-fg: #f1eadb;
@@ -213,6 +229,14 @@
   --biome-castle-bg: #36232b;
   --biome-castle-fg: #efd9de;
   --biome-castle-accent: #e0708f;
+
+  /* Map */
+  --map-path-bed: rgb(0 0 0 / 0.3);
+  --map-node-shadow: rgb(0 0 0 / 0.6);
+  --map-halo: #ffd166;
+  --map-on-accent: #1c1a17;
+  --map-star: #ffd166;
+  --map-star-ink: #3b2a00;
 
   /* Code */
   --code-bg: #1a1814;

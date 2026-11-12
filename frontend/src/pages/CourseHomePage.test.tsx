@@ -18,7 +18,7 @@ async function openHome(path = '/en') {
 
 const card = () => screen.getByRole('region', { name: /Continue the course|You completed/ });
 const isListShown = () => screen.queryByRole('heading', { name: 'All lessons' }) !== null;
-const isMapShown = () => screen.queryByText(/world map is being drawn/i) !== null;
+const isMapShown = () => screen.queryByRole('heading', { name: 'Course map' }) !== null;
 
 describe('CourseHomePage progress', () => {
   it('shows the course progress, rounded down', async () => {
@@ -74,7 +74,7 @@ describe('Continue card', () => {
 });
 
 describe('view switch', () => {
-  it('shows the map placeholder when nothing says otherwise', async () => {
+  it('shows the map when nothing says otherwise', async () => {
     await openHome();
     expect(isMapShown()).toBe(true);
     expect(isListShown()).toBe(false);
@@ -125,14 +125,5 @@ describe('view switch', () => {
     await screen.findByRole('heading', { level: 2, name: 'All lessons' });
     expect(router.state.location.search).toBe('?view=list&x=1');
     expect(router.state.historyAction).toBe('REPLACE');
-  });
-
-  it('shows the list from the "Show list" button in the map placeholder', async () => {
-    const user = userEvent.setup();
-    const { router } = await openHome();
-    await user.click(screen.getByRole('button', { name: 'Show list' }));
-    expect(isListShown()).toBe(true);
-    expect(router.state.location.search).toBe('?view=list');
-    expect(useSettingsStore.getState().preferredView).toBe('list');
   });
 });

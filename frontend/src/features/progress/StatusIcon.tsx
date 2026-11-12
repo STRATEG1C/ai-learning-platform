@@ -11,14 +11,23 @@ const KEYS = {
   completed: 'status.completed',
 } as const;
 
-/** An empty, half or checked circle. The status text is read by screen readers only. */
-export function StatusIcon({ status }: { status: LessonStatus }) {
+/**
+ * An empty, half or checked circle. The status text is read by screen readers only.
+ * With `hideText` the icon is pure decoration, for places that already say the status.
+ */
+export function StatusIcon({
+  status,
+  hideText = false,
+}: {
+  status: LessonStatus;
+  hideText?: boolean;
+}) {
   const { t } = useTranslation();
   const Icon = ICONS[status];
   return (
     <span className={styles.icon} data-status={status}>
       <Icon size="100%" aria-hidden="true" />
-      <VisuallyHidden>{t(KEYS[status])}</VisuallyHidden>
+      {!hideText && <VisuallyHidden>{t(KEYS[status])}</VisuallyHidden>}
     </span>
   );
 }

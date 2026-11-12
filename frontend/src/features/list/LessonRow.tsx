@@ -6,6 +6,7 @@ import type { Biome, LessonMeta } from '@/domain/types';
 import { biomeStyle } from '@/features/lesson/biomeStyle';
 import { IdBadge } from '@/features/lesson/IdBadge';
 import { useLessonProgress, type LessonProgress } from '@/features/progress/hooks';
+import { useLessonLabel } from '@/features/progress/lessonLabel';
 import { StatusIcon } from '@/features/progress/StatusIcon';
 import styles from './LessonRow.module.css';
 
@@ -22,6 +23,7 @@ export function LessonRow({ lesson, biome, isCurrent }: LessonRowProps) {
   const locale = useContentLocale();
   const progress = useLessonProgress(lesson.id);
   const isBoss = lesson.type === 'boss';
+  const label = useLessonLabel(lesson, progress);
 
   return (
     <Link
@@ -31,6 +33,7 @@ export function LessonRow({ lesson, biome, isCurrent }: LessonRowProps) {
       data-boss={isBoss}
       data-current={isCurrent}
       data-status={progress.status}
+      aria-label={label}
       aria-current={isCurrent ? 'step' : undefined}
     >
       <StatusIcon status={progress.status} />

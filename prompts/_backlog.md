@@ -13,3 +13,5 @@ Items found in milestone reviews that haven't been scheduled yet. Each milestone
 | M5 review | The desktop header has only ~8–15px to spare at 768px. Re-check it when the profile page or new header items are added. | M7 |
 | M5 review | `devPreview.*` strings are in the production locale bundle. Move them to a separate i18n namespace loaded only by the dev page. | M7 |
 | M5 review | Horizontal overflow at phone widths happened twice and was only caught by manual screenshots. Add a Playwright smoke test that opens the main routes at 320px and 375px (with and without progress) and fails if `scrollWidth > innerWidth`. | M7 |
+| M6 review | The "You are here" pin is ~50px tall, so a current lesson at the minimum `y = 160` puts the pin under the section banner on phones. Raise the minimum node y to 220 (spec §4.3.1 and §4.3.4, `mapBounds.ts`, `content:check`, auto layout). | M7 |
+| M6 review | On phones a decoration (grass tuft) peeks out from under the first banner. Make the decoration keep-out area cover the banner's real pixel height. | M7 |

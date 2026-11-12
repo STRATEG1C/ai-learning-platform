@@ -1,0 +1,33 @@
+/* Shared by the decoration shapes. The wrapper sets --deco-fg / --deco-accent / --deco-bg. */
+.fg {
+  fill: var(--deco-fg);
+}
+
+.soft {
+  fill: var(--deco-fg);
+  fill-opacity: 0.4;
+}
+
+.ac {
+  fill: var(--deco-accent);
+}
+
+.light {
+  fill: var(--deco-bg);
+  fill-opacity: 0.75;
+}
+
+.line {
+  fill: none;
+  stroke: var(--deco-fg);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.accLine {
+  fill: none;
+  stroke: var(--deco-accent);
+  stroke-width: 3;
+  stroke-linecap: round;
+}

@@ -1,0 +1,221 @@
+/* A node's anchor is the point on the map: this item has no size, the button is centered on it. */
+.item {
+  --node-size: 52px;
+  --ring-gap: 8px;
+  position: absolute;
+  inline-size: 0;
+  block-size: 0;
+  pointer-events: none;
+}
+
+.item[data-boss='true'] {
+  --node-size: 68px;
+}
+
+/* Phones: still at least 44px, but small enough that a node at x = 80 stays on screen. */
+@media (max-width: 639px) {
+  .item {
+    --node-size: 48px;
+  }
+
+  .item[data-boss='true'] {
+    --node-size: 60px;
+  }
+}
+
+.node {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  translate: -50% -50%;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  inline-size: var(--node-size);
+  block-size: var(--node-size);
+  padding: 0;
+  background: var(--color-surface-raised);
+  border: 3px solid var(--biome-accent);
+  border-radius: var(--radius-full);
+  box-shadow: 0 4px 0 0 var(--map-node-shadow);
+  color: var(--color-text);
+  font-family: var(--font-heading);
+  font-size: var(--text-lg);
+  font-weight: 800;
+  line-height: 1;
+  text-decoration: none;
+  cursor: pointer;
+  pointer-events: auto;
+  transition:
+    transform var(--duration-fast) var(--ease-bounce),
+    box-shadow var(--duration-fast) var(--ease-bounce);
+}
+
+.node:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 0 0 var(--map-node-shadow);
+}
+
+/* The same "pressed" feel as Button. */
+.node:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 0 var(--map-node-shadow);
+}
+
+.node:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 6px;
+}
+
+.node[data-status='new'] .face,
+.node[data-status='in-progress'] .face {
+  color: var(--biome-fg);
+}
+
+.node[data-status='completed'] {
+  background: var(--biome-accent);
+  color: var(--map-on-accent);
+}
+
+.item[data-boss='true'] .node {
+  border-width: 4px;
+}
+
+.face {
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+/* The latest quiz score: a ring around the node, filled in clockwise. */
+.ring {
+  position: absolute;
+  inset: calc(var(--ring-gap) * -1);
+  border-radius: var(--radius-full);
+  background: conic-gradient(
+    var(--biome-accent) calc(var(--fraction) * 1turn),
+    var(--color-muted-node) 0
+  );
+  mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 4px));
+  pointer-events: none;
+}
+
+.halo {
+  position: absolute;
+  inset: -12px;
+  border: 3px solid var(--map-halo);
+  border-radius: var(--radius-full);
+  pointer-events: none;
+  animation: pulse 1.8s ease-out infinite;
+}
+
+@keyframes pulse {
+  from {
+    opacity: 0.9;
+    transform: scale(0.8);
+  }
+
+  to {
+    opacity: 0;
+    transform: scale(1.35);
+  }
+}
+
+.star {
+  position: absolute;
+  inset-block-start: -9px;
+  inset-inline-end: -9px;
+  display: grid;
+  place-items: center;
+  inline-size: 22px;
+  block-size: 22px;
+  background: var(--map-star);
+  border: 2px solid var(--color-surface-raised);
+  border-radius: var(--radius-full);
+  color: var(--map-star-ink);
+  pointer-events: none;
+}
+
+.caption {
+  position: absolute;
+  inset-block-start: calc(var(--node-size) / 2 + var(--ring-gap) + 4px);
+  inset-inline-start: 0;
+  translate: -50% 0;
+  padding-block: 1px;
+  padding-inline: var(--space-2);
+  background: var(--color-surface);
+  border-radius: var(--radius-full);
+  box-shadow: var(--shadow-sm);
+  color: var(--color-text);
+  font-family: var(--font-heading);
+  font-size: var(--text-xs);
+  font-weight: 800;
+  line-height: 1.4;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* "You are here": a pin that bobs, with a label under it. */
+.marker {
+  position: absolute;
+  inset-inline-start: 0;
+  inset-block-end: calc(var(--node-size) / 2 + var(--ring-gap) + 8px);
+  translate: -50% 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  pointer-events: none;
+  animation: bob 1.4s ease-in-out infinite alternate;
+}
+
+.pin {
+  display: block;
+  filter: drop-shadow(0 2px 0 var(--map-node-shadow));
+}
+
+.pinBody {
+  fill: var(--color-accent);
+  stroke: var(--color-surface-raised);
+  stroke-width: 1.5;
+}
+
+.pinStar {
+  fill: var(--color-accent-contrast);
+}
+
+.pill {
+  padding-block: 1px;
+  padding-inline: var(--space-2);
+  background: var(--color-accent);
+  border-radius: var(--radius-full);
+  color: var(--color-accent-contrast);
+  font-family: var(--font-heading);
+  font-size: var(--text-xs);
+  font-weight: 800;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+@keyframes bob {
+  to {
+    transform: translateY(-4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .halo {
+    animation: none;
+    opacity: 0.8;
+  }
+
+  .marker {
+    animation: none;
+  }
+
+  .node,
+  .node:hover,
+  .node:active {
+    transition: none;
+  }
+}

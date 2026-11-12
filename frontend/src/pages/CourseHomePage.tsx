@@ -18,7 +18,7 @@ export function CourseHomePage() {
       <CourseProgress />
       <ContinueCard />
       <ViewSwitch value={view} onChange={setView} />
-      {view === 'list' ? <ListView /> : <MapView onShowList={() => setView('list')} />}
+      {view === 'list' ? <ListView /> : <MapView />}
     </div>
   );
 }

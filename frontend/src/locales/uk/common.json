@@ -232,9 +232,15 @@
     }
   },
   "map": {
-    "title": "Карта світу",
-    "text": "Карту світу ще малюють. Поки що користуйся списком.",
-    "showList": "Показати список"
+    "title": "Карта курсу",
+    "openLesson": "Відкрити урок",
+    "openBoss": "Відкрити бос-рівень",
+    "backToLesson": "Повернутися до твого уроку",
+    "card": {
+      "duration": "Тривалість",
+      "xp": "XP",
+      "status": "Статус"
+    }
   },
   "list": {
     "title": "Усі уроки",
@@ -256,5 +262,11 @@
     "durationShort": "{{count}} хв",
     "xpPartial": "{{xp}} / {{max}} XP",
     "xpDone": "{{xp}} XP"
+  },
+  "lessonLabel": {
+    "lesson": "Урок {{id}}: {{title}}",
+    "boss": "Бос-рівень {{id}}: {{title}}",
+    "score": "{{correct}} з {{total}}",
+    "xpPartial": "{{xp}} з {{max}} XP"
   }
 }

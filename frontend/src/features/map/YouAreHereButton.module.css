@@ -1,0 +1,7 @@
+.float {
+  position: fixed;
+  inset-inline-end: var(--space-4);
+  inset-block-end: calc(var(--space-4) + env(safe-area-inset-bottom, 0px));
+  z-index: 5;
+  filter: drop-shadow(var(--shadow-md));
+}

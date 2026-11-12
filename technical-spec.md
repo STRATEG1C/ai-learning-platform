@@ -245,9 +245,16 @@ A lesson has at most one `quiz` block. Translators translate `question`, `option
 ### 4.3 Map view
 
 #### 4.3.1 Layout
-- One vertical, scrollable SVG map: `viewBox="0 0 1000 <total height>"`. Total height is the sum of every section's `mapHeight`.
-- Sections are stacked from top to bottom in order. Each section is a **biome region** with a background (§7.3), a banner showing the section number, title and progress (e.g. "3 / 18"), and decoration such as trees and rocks.
-- The SVG scales to the container width. On narrow screens it keeps its aspect ratio, so the page scrolls vertically and never horizontally.
+- Map coordinates use **map units**: x from 0 to 1000, and y from 0 to the section's `mapHeight`. Sections are stacked from top to bottom in order, so the total height is the sum of all `mapHeight`s.
+- **Two layers, one coordinate system:**
+  - **Art layer:** one `aria-hidden` SVG with the biome backgrounds, decorations and the route.
+  - **Interactive layer:** HTML on top of the SVG, with the section banners and lesson nodes.
+  - Both are drawn in **pixels**, from the same projection: `project({x, y}) → {px, py}`, with `sx = containerWidth / 1000` and `sy = max(sx, 0.55)`. On narrow screens, the map keeps its full width and stretches vertically, so nodes don't crowd together. All geometry (route, decorations) is computed in pixel space with this projection, so nothing is distorted.
+  - Nodes, banners and tooltips have **fixed pixel sizes**, independent of the scale: lesson nodes 52px and boss nodes 68px; at least 44px on phones.
+- The map is never wider than its container (no horizontal scroll). On desktop the container is at most ~880px wide and centered.
+- **Section regions:** each region has a biome background (§7.3) with a soft wavy top edge that blends into the region above, plus decorations.
+- **Section banner** (HTML): the number badge, biome icon, title, "3 / 4" progress and a link to the section page. It sits in the top 140 units of each region, which are reserved for it. Nodes are placed only between `y = 160` and `y = mapHeight − 80`, and node x values are kept between 80 and 920.
+- **DOM order and semantics:** the interactive layer is an `<ol>` of sections. Each item has its banner (an `h3`, under a visually hidden `h2` "Course map") followed by an `<ol>` of that section's nodes, in course order. Screen readers get a proper list, and Tab follows course order.
 
 #### 4.3.2 Route
 - A single path joins all lessons in course order, **across sections**, with a smooth curve (Catmull-Rom converted to cubic Bézier).
@@ -267,13 +274,13 @@ A lesson has at most one `quiz` block. Translators translate `question`, `option
 
 Every node is clickable; nothing is locked.
 
-- Each node is an SVG `<a>` with `role="link"`, an `aria-label` (e.g. "Lesson 1.03: Strings & f-strings, completed, 50 XP"), and focus styles. Tab order follows course order.
-- On hover or focus, a **tooltip card** shows the title, summary, duration, XP and status.
-- Clicking or pressing Enter opens the lesson.
-- When the page loads, the map scrolls the current node into view (smooth unless reduced motion is set).
+- **Devices with a mouse** (`(hover: hover)`): each node is an HTML `<a>` with an accessible name (e.g. "Lesson 1.03: Strings & f-strings, in progress, 2 of 3, 33 of 50 XP") and a visible focus style. On hover or focus, a **tooltip card** shows the title, summary, duration, XP and status. Clicking or pressing Enter opens the lesson.
+- **Touch devices** (`(hover: none)`): each node is a `<button aria-expanded>`. Tapping it opens a small **lesson card** next to the node (a non-modal popover) with the same details and an "Open lesson" link. It closes on outside tap, on Escape, or when another node is tapped.
+- When the map opens, it scrolls the current node into view (centered; smooth unless reduced motion is set) without moving focus. If the node is already visible, it doesn't scroll.
+- A floating **"You are here"** button appears when the current node is scrolled out of view, and scrolls back to it.
 
 #### 4.3.4 Automatic layout
-If a lesson has no `map` field, place it with a zigzag: x alternates between 250 and 750 with small changes, and y is spread evenly through the section's `mapHeight` with 120 units of padding at the top and bottom. This lives in a pure function, `computeLayout(sections, lessons) → Map<lessonId, {x, y}>` (absolute coordinates), and has unit tests.
+If a lesson has no `map` field, place it with a zigzag: x alternates between 250 and 750 with small deterministic variations (seeded by the lesson ID, so the map never jumps between renders), and y is spread evenly between `160` and `mapHeight − 80`. Lessons that **do** have a `map` field keep their position, clamped to the allowed area. The content check warns when `map.y < 160`, `map.y > mapHeight − 80`, or `map.x` is outside 80–920. This lives in a pure function, `computeLayout(sections, lessons) → Map<lessonId, {x, y}>` (absolute coordinates), and has unit tests.
 
 ### 4.4 List view
 - Sections are collapsible groups. The header shows the number, title, biome icon, and a progress bar with "x / y lessons".
@@ -459,7 +466,7 @@ The content check reports missing UI keys and untranslated lessons for each loca
 
 ### 6.5 Future-proofing
 - Use CSS logical properties (`margin-inline-start`, etc.), so a right-to-left language would only need `dir="rtl"`.
-- Avoid text inside SVG artwork. Any map labels are SVG `<text>` elements filled from i18n.
+- Avoid text inside SVG artwork. All map labels (banners, node numbers, tooltips) are HTML in the interactive layer, filled from i18n.
 
 ---
 

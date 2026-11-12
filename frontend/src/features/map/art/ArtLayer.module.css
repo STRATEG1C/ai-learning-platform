@@ -1,0 +1,51 @@
+.art {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  display: block;
+  max-inline-size: 100%;
+  pointer-events: none;
+}
+
+.route {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* A faint, wide stroke under the trail, so it reads as a path on the ground. */
+.bed {
+  stroke: var(--map-path-bed);
+  stroke-width: 18;
+}
+
+/* Ahead of the learner: a dotted trail. */
+.line {
+  stroke: var(--color-route);
+  stroke-width: 5;
+  stroke-dasharray: 2 14;
+}
+
+/* Between two completed lessons: a solid line. */
+.line[data-done='true'] {
+  stroke: var(--color-route-done);
+  stroke-width: 6;
+  stroke-dasharray: none;
+}
+
+/* The way to the current lesson moves slowly (one dash period = 16px per loop). */
+.line[data-to-current='true'] {
+  animation: march 1.5s linear infinite;
+}
+
+@keyframes march {
+  to {
+    stroke-dashoffset: -16;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .line[data-to-current='true'] {
+    animation: none;
+  }
+}

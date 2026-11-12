@@ -5,6 +5,6 @@
   "type": "lesson",
   "xp": 45,
   "durationMin": 40,
-  "map": { "x": 250, "y": 150 },
+  "map": { "x": 250, "y": 220 },
   "status": "draft"
 }
