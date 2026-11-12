@@ -22,6 +22,15 @@ export function cachedPromise<T>(
   if (existing) return existing as Promise<T>;
   const promise = create();
   perRepository.set(key, promise);
+  // Don't keep failures: the next attempt creates a fresh promise. The removal waits one
+  // task so React's own retry of the failing render still sees the rejection (and the error
+  // boundary shows) instead of silently starting a new request.
+  const forget = perRepository;
+  promise.catch(() => {
+    setTimeout(() => {
+      if (forget.get(key) === promise) forget.delete(key);
+    }, 0);
+  });
   return promise;
 }
 

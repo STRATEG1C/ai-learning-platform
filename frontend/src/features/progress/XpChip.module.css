@@ -1,0 +1,109 @@
+.wrapper {
+  position: relative;
+  display: inline-flex;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding-block: var(--space-1);
+  padding-inline: var(--space-3);
+  background: var(--color-surface-raised);
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-full);
+  color: var(--color-text);
+  font-family: var(--font-heading);
+  font-size: var(--text-sm);
+  font-weight: 800;
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.chip:hover {
+  border-color: var(--color-accent);
+}
+
+.chip[data-bounce='true'] {
+  animation: bounce 600ms var(--ease-bounce);
+}
+
+.star {
+  flex: none;
+  color: var(--color-warning);
+  fill: currentcolor;
+}
+
+.level {
+  color: var(--color-text-muted);
+}
+
+.bar {
+  display: none;
+  inline-size: 4rem;
+}
+
+.float {
+  position: absolute;
+  inset-inline-end: var(--space-3);
+  inset-block-start: 100%;
+  font-family: var(--font-heading);
+  font-weight: 800;
+  pointer-events: none;
+  animation: float-up 1.6s ease-out forwards;
+}
+
+.float[data-direction='up'] {
+  color: var(--color-accent);
+}
+
+.float[data-direction='down'] {
+  color: var(--color-text-muted);
+  animation-name: fade-out;
+}
+
+@media (min-width: 640px) {
+  .bar {
+    display: block;
+  }
+}
+
+@keyframes float-up {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  to {
+    opacity: 0;
+    transform: translateY(calc(var(--space-6) * -1));
+  }
+}
+
+@keyframes fade-out {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes bounce {
+  40% {
+    transform: scale(1.15);
+  }
+}
+
+/* Reduced motion: the number still shows, but nothing moves. */
+@media (prefers-reduced-motion: reduce) {
+  .float[data-direction='up'] {
+    animation-name: fade-out;
+  }
+
+  .chip[data-bounce='true'] {
+    animation: none;
+  }
+}

@@ -1,6 +1,7 @@
 import { create } from 'zustand';
-import { createJSONStorage, persist, type StateStorage } from 'zustand/middleware';
+import { createJSONStorage, persist } from 'zustand/middleware';
 import type { Locale } from '@/i18n/locales';
+import { createSafeStorage } from '@/lib/safeStorage';
 
 export type ThemeSetting = 'system' | 'light' | 'dark';
 export type ViewSetting = 'map' | 'list';
@@ -9,7 +10,7 @@ export interface SettingsState {
   theme: ThemeSetting;
   /** null = not chosen yet */
   locale: Locale | null;
-  /** Used in M4. */
+  /** The course home opens in this view (used from M5). */
   preferredView: ViewSetting;
   setTheme(theme: ThemeSetting): void;
   setLocale(locale: Locale): void;
@@ -17,36 +18,6 @@ export interface SettingsState {
 }
 
 export const SETTINGS_STORAGE_KEY = 'pj-settings';
-
-/** localStorage wrapper that falls back to memory when storage throws (e.g. private mode). */
-function createSafeStorage(): StateStorage {
-  const memory = new Map<string, string>();
-  return {
-    getItem(name) {
-      try {
-        return localStorage.getItem(name);
-      } catch {
-        return memory.get(name) ?? null;
-      }
-    },
-    setItem(name, value) {
-      memory.set(name, value);
-      try {
-        localStorage.setItem(name, value);
-      } catch {
-        /* kept in memory only */
-      }
-    },
-    removeItem(name) {
-      memory.delete(name);
-      try {
-        localStorage.removeItem(name);
-      } catch {
-        /* nothing to remove */
-      }
-    },
-  };
-}
 
 export const useSettingsStore = create<SettingsState>()(
   persist(

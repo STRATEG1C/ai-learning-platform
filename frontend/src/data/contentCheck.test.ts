@@ -196,6 +196,36 @@ describe('checkContent: errors', () => {
     expect(run({ [`${L}/en.md`]: md(twoBlocks) }).errors[0]?.message).toMatch(/More than one quiz/);
   });
 
+  it('reports a regular lesson without a quiz block', () => {
+    const noQuiz = lessonBody('', null);
+    const result = run({ [`${L}/en.md`]: md(noQuiz) });
+    expect(result.errors).toEqual([
+      expect.objectContaining({
+        path: `${L}/en.md`,
+        message: 'A regular lesson needs a quiz block',
+      }),
+    ]);
+    // Translations need the quiz too, or the lesson could not be completed in that language.
+    const translated = run({ [`${L}/uk.md`]: md(lessonBody('', null)) });
+    expect(translated.errors).toEqual([
+      expect.objectContaining({
+        path: `${L}/uk.md`,
+        message: 'A regular lesson needs a quiz block',
+      }),
+    ]);
+  });
+
+  it('reports a boss level with a quiz block', () => {
+    const result = run({ [`${B}/en.md`]: md(`## 🎯 Goal\n${QUIZ}`) });
+    expect(result.errors).toEqual([
+      expect.objectContaining({
+        path: `${B}/en.md`,
+        message: 'A boss level must not have a quiz block',
+      }),
+    ]);
+    expect(result.errors[0]?.line).toBeGreaterThan(1);
+  });
+
   it('reports a locale file with an unsupported locale code', () => {
     const result = run({ [`${L}/de.md`]: md(lessonBody()) });
     expect(result.errors[0]).toMatchObject({ path: `${L}/de.md` });

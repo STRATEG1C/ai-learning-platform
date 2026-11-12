@@ -8,6 +8,13 @@ import '@/styles/tokens.css';
 import '@/styles/global.css';
 import { AppProviders } from '@/app/AppProviders';
 import { createAppRouter } from '@/app/router';
+import { clearReloadFlagSoon, reloadOnce } from '@/lib/staleChunk';
+
+// A code chunk that is gone (after a deploy) needs a fresh index.html: reload, but only once.
+window.addEventListener('vite:preloadError', (event) => {
+  if (reloadOnce()) event.preventDefault();
+});
+clearReloadFlagSoon();
 
 const rootElement = document.getElementById('root');
 if (!rootElement) throw new Error('Root element #root not found');

@@ -36,8 +36,7 @@
       "placeholder": "Coming soon: your XP, level and badges"
     },
     "settings": {
-      "title": "Settings",
-      "placeholder": "Coming soon: language, theme and progress options"
+      "title": "Settings"
     }
   },
   "notFound": {
@@ -76,7 +75,8 @@
   "error": {
     "title": "Something went wrong",
     "text": "The page could not be loaded.",
-    "back": "Back to the course"
+    "back": "Back to the course",
+    "retry": "Try again"
   },
   "lesson": {
     "callout": {
@@ -112,7 +112,16 @@
         "retry": "Good start. Read the lesson again and give it another go."
       },
       "tryAgain": "Try again",
-      "loadError": "This quiz couldn't be loaded"
+      "loadError": "This quiz couldn't be loaded",
+      "outcome": {
+        "perfect": "Lesson completed! +{{xp}} XP",
+        "stillPerfect": "Still perfect. Lesson completed.",
+        "first": "You earned {{xp}} of {{max}} XP. Get every answer right to complete the lesson.",
+        "better": "Better! +{{xp}} XP. Get every answer right to complete the lesson.",
+        "worse": "Your result was updated to {{correct}} of {{total}} (was {{previousCorrect}} of {{previousTotal}}). −{{xp}} XP. Try again to get it back.",
+        "same": "Same result as last time: {{correct}} of {{total}}.",
+        "noLongerCompleted": "This lesson is no longer completed."
+      }
     },
     "toc": {
       "title": "On this page"
@@ -129,5 +138,66 @@
     "boss": "Boss",
     "externalLink": "(opens in a new tab)",
     "anchor": "Link to this section"
+  },
+  "xp": {
+    "amount": "{{xp}} XP",
+    "level": "Lv {{level}}",
+    "chipLabel": "Level {{level}}, {{xp}} XP. {{remaining}} XP to level {{next}}.",
+    "barLabel": "Progress to the next level",
+    "toNextLevel": "{{xp}} XP to level {{level}}",
+    "floatUp": "+{{xp}}",
+    "floatDown": "−{{xp}}",
+    "levelUp": "Level up! You reached level {{level}}."
+  },
+  "status": {
+    "new": "Not started",
+    "inProgress": "In progress",
+    "inProgressScore": "In progress · {{correct}}/{{total}}",
+    "completed": "Completed"
+  },
+  "progress": {
+    "sectionCompleted": "{{completed}} / {{total}} completed",
+    "sectionLabel": "Section progress",
+    "score": "{{correct}} / {{total}}",
+    "youAreHere": "You are here"
+  },
+  "completion": {
+    "label": "Lesson completion",
+    "new": "Pass the quiz to complete this lesson · up to {{xp}} XP",
+    "goToQuiz": "Go to the quiz",
+    "inProgress": "Latest quiz result: {{correct}} of {{total}} · {{xp}} / {{max}} XP. Get every answer right to complete the lesson.",
+    "completedOn": "Completed on {{date}} · {{xp}} XP",
+    "completeBoss": "Complete boss level · +{{xp}} XP",
+    "bossAnnouncement": "Boss level completed! +{{xp}} XP"
+  },
+  "settings": {
+    "appearance": "Appearance",
+    "course": "Course",
+    "progress": "Progress",
+    "view": {
+      "label": "Preferred view",
+      "map": "Map",
+      "list": "List"
+    },
+    "summary_one": "{{completed}} of {{count}} lesson completed · {{xp}} XP · level {{level}}",
+    "summary_other": "{{completed}} of {{count}} lessons completed · {{xp}} XP · level {{level}}",
+    "reset": {
+      "button": "Reset progress",
+      "title": "Reset progress?",
+      "description": "This deletes your quiz results, completed boss levels and XP. Settings are kept. This can't be undone.",
+      "confirm": "Reset progress",
+      "cancel": "Cancel",
+      "done": "Progress reset"
+    },
+    "dev": {
+      "title": "Developer tools",
+      "passSection": "Pass all quizzes in section…",
+      "passSectionButton": "Pass section",
+      "passUpTo": "Pass everything up to lesson…",
+      "passUpToButton": "Pass up to here",
+      "setQuizLesson": "Set a quiz result for lesson…",
+      "setQuizCorrect": "Correct answers (out of 3)",
+      "setQuizButton": "Set result"
+    }
   }
 }

@@ -1,6 +1,6 @@
 export type Biome = 'meadow' | 'mines' | 'forge' | 'village' | 'sky' | 'castle';
 export type LessonId = string; // "1.03", "1.B"
-export type LessonStatus = 'locked' | 'available' | 'current' | 'completed';
+export type LessonStatus = 'new' | 'in-progress' | 'completed';
 
 export interface Section {
   id: string;

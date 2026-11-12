@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import type { QuizOutcome } from '@/domain/progress';
 import { parseQuiz } from '@/data/quiz';
 import type { QuizQuestion } from '@/data/schemas';
 import { check, createQuiz, next, retry, score, select, type QuizResult } from './quizMachine';
@@ -9,11 +10,14 @@ import styles from './Quiz.module.css';
 
 export interface QuizProps {
   source: string;
-  /** Called once when each attempt finishes. */
-  onFinish?: (result: QuizResult) => void;
+  /** Called once when each attempt finishes. It may return what the attempt changed. */
+  onFinish?: (result: QuizResult) => QuizOutcome | undefined;
 }
 
 export type { QuizResult };
+
+/** The quiz section's id: the completion card links here (heading ids depend on the language). */
+export const QUIZ_ELEMENT_ID = 'lesson-quiz';
 
 type Parsed = { ok: true; questions: QuizQuestion[] } | { ok: false; message: string };
 
@@ -48,22 +52,32 @@ function QuizRunner({
 }) {
   const { t } = useTranslation();
   const [state, setState] = useState(() => createQuiz(questions, Math.random));
+  const [outcome, setOutcome] = useState<QuizOutcome | undefined>(undefined);
 
   function advance() {
     const after = next(state);
     setState(after);
     if (after.finished && !state.finished) {
-      onFinish?.({ ...score(after, questions), attempt: after.attempt });
+      setOutcome(onFinish?.({ ...score(after, questions), attempt: after.attempt }));
     }
   }
 
   return (
-    <section className={styles.quiz} aria-label={t('lesson.quiz.label')}>
+    <section
+      id={QUIZ_ELEMENT_ID}
+      tabIndex={-1}
+      className={styles.quiz}
+      aria-label={t('lesson.quiz.label')}
+    >
       {state.finished ? (
         <QuizResults
           key={state.attempt}
           {...score(state, questions)}
-          onRetry={() => setState(retry(state, Math.random))}
+          outcome={outcome}
+          onRetry={() => {
+            setOutcome(undefined);
+            setState(retry(state, Math.random));
+          }}
         />
       ) : (
         <QuizQuestionCard

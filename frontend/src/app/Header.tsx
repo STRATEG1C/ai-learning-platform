@@ -3,6 +3,7 @@ import { NavLink, useParams } from 'react-router';
 import { LanguageSwitcher } from '@/app/LanguageSwitcher';
 import { Logo } from '@/app/Logo';
 import { ThemeSwitcher } from '@/app/ThemeSwitcher';
+import { XpChip } from '@/features/progress/XpChip';
 import styles from './Header.module.css';
 
 export function Header() {
@@ -23,6 +24,7 @@ export function Header() {
         </NavLink>
       </nav>
       <div className={styles.controls}>
+        <XpChip />
         <LanguageSwitcher />
         <ThemeSwitcher />
       </div>

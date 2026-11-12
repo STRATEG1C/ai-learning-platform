@@ -47,6 +47,13 @@
   box-shadow: var(--shadow-chunky);
 }
 
+.danger {
+  --chunky-color: color-mix(in srgb, var(--color-danger) 55%, black);
+  background: var(--color-danger);
+  color: var(--color-bg);
+  box-shadow: var(--shadow-chunky);
+}
+
 .ghost {
   background: transparent;
   color: var(--color-accent);
@@ -57,7 +64,8 @@
 }
 
 .primary:active:not(:disabled),
-.secondary:active:not(:disabled) {
+.secondary:active:not(:disabled),
+.danger:active:not(:disabled) {
   transform: translateY(2px);
   box-shadow: none;
 }

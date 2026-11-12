@@ -4,7 +4,7 @@ import { createMemoryRouter, RouterProvider } from 'react-router';
 import { describe, expect, it, vi } from 'vitest';
 import type { ContentRepository } from '@/data/contentRepository';
 import { ContentRepositoryProvider } from '@/data/ContentRepositoryProvider';
-import { useCourse } from '@/data/hooks';
+import { cachedPromise, useCourse } from '@/data/hooks';
 import { makeFixtureRepository } from '@/test/fixtureContent';
 
 function CourseTitle() {
@@ -67,5 +67,28 @@ describe('content hooks', () => {
     await act(() => router.navigate('/uk'));
     expect(await screen.findByText('Основи Python')).toBeInTheDocument();
     expect(getCourse.mock.calls.map(([locale]) => locale)).toEqual(['en', 'uk']);
+  });
+
+  it('forgets a failed load, so the next attempt asks the repository again', async () => {
+    const repository = makeFixtureRepository();
+    const create = vi
+      .fn<() => Promise<string>>()
+      .mockRejectedValueOnce(new Error('once'))
+      .mockResolvedValue('lesson');
+
+    const first = cachedPromise(repository, 'lesson:x', create);
+    // The same failing promise is shared while it is the current one.
+    expect(cachedPromise(repository, 'lesson:x', create)).toBe(first);
+    await expect(first).rejects.toThrow('once');
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    const second = cachedPromise(repository, 'lesson:x', create);
+    expect(second).not.toBe(first);
+    await expect(second).resolves.toBe('lesson');
+    expect(create).toHaveBeenCalledTimes(2);
+
+    // A successful promise is reused.
+    expect(cachedPromise(repository, 'lesson:x', create)).toBe(second);
+    expect(create).toHaveBeenCalledTimes(2);
   });
 });

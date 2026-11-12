@@ -1,8 +1,9 @@
-import type { ReactNode } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import '@/i18n';
 import { appContentRepository } from '@/data/appContentRepository';
 import type { ContentRepository } from '@/data/contentRepository';
 import { ContentRepositoryProvider } from '@/data/ContentRepositoryProvider';
+import { startStorageSync } from '@/features/progress/storageSync';
 import { useApplyTheme } from '@/features/settings/useApplyTheme';
 
 interface AppProvidersProps {
@@ -16,6 +17,7 @@ export function AppProviders({
   contentRepository = appContentRepository,
 }: AppProvidersProps) {
   useApplyTheme();
+  useEffect(() => startStorageSync(), []);
   return (
     <ContentRepositoryProvider repository={contentRepository}>{children}</ContentRepositoryProvider>
   );

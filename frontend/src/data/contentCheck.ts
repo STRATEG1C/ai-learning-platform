@@ -197,6 +197,11 @@ export function checkContent(
       if (second)
         error(path, 'More than one quiz block (only one is allowed)', second.line + offset);
       const first = blocks[0];
+      // A regular lesson is completed by its quiz, so it needs one. A boss level has none.
+      if (!isBoss && !first) error(path, 'A regular lesson needs a quiz block');
+      if (isBoss && first) {
+        error(path, 'A boss level must not have a quiz block', first.line + offset);
+      }
       if (first) {
         try {
           doc.quiz = parseQuiz(first.source);

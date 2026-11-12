@@ -272,3 +272,12 @@
   font-size: var(--text-sm);
   white-space: pre-wrap;
 }
+
+.outcome {
+  margin: 0;
+  font-weight: 600;
+}
+
+.outcome:empty {
+  display: none;
+}

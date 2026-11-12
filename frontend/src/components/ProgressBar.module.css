@@ -1,0 +1,15 @@
+.track {
+  inline-size: 100%;
+  block-size: var(--space-2);
+  overflow: hidden;
+  background: var(--color-border);
+  border-radius: var(--radius-full);
+}
+
+.fill {
+  inline-size: calc(var(--fraction) * 100%);
+  block-size: 100%;
+  background: var(--color-accent);
+  border-radius: var(--radius-full);
+  transition: inline-size var(--duration-normal) ease;
+}

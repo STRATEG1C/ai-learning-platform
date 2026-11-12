@@ -31,7 +31,6 @@ export function LessonNav({ locale, previous, next }: LessonNavProps) {
       ) : (
         <span />
       )}
-      {/* TODO(M4): lock Next when the next lesson is locked */}
       {next && (
         <Link className={`${styles.card} ${styles.next}`} to={href(locale, next)}>
           <span className={styles.direction}>

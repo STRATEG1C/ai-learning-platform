@@ -1,0 +1,18 @@
+.badge {
+  padding-block: var(--space-1);
+  padding-inline: var(--space-3);
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-full);
+  color: var(--color-text-muted);
+  font-family: var(--font-heading);
+  font-size: var(--text-sm);
+  font-weight: 800;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.badge[data-status='completed'] {
+  background: var(--callout-tip-bg);
+  border-color: var(--color-success);
+  color: var(--callout-tip-fg);
+}

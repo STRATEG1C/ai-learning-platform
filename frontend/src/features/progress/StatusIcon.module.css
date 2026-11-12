@@ -1,0 +1,13 @@
+.icon {
+  display: inline-flex;
+  flex: none;
+  color: var(--color-text-muted);
+}
+
+.icon[data-status='in-progress'] {
+  color: var(--color-accent);
+}
+
+.icon[data-status='completed'] {
+  color: var(--color-success);
+}

@@ -78,3 +78,39 @@
 .card[data-boss='true'] .cardSummary {
   color: var(--biome-fg);
 }
+
+.progress {
+  display: grid;
+  gap: var(--space-2);
+  max-inline-size: 24rem;
+}
+
+.progressText {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-family: var(--font-heading);
+  font-weight: 800;
+}
+
+.card[data-current='true'] {
+  border-color: var(--color-accent);
+  box-shadow: 0 4px 0 0 var(--color-accent);
+}
+
+.score {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.here {
+  padding-block: var(--space-1);
+  padding-inline: var(--space-3);
+  background: var(--color-accent);
+  border-radius: var(--radius-full);
+  color: var(--color-accent-contrast);
+  font-family: var(--font-heading);
+  font-size: var(--text-xs);
+  font-weight: 800;
+  line-height: 1.2;
+}

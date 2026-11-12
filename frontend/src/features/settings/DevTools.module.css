@@ -1,0 +1,24 @@
+.panel {
+  display: grid;
+  gap: var(--space-4);
+  border-style: dashed;
+}
+
+.title {
+  margin: 0;
+  font-size: var(--text-xl);
+}
+
+.tool {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--space-3);
+}
+
+.field {
+  display: grid;
+  gap: var(--space-1);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}

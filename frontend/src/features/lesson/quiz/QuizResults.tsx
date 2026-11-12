@@ -2,17 +2,21 @@ import { Star } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/Button';
+import type { QuizOutcome } from '@/domain/progress';
 import { VisuallyHidden } from '@/components/VisuallyHidden';
 import { stars } from './quizMachine';
+import { resultMessage } from './resultMessage';
 import styles from './Quiz.module.css';
 
 interface QuizResultsProps {
   correct: number;
   total: number;
+  /** What this attempt changed in the saved progress. */
+  outcome?: QuizOutcome | undefined;
   onRetry: () => void;
 }
 
-export function QuizResults({ correct, total, onRetry }: QuizResultsProps) {
+export function QuizResults({ correct, total, outcome, onRetry }: QuizResultsProps) {
   const { t } = useTranslation();
   const heading = useRef<HTMLParagraphElement>(null);
   const earned = stars(correct, total);
@@ -21,6 +25,21 @@ export function QuizResults({ correct, total, onRetry }: QuizResultsProps) {
   useEffect(() => {
     heading.current?.focus();
   }, []);
+
+  // The live region is on the page first and filled afterwards, so it is announced.
+  const outcomeMessage = outcome ? resultMessage({ correct, total }, outcome) : null;
+  const outcomeText = outcomeMessage
+    ? [
+        t(`lesson.quiz.outcome.${outcomeMessage.key}`, outcomeMessage.values),
+        outcomeMessage.noteKey ? t(`lesson.quiz.outcome.${outcomeMessage.noteKey}`) : '',
+      ]
+        .filter(Boolean)
+        .join(' ')
+    : '';
+  const status = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    if (status.current) status.current.textContent = outcomeText;
+  }, [outcomeText]);
 
   return (
     <div className={styles.card}>
@@ -40,6 +59,7 @@ export function QuizResults({ correct, total, onRetry }: QuizResultsProps) {
         <VisuallyHidden>{t('lesson.quiz.stars', { count: earned })}</VisuallyHidden>
       </p>
       <p>{t(`lesson.quiz.message.${message}`)}</p>
+      <p ref={status} className={styles.outcome} role="status" />
       <div className={styles.actions}>
         <Button size="lg" variant="secondary" onClick={onRetry}>
           {t('lesson.quiz.tryAgain')}

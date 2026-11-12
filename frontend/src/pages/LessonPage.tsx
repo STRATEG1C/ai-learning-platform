@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useCallback, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router';
 import { Panel } from '@/components/Panel';
@@ -11,14 +11,13 @@ import { MarkdownContent } from '@/features/lesson/markdown/MarkdownContent';
 import { Toc } from '@/features/lesson/Toc';
 import { useLessonScroll } from '@/features/lesson/useLessonScroll';
 import type { QuizResult } from '@/features/lesson/quiz/quizMachine';
+import { quizOutcome, type QuizOutcome } from '@/domain/progress';
+import { CompletionCard } from '@/features/progress/CompletionCard';
+import { useLessonProgress, useProgressActions } from '@/features/progress/hooks';
+import { StatusBadge } from '@/features/progress/StatusBadge';
 import { useDocumentTitleText } from '@/i18n/useDocumentTitle';
 import { FallbackNotice } from '@/pages/FallbackNotice';
 import styles from './LessonPage.module.css';
-
-function handleQuizFinish(result: QuizResult): void {
-  // TODO(M4): save first-attempt score and award the quiz bonus
-  void result;
-}
 
 export function LessonPage() {
   const { t } = useTranslation();
@@ -27,8 +26,19 @@ export function LessonPage() {
   const course = useCourse();
   const lesson = useLesson(sectionId, lessonSlug);
   const contentRef = useRef<HTMLDivElement>(null);
+  const progress = useLessonProgress(lesson.id);
+  const { recordQuiz } = useProgressActions();
   useDocumentTitleText(lesson.title);
   useLessonScroll(`${locale}/${sectionId}/${lessonSlug}`);
+
+  // Every finished attempt replaces the saved result (spec §4.6).
+  const handleQuizFinish = useCallback(
+    (result: QuizResult): QuizOutcome => {
+      const { before, after } = recordQuiz(lesson.id, result);
+      return quizOutcome(lesson, before, after);
+    },
+    [lesson, recordQuiz],
+  );
 
   const section = course.sections.find((s) => s.id === lesson.sectionId);
   const position = course.lessons.findIndex((l) => l.id === lesson.id);
@@ -47,6 +57,7 @@ export function LessonPage() {
         />
         <div className={styles.titleRow}>
           <IdBadge id={lesson.id} boss={lesson.type === 'boss'} biome={section?.biome} />
+          <StatusBadge progress={progress} />
           {import.meta.env.DEV && lesson.status === 'draft' && (
             <span className={styles.draft}>{t('content.draftBadge')}</span>
           )}
@@ -72,6 +83,7 @@ export function LessonPage() {
           </div>
         </Panel>
       </div>
+      <CompletionCard lesson={lesson} />
       <LessonNav locale={locale} previous={previous} next={next} />
     </div>
   );

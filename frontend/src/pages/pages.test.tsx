@@ -56,8 +56,9 @@ describe('content pages', () => {
 
   it('shows translation coverage in the language switcher', async () => {
     renderApp('/en/settings');
-    expect(await screen.findByRole('option', { name: 'Українська (40%)' })).toBeInTheDocument();
-    expect(screen.getByRole('option', { name: 'English' })).toBeInTheDocument();
+    const header = within(await screen.findByRole('banner'));
+    expect(await header.findByRole('option', { name: 'Українська (40%)' })).toBeInTheDocument();
+    expect(header.getByRole('option', { name: 'English' })).toBeInTheDocument();
   });
 
   it('shows an error panel with a way back for unexpected errors', async () => {

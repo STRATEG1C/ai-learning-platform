@@ -21,7 +21,7 @@ Phase 1 must be designed so that Phase 2 only replaces the **data-access layer**
 
 ### 1.2 Goals
 - Lessons are easy to read and try out, with a clear sense of progress.
-- A game-like look: biomes, XP, levels, unlockable nodes, boss levels.
+- A game-like look: biomes, XP, levels, a "you are here" marker, boss levels. Every lesson is open from the start; progress comes from passing quizzes.
 - Built for multiple languages from day one. English is the source language.
 - Lesson content is written as plain files, so an LLM can create a lesson in one prompt.
 
@@ -224,7 +224,7 @@ A lesson has at most one `quiz` block. Translators translate `question`, `option
 | `/:lang/:sectionId` | Section intro + its lessons (list) |
 | `/:lang/:sectionId/:lessonSlug` | **Lesson page** |
 | `/:lang/profile` | Stats: XP, level, progress per section, completed boss levels |
-| `/:lang/settings` | Language, theme, "unlock all lessons", reset progress |
+| `/:lang/settings` | Language, theme, preferred view, reset progress |
 | `*` | 404 page in the game style |
 
 - If the first path segment looks like a locale code (`xx` or `xx-YY`) but is not supported, replace it with `en` (`/de/settings` → `/en/settings`). Otherwise, put `en` in front of the path (`/python-basics` → `/en/python-basics`). Keep the query string and hash.
@@ -237,7 +237,7 @@ A lesson has at most one `quiz` block. Translators translate `question`, `option
   - The current view is kept in the URL query (`?view=map|list`) so it can be bookmarked, and saved as a setting (`settings.preferredView`).
   - When there's no query parameter, use the saved setting. When there's no saved setting, use `map`.
   - Switching views does not reload content and keeps the "current lesson" focused.
-- A **"Continue" button** always goes to the first lesson that is available but not completed.
+- A **"Continue" button** always goes to the current lesson (§4.6): the first one that isn't completed.
 
 ### 4.3 Map view
 
@@ -256,11 +256,13 @@ A lesson has at most one `quiz` block. Translators translate `question`, `option
 #### 4.3.3 Nodes
 | State | Look |
 |---|---|
-| `locked` | Gray, lock icon, not clickable (but focusable, with tooltip "Complete the previous lesson first") |
-| `available` | Biome color, lesson number |
-| `current` | `available` + pulsing ring + player avatar marker |
+| `new` | Biome color outline, lesson number |
+| `in-progress` | Biome color, lesson number, a partial ring showing the latest quiz score |
 | `completed` | Filled, check icon, small star |
+| current (any state except `completed`) | + pulsing ring + player avatar marker ("you are here") |
 | boss (any state) | Larger, castle/flag icon |
+
+Every node is clickable; nothing is locked.
 
 - Each node is an SVG `<a>` with `role="link"`, an `aria-label` (e.g. "Lesson 1.03: Strings & f-strings, completed, 50 XP"), and focus styles. Tab order follows course order.
 - On hover or focus, a **tooltip card** shows the title, summary, duration, XP and status.
@@ -272,7 +274,7 @@ If a lesson has no `map` field, place it with a zigzag: x alternates between 250
 
 ### 4.4 List view
 - Sections are collapsible groups. The header shows the number, title, biome icon, and a progress bar with "x / y lessons".
-- Each row shows the status icon, ID, title, duration and XP, plus a "Boss" badge where needed. Locked rows are dimmed and not clickable (unless "unlock all" is on).
+- Each row shows the status icon, ID, title, duration and XP, plus a "Boss" badge where needed. Every row is a link. In-progress rows show the latest quiz score (e.g. "2 / 3").
 - A filter shows All / Not completed.
 - By default, the section containing the current lesson is expanded and the others are collapsed. The expanded state is saved.
 - It's fully keyboard accessible and uses semantic lists (`<ol>`).
@@ -285,34 +287,45 @@ If a lesson has no `map` field, place it with a zigzag: x alternates between 250
   - One question at a time, on a card with "Question 2 of 3". The learner picks an option (radio group), presses **Check**, sees the feedback, then **Next**. After the last question: the score, 1–3 stars, and **Try again**.
   - Options are shown in a shuffled order, which stays the same during one attempt. The stored `answer` index refers to the original order.
   - After the user picks an answer, show whether it's correct and the explanation.
-  - The quiz can be retaken. The result of the first full attempt is saved (§4.6).
-- **Footer:** a "Complete lesson" button (gives XP and a short celebration animation), then Previous / Next links. Next is disabled if the next lesson is locked.
+  - The quiz can be retaken as often as the learner likes. Every finished attempt replaces the saved result (§4.6), and the results card says what changed (XP up or down, completed or not).
+- **Footer:** a completion card (see §4.6: lessons are completed by passing their quiz; boss levels have a "Complete" button), then Previous / Next links. Previous / Next are always links.
 - Code blocks have a copy button with an "Copied!" confirmation for screen readers.
 
-### 4.6 Progress, XP and unlocking
+### 4.6 Progress and XP
+
+Every lesson is **open from the start**. Nothing is locked. Learners collect XP by passing quizzes, in any order.
 
 ```ts
 interface ProgressState {
-  completed: Record<LessonId, { completedAt: string }>;   // ISO date
-  quiz: Record<LessonId, { firstAttemptScore: number; total: number }>;
-  xp: number;
+  version: 1;
+  quiz: Record<LessonId, { correct: number; total: number; at: string }>;  // LATEST attempt, replaced every time
+  bosses: Record<LessonId, { completedAt: string }>;                       // boss levels (no quiz)
 }
 ```
 
-- **Unlock rule:** lesson *n* is `available` if lesson *n−1* in course order is completed. The first lesson is always available. Boss levels follow the same rule. The setting `unlockAll` makes every lesson available.
-- **XP:**
-  - Completing a lesson for the first time gives `meta.xp`.
-  - A perfect quiz on the first attempt gives a +20% bonus (rounded). This is counted once per lesson.
-  - Completing a lesson again gives no XP.
-- **Level:** `level = floor(sqrt(xp / 100)) + 1`, with progress shown to the next level. This lives in a pure function with tests.
-- **Reset progress** (settings) asks for confirmation first.
+- **Only facts are stored.** XP, level, statuses and "current lesson" are **derived** from `ProgressState` + the course content, never stored.
+- **Quiz result:** every finished attempt **replaces** the saved result for that lesson, even when it's lower.
+- **Passed** = the latest attempt has **all answers correct**.
+- **Lesson status** (`new` | `in-progress` | `completed`):
+  - regular lesson: `new` with no attempt, `in-progress` when the latest attempt isn't perfect, `completed` when it is. A worse retry can turn a completed lesson back into `in-progress`.
+  - boss level: `completed` once its "Complete" button was pressed (no undo), otherwise `new`.
+- **Current lesson** ("you are here"): the first lesson in course order that isn't `completed`. When everything is done, there's none.
+- **XP follows the latest result:**
+  - regular lesson: `round(meta.xp × correct / total)` of the latest attempt, so a perfect quiz gives the full `meta.xp` and partial scores give partial XP. XP **can go down** after a worse retry.
+  - boss level: `meta.xp` when completed.
+  - Records for lesson IDs that no longer exist in the content give no XP.
+- **Course progress (100%)** = completed lessons ÷ all lessons. So every quiz must be passed and every boss completed.
+- **Level:** `level = floor(sqrt(xp / 100)) + 1`. Level *n* starts at `100 × (n−1)²` XP. Progress to the next level is shown as a bar. Because XP can go down, the level can too. That happens without any announcement.
+- **Content rule:** every regular lesson has exactly one quiz, and boss levels have none (enforced by `content:check`).
+- **Reset progress** (settings) asks for confirmation first and clears progress only, not settings.
+- **Storage:** localStorage key `pj-progress`, validated with zod when loaded. Invalid data is ignored (progress starts empty) and a warning is logged. Changes made in another browser tab are picked up.
 - All rules live in `src/domain/progress.ts` as **pure functions**. The zustand store only calls them.
 
 ### 4.7 Profile page
-Total XP, level and progress bar. Completed lessons out of the total. One progress card per section. Completed boss levels as badges. Average first-attempt quiz score.
+Total XP, level and progress bar. Completed lessons out of the total. One progress card per section. Completed boss levels as badges. Average latest quiz score.
 
 ### 4.8 Settings page
-Language (§6), theme (`system` | `light` | `dark`), preferred view, unlock all, reset progress.
+Language (§6), theme (`system` | `light` | `dark`), preferred view, reset progress.
 
 ---
 
@@ -367,7 +380,7 @@ scripts/
 ```ts
 type Locale = 'en' | 'uk';          // extend as translations are added
 type LessonId = string;             // "1.03", "1.B"
-type LessonStatus = 'locked' | 'available' | 'current' | 'completed';
+type LessonStatus = 'new' | 'in-progress' | 'completed';   // "current" is a separate flag (§4.6)
 
 interface Section {
   id: string; number: number; biome: Biome; mapHeight: number;
@@ -415,7 +428,7 @@ Progress also goes through an interface (`ProgressRepository`, with `load()` / `
 
 ### 6.1 UI strings
 - Use `react-i18next`, with namespace `common` (add more namespaces only if needed).
-- Files: `src/locales/<locale>/common.json`. English is the reference file. Keys are hierarchical (`map.locked`, `lesson.complete`, `settings.resetConfirm`).
+- Files: `src/locales/<locale>/common.json`. English is the reference file. Keys are hierarchical (`map.youAreHere`, `lesson.complete`, `settings.resetConfirm`).
 - **No hard-coded user-facing strings** in components. This includes `aria-label`s and tooltips.
 - Use i18next pluralization for counts (`lesson_one`, `lesson_other`).
 - Format numbers and dates with `Intl`, using the active locale.
@@ -452,7 +465,7 @@ The content check reports missing UI keys and untranslated lessons for each loca
 A friendly adventure-game look: a hand-drawn map with soft shadows, rounded "chunky" buttons that press down when clicked, and bright biome colors on a parchment-like background. It should feel playful, but long lessons must stay easy to read: the lesson page uses a calm reading layout with a maximum width of ~72ch.
 
 ### 7.2 Design tokens (`src/styles/tokens.css`)
-- Colors are defined only as CSS custom properties: `--color-bg`, `--color-surface`, `--color-text`, `--color-text-muted`, `--color-accent`, `--color-success`, `--color-warning`, `--color-locked`, `--color-route`, `--color-route-done`, plus a `--biome-<name>-*` set for each biome.
+- Colors are defined only as CSS custom properties: `--color-bg`, `--color-surface`, `--color-text`, `--color-text-muted`, `--color-accent`, `--color-success`, `--color-warning`, `--color-muted-node`, `--color-route`, `--color-route-done`, plus a `--biome-<name>-*` set for each biome.
 - **Light and dark themes:** tokens are redefined under `[data-theme="dark"]` and `@media (prefers-color-scheme: dark)` (when the theme is `system`).
 - Fonts:
   - headings: **Nunito** (rounded, playful, has Cyrillic). Every font must support Latin and Cyrillic.
@@ -495,6 +508,7 @@ A Node script (run with `tsx`) that reuses the zod schemas from `src/data/schema
 - duplicate section IDs, lesson IDs or slugs within a section
 - the folder prefix doesn't match `number` / `order`
 - an invalid `quiz` block (YAML or schema), or more than one quiz block
+- a regular lesson without a quiz block, or a boss level with one
 - a `map` coordinate outside the section bounds
 - a locale file with an unsupported locale code
 
@@ -523,13 +537,13 @@ This doesn't depend on the framework choice. It will be detailed after the FastA
 | GET | `/course?locale=uk` | Sections + lesson metadata (the `getCourse` shape) |
 | GET | `/sections/{sectionId}/lessons/{slug}?locale=uk` | Lesson content (the `getLesson` shape) |
 | GET | `/me/progress` | Progress state |
-| PUT | `/me/progress/lessons/{lessonId}` | Mark a lesson complete |
-| PUT | `/me/progress/quizzes/{lessonId}` | Save the first quiz attempt |
+| PUT | `/me/progress/bosses/{lessonId}` | Mark a boss level complete |
+| PUT | `/me/progress/quizzes/{lessonId}` | Save the latest quiz attempt (replaces the previous one) |
 
 The response shapes match the TypeScript interfaces in §5.2–5.3, so the frontend only swaps the repository implementation.
 
 ### 9.2 Database (MySQL), first draft
-`users`, `sections`, `section_translations (section_id, locale, title, summary, body)`, `lessons`, `lesson_translations (lesson_id, locale, title, summary, body)`, `lesson_progress (user_id, lesson_id, completed_at)`, `quiz_results (user_id, lesson_id, score, total, created_at)`.
+`users`, `sections`, `section_translations (section_id, locale, title, summary, body)`, `lessons`, `lesson_translations (lesson_id, locale, title, summary, body)`, `boss_completions (user_id, lesson_id, completed_at)`, `quiz_attempts (user_id, lesson_id, correct, total, created_at)` (all attempts kept for statistics; the latest one counts).
 
 The Markdown files stay the source of truth. An import command loads them into the database.
 
@@ -554,7 +568,7 @@ The Markdown files stay the source of truth. An import command loads them into t
 | **M1** | Scaffold: Vite + TS + ESLint/Prettier + Vitest, folder structure, design tokens, fonts, theme switching, i18n setup, router with `/:lang` | The app runs; there are empty pages for each route; the language and theme switches work; lint, typecheck and tests pass |
 | **M2** | Content layer: schemas, `LocalContentRepository`, hooks, `content:check` script, **two sample sections with 3 lessons each + 1 boss** (placeholder content, with one `uk.md` to test the fallback) | `content:check` passes; the hooks return typed data; the fallback flag works; tests pass |
 | **M3** | Lesson page: Markdown rendering, callouts, solution blocks, code blocks with copy, interactive quiz, table of contents, previous / next. Section intros rendered too. | Matches §3.6 and §4.5, except the parts that need progress |
-| **M4** | Progress domain + store: unlock rules, XP, levels, persistence, XP chip, settings page; the lesson page gets "Complete lesson", the quiz bonus and locked Next | Unit tests cover all rules; reset works; matches §4.6 and §4.8 |
+| **M4** | Progress domain + store: quiz results, statuses, XP, levels, persistence, XP chip, settings page; the lesson page gets the completion card and boss "Complete" button | Unit tests cover all rules; reset works; matches §4.6 and §4.8 |
 | **M5** | List view + view toggle (URL + saved setting) + Continue button | Matches §4.2 and §4.4 |
 | **M6** | Map view: layout function, biomes, route segments, nodes, tooltips, auto-scroll, keyboard access | Matches §4.3; it works on phone width |
 | **M7** | Profile page, celebrations, 404 page, final accessibility and performance pass, optional Playwright smoke test | Matches §4.7 and §10 |

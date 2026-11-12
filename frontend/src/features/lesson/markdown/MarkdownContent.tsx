@@ -3,6 +3,7 @@ import Markdown, { type Components, type Options } from 'react-markdown';
 import rehypeHighlight from 'rehype-highlight';
 import remarkDirective from 'remark-directive';
 import remarkGfm from 'remark-gfm';
+import type { QuizOutcome } from '@/domain/progress';
 import type { Locale } from '@/i18n/locales';
 import { CalloutAside, SolutionDetails } from './Callout';
 import {
@@ -75,7 +76,7 @@ export interface MarkdownContentProps {
   /** Set when the text is not in the page language (English fallback), so it is read correctly. */
   lang?: Locale;
   /** Called when a quiz attempt finishes. */
-  onQuizFinish?: (result: QuizResult) => void;
+  onQuizFinish?: (result: QuizResult) => QuizOutcome | undefined;
 }
 
 export const MarkdownContent = memo(function MarkdownContent({
