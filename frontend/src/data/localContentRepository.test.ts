@@ -1,0 +1,137 @@
+import { describe, expect, it, vi } from 'vitest';
+import { makeFixtureSources } from '@/test/fixtureContent';
+import { ContentNotFoundError, ContentValidationError } from './contentRepository';
+import { createLocalContentRepository } from './localContentRepository';
+
+describe('createLocalContentRepository', () => {
+  it('orders sections by number and lessons by order', async () => {
+    const sources = makeFixtureSources();
+    // Insert in reverse order to prove that sorting does not depend on object order.
+    const reversed = {
+      ...sources,
+      sectionMeta: Object.fromEntries(Object.entries(sources.sectionMeta).reverse()),
+      lessonMeta: Object.fromEntries(Object.entries(sources.lessonMeta).reverse()),
+    };
+    const course = await createLocalContentRepository(reversed).getCourse('en');
+    expect(course.sections.map((s) => s.id)).toEqual(['python-basics', 'mysql-basics']);
+    expect(course.sections[0]?.lessonIds).toEqual(['1.01', '1.02']);
+    expect(course.lessons.map((l) => l.id)).toEqual(['1.01', '1.02', '2.01']);
+  });
+
+  it('falls back to English per file and sets isFallback', async () => {
+    const course = await createLocalContentRepository(makeFixtureSources()).getCourse('uk');
+    const [setup, variables] = course.lessons;
+    expect(setup).toMatchObject({ title: 'Налаштування', isFallback: false });
+    expect(variables).toMatchObject({ title: 'Variables', isFallback: true });
+    expect(course.sections[0]).toMatchObject({ title: 'Основи Python', isFallback: false });
+    expect(course.sections[1]).toMatchObject({ title: 'MySQL Basics', isFallback: true });
+  });
+
+  it('never marks English as fallback', async () => {
+    const course = await createLocalContentRepository(makeFixtureSources()).getCourse('en');
+    expect(course.lessons.every((l) => !l.isFallback)).toBe(true);
+  });
+
+  it('defaults status to ready and keeps draft', async () => {
+    const course = await createLocalContentRepository(makeFixtureSources()).getCourse('en');
+    expect(course.lessons.map((l) => l.status)).toEqual(['ready', 'draft', 'ready']);
+  });
+
+  it('returns lesson bodies without frontmatter, in the right language', async () => {
+    const repository = createLocalContentRepository(makeFixtureSources());
+    const uk = await repository.getLesson('python-basics', 'setup', 'uk');
+    expect(uk.body).toBe('Тіло уроку UK\n');
+    expect(uk.isFallback).toBe(false);
+    const fallback = await repository.getLesson('python-basics', 'variables', 'uk');
+    expect(fallback).toMatchObject({ isFallback: true, title: 'Variables' });
+    expect(fallback.body).toBe('Variables body EN\n');
+    const intro = await repository.getSectionIntro('mysql-basics', 'uk');
+    expect(intro).toEqual({ body: 'Intro MySQL\n', isFallback: true });
+  });
+
+  it('ignores files of unsupported locales', async () => {
+    const sources = makeFixtureSources();
+    const path = 'sections/01-python-basics/lessons/02-variables/de.md';
+    sources.frontmatter[path] = { title: 'Variablen', summary: 'Zusammenfassung' };
+    sources.bodies[path] = () => Promise.resolve('---\ntitle: x\n---\nDE');
+    const repository = createLocalContentRepository(sources);
+    const coverage = await repository.getCoverage();
+    expect(Object.keys(coverage)).toEqual(['en', 'uk']);
+    expect(coverage.uk).toBe(40);
+  });
+
+  it('throws ContentNotFoundError for unknown sections and lessons', async () => {
+    const repository = createLocalContentRepository(makeFixtureSources());
+    await expect(repository.getSectionIntro('nope', 'en')).rejects.toBeInstanceOf(
+      ContentNotFoundError,
+    );
+    await expect(repository.getLesson('python-basics', 'nope', 'en')).rejects.toBeInstanceOf(
+      ContentNotFoundError,
+    );
+    await expect(repository.getLesson('nope', 'setup', 'en')).rejects.toBeInstanceOf(
+      ContentNotFoundError,
+    );
+  });
+
+  it('throws ContentValidationError with the file path', async () => {
+    const sources = makeFixtureSources();
+    const path = 'sections/01-python-basics/lessons/01-setup/meta.json';
+    sources.lessonMeta[path] = {
+      id: '1.01',
+      slug: 'setup',
+      order: 1,
+      type: 'lesson',
+      xp: 1,
+      durationMin: 30,
+    };
+    const error: unknown = await createLocalContentRepository(sources)
+      .getCourse('en')
+      .catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(ContentValidationError);
+    expect((error as ContentValidationError).path).toBe(path);
+    expect((error as ContentValidationError).message).toContain(path);
+  });
+
+  it('reports an invalid frontmatter file by path', async () => {
+    const sources = makeFixtureSources();
+    const path = 'sections/01-python-basics/en.md';
+    sources.frontmatter[path] = { title: 'No summary' };
+    await expect(createLocalContentRepository(sources).getCourse('en')).rejects.toMatchObject({
+      path,
+    });
+  });
+
+  it('reports a missing English file', async () => {
+    const sources = makeFixtureSources();
+    delete sources.frontmatter['sections/01-python-basics/lessons/02-variables/en.md'];
+    await expect(createLocalContentRepository(sources).getCourse('en')).rejects.toBeInstanceOf(
+      ContentValidationError,
+    );
+  });
+
+  it('validates once: later calls reuse the validated data', async () => {
+    const sources = makeFixtureSources();
+    const repository = createLocalContentRepository(sources);
+    await repository.getCourse('en');
+    // Breaking the source afterwards has no effect, because the data is cached.
+    sources.lessonMeta['sections/01-python-basics/lessons/01-setup/meta.json'] = {};
+    await expect(repository.getCourse('uk')).resolves.toBeDefined();
+  });
+
+  it('only loads a body when it is asked for', async () => {
+    const sources = makeFixtureSources();
+    const loader = vi.fn(() => Promise.resolve('---\ntitle: x\nsummary: y\n---\nBody'));
+    sources.bodies['sections/01-python-basics/lessons/01-setup/en.md'] = loader;
+    const repository = createLocalContentRepository(sources);
+    await repository.getCourse('en');
+    expect(loader).not.toHaveBeenCalled();
+    await repository.getLesson('python-basics', 'setup', 'en');
+    expect(loader).toHaveBeenCalledTimes(1);
+  });
+
+  it('calculates coverage, rounded down, with English at 100', async () => {
+    const coverage = await createLocalContentRepository(makeFixtureSources()).getCoverage();
+    // 5 English files; uk has 2 of them: 2 / 5 = 40%.
+    expect(coverage).toEqual({ en: 100, uk: 40 });
+  });
+});

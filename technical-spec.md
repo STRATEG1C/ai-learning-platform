@@ -127,6 +127,7 @@ Rules:
 | `xp` | int | lesson: 30–80, boss: 150–300 |
 | `durationMin` | int | Estimated minutes |
 | `map` | `{x, y}` (optional) | Position inside the section's map area: x 0–1000, y 0–`mapHeight`. If it's missing, a zigzag layout is generated automatically (§4.3.4). |
+| `status` | enum (optional) | `draft` \| `ready`, default `ready`. `draft` marks placeholder content; the content check lists drafts. Not shown to learners. |
 
 ### 3.4 Locale Markdown file
 
@@ -282,6 +283,7 @@ If a lesson has no `map` field, place it with a zigzag: x alternates between 250
 - **Table of contents** (desktop ≥ 1024px): a sticky sidebar built from `##`/`###` headings, highlighting the active one.
 - **Quiz component:**
   - Questions are answered one by one, or all are shown together (radio groups).
+  - Options are shown in a shuffled order, which stays the same during one attempt. The stored `answer` index refers to the original order.
   - After the user picks an answer, show whether it's correct and the explanation.
   - The quiz can be retaken. The result of the first full attempt is saved (§4.6).
 - **Footer:** a "Complete lesson" button (gives XP and a short celebration animation), then Previous / Next links. Next is disabled if the next lesson is locked.
@@ -391,14 +393,17 @@ interface LessonContent extends LessonMeta {
 ```ts
 interface ContentRepository {
   getCourse(locale: Locale): Promise<{ sections: Section[]; lessons: LessonMeta[] }>;
+  getSectionIntro(sectionId: string, locale: Locale): Promise<{ body: string; isFallback: boolean }>;
   getLesson(sectionId: string, slug: string, locale: Locale): Promise<LessonContent>;
+  getCoverage(): Promise<Record<Locale, number>>;   // 0–100, share of section + lesson files translated
 }
 ```
 
 - **Phase 1:** `LocalContentRepository` uses `import.meta.glob`:
-  - `section.json`, `meta.json` and the **frontmatter** of every locale file are loaded eagerly (they're small, and the map needs them).
+  - `section.json`, `meta.json` and the **frontmatter** of every locale file are loaded eagerly (they're small, and the map needs them). A small Vite plugin handles a `?frontmatter` import query: it returns only the parsed frontmatter, so the bodies don't end up in the main bundle.
   - Lesson **bodies** are loaded lazily (`?raw`, `eager: false`), so each lesson is its own chunk.
-  - Every file is validated with zod. If a file is invalid in development, throw a clear error naming the file path.
+  - Every file is validated with zod. An invalid file throws a clear error naming the file path.
+  - Missing content (unknown section or slug) rejects with a `ContentNotFoundError`, which pages show as the 404 page.
 - **Phase 2:** `ApiContentRepository` uses the same interface and calls the backend (§9).
 - Components only use the repository through hooks (`useCourse()`, `useLesson()`), never directly. The repository instance is provided with React context.
 
@@ -494,7 +499,8 @@ A Node script (run with `tsx`) that reuses the zod schemas from `src/data/schema
 - a locale file with an unsupported locale code
 
 **Warnings:**
-- a lesson template heading is missing (§3.5)
+- a lesson template heading is missing (§3.5). Checked in `en.md` only, because translations use translated headings. Boss levels don't need the Quiz heading.
+- every question in a quiz uses the same `answer` index (learners could guess the pattern)
 - an unknown directive
 - a code block without a language
 - missing translations: a per-locale coverage table for lessons and UI keys

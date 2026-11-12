@@ -14,7 +14,8 @@
     "settings": "Settings"
   },
   "language": {
-    "label": "Language"
+    "label": "Language",
+    "coverage": "{{name}} ({{percent}}%)"
   },
   "theme": {
     "label": "Theme",
@@ -37,14 +38,6 @@
     "settings": {
       "title": "Settings",
       "placeholder": "Coming soon: language, theme and progress options"
-    },
-    "section": {
-      "title": "Section",
-      "placeholder": "Coming soon: the lessons of section “{{sectionId}}”"
-    },
-    "lesson": {
-      "title": "Lesson",
-      "placeholder": "Coming soon: lesson “{{lessonSlug}}” of section “{{sectionId}}”"
     }
   },
   "notFound": {
@@ -67,6 +60,22 @@
       "village": "Village",
       "sky": "Sky",
       "castle": "Castle"
-    }
+    },
+    "inspector": "Content inspector"
+  },
+  "content": {
+    "fallbackNotice": "Not translated yet, showing English",
+    "fallbackBadge": "English",
+    "draftBadge": "draft",
+    "lessons": "Lessons",
+    "lessonId": "Lesson {{id}}",
+    "duration_one": "{{count}} minute",
+    "duration_other": "{{count}} minutes",
+    "xp": "{{count}} XP"
+  },
+  "error": {
+    "title": "Something went wrong",
+    "text": "The page could not be loaded.",
+    "back": "Back to the course"
   }
 }

@@ -39,13 +39,14 @@ npm run lint
 npm run typecheck
 npm test -- --run
 npm run build
+npm run content:check   # from M2 on
 ```
 
 Then reply with:
 1. **Summary** of what you built (short bullet list).
 2. **Files**: new and changed files, grouped by folder.
 3. **How to check it**: the exact steps to see the result in the browser.
-4. **Command results**: the output summary of the four commands above.
+4. **Command results**: the output summary of the commands above.
 5. **Deviations and questions**: anything you did differently from the spec, and why, plus problems you found in the spec.
 
 Don't commit. The user reviews first.

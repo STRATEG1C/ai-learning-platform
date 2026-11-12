@@ -1,0 +1,10 @@
+{
+  "id": "2.01",
+  "slug": "intro-and-docker",
+  "order": 1,
+  "type": "lesson",
+  "xp": 45,
+  "durationMin": 40,
+  "map": { "x": 250, "y": 150 },
+  "status": "draft"
+}

@@ -19,12 +19,14 @@ describe('routing', () => {
   it('renders the profile page, not the section page, for /uk/profile', async () => {
     renderApp('/uk/profile');
     expect(await screen.findByRole('heading', { level: 1, name: 'Профіль' })).toBeInTheDocument();
-    expect(screen.queryByText(/«profile»/)).not.toBeInTheDocument();
+    expect(screen.queryByText('Python Basics')).not.toBeInTheDocument();
   });
 
   it('keeps the path when the first segment is not a locale code', async () => {
     const { router } = renderApp('/python-basics');
-    expect(await screen.findByText(/section “python-basics”/)).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Python Basics' }),
+    ).toBeInTheDocument();
     expect(router.state.location.pathname).toBe('/en/python-basics');
   });
 
@@ -36,14 +38,14 @@ describe('routing', () => {
 
   it('renders the section page for other single segments', async () => {
     renderApp('/en/python-basics');
-    expect(await screen.findByText(/section “python-basics”/)).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Python Basics' }),
+    ).toBeInTheDocument();
   });
 
   it('renders the lesson page with both params', async () => {
     renderApp('/en/python-basics/variables');
-    expect(
-      await screen.findByText(/lesson “variables” of section “python-basics”/),
-    ).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: 'Variables' })).toBeInTheDocument();
   });
 
   it('renders the 404 page for an unknown nested path', async () => {

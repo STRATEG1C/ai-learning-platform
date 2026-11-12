@@ -2,11 +2,15 @@
 import { fileURLToPath } from 'node:url';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
+import { frontmatterPlugin } from './vite/frontmatterPlugin.ts';
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [frontmatterPlugin(), react()],
   resolve: {
-    alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
+    alias: {
+      '@': fileURLToPath(new URL('./src', import.meta.url)),
+      '@content': fileURLToPath(new URL('../content', import.meta.url)),
+    },
   },
   server: {
     fs: {

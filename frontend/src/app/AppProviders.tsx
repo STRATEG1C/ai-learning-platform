@@ -1,8 +1,22 @@
 import type { ReactNode } from 'react';
 import '@/i18n';
+import { appContentRepository } from '@/data/appContentRepository';
+import type { ContentRepository } from '@/data/contentRepository';
+import { ContentRepositoryProvider } from '@/data/ContentRepositoryProvider';
 import { useApplyTheme } from '@/features/settings/useApplyTheme';
 
-export function AppProviders({ children }: { children: ReactNode }) {
+interface AppProvidersProps {
+  children: ReactNode;
+  /** Tests pass a fixture repository. */
+  contentRepository?: ContentRepository;
+}
+
+export function AppProviders({
+  children,
+  contentRepository = appContentRepository,
+}: AppProvidersProps) {
   useApplyTheme();
-  return <>{children}</>;
+  return (
+    <ContentRepositoryProvider repository={contentRepository}>{children}</ContentRepositoryProvider>
+  );
 }

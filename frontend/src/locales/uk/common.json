@@ -14,7 +14,8 @@
     "settings": "Налаштування"
   },
   "language": {
-    "label": "Мова"
+    "label": "Мова",
+    "coverage": "{{name}} ({{percent}}%)"
   },
   "theme": {
     "label": "Тема",
@@ -37,14 +38,6 @@
     "settings": {
       "title": "Налаштування",
       "placeholder": "Незабаром: мова, тема та параметри прогресу"
-    },
-    "section": {
-      "title": "Розділ",
-      "placeholder": "Незабаром: уроки розділу «{{sectionId}}»"
-    },
-    "lesson": {
-      "title": "Урок",
-      "placeholder": "Незабаром: урок «{{lessonSlug}}» розділу «{{sectionId}}»"
     }
   },
   "notFound": {
@@ -67,6 +60,24 @@
       "village": "Селище",
       "sky": "Небо",
       "castle": "Замок"
-    }
+    },
+    "inspector": "Інспектор вмісту"
+  },
+  "content": {
+    "fallbackNotice": "Ще не перекладено, показано англійською",
+    "fallbackBadge": "англ.",
+    "draftBadge": "чернетка",
+    "lessons": "Уроки",
+    "lessonId": "Урок {{id}}",
+    "duration_one": "{{count}} хвилина",
+    "duration_few": "{{count}} хвилини",
+    "duration_many": "{{count}} хвилин",
+    "duration_other": "{{count}} хвилини",
+    "xp": "{{count}} XP"
+  },
+  "error": {
+    "title": "Щось пішло не так",
+    "text": "Сторінку не вдалося завантажити.",
+    "back": "Назад до курсу"
   }
 }

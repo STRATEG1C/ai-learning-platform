@@ -1,0 +1,10 @@
+{
+  "id": "1.02",
+  "slug": "variables",
+  "order": 2,
+  "type": "lesson",
+  "xp": 45,
+  "durationMin": 35,
+  "map": { "x": 620, "y": 380 },
+  "status": "draft"
+}
