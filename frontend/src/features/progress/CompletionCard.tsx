@@ -4,8 +4,9 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/Button';
 import { VisuallyHidden } from '@/components/VisuallyHidden';
 import type { LessonMeta } from '@/domain/types';
-import { QUIZ_ELEMENT_ID } from '@/features/lesson/quiz/Quiz';
+import { QUIZ_ELEMENT_ID } from '@/features/lesson/quiz/quizElementId';
 import { prefersReducedMotion } from '@/features/lesson/motion';
+import { celebrate, originOf } from '@/lib/confetti';
 import { formatDate } from '@/lib/formatDate';
 import { useContentLocale } from '@/data/hooks';
 import { useLessonProgress, useProgressActions } from './hooks';
@@ -34,6 +35,7 @@ export function CompletionCard({ lesson }: { lesson: LessonMeta }) {
   function handleComplete() {
     focusAfterComplete.current = true;
     completeBoss(lesson.id);
+    celebrate({ origin: originOf(cardRef.current), intensity: 'big' });
     setAnnouncement(t('completion.bossAnnouncement', { xp: lesson.xp }));
   }
 
@@ -75,12 +77,14 @@ export function CompletionCard({ lesson }: { lesson: LessonMeta }) {
     body = (
       <>
         <p>
-          {t('completion.inProgress', {
-            correct: progress.quiz.correct,
-            total: progress.quiz.total,
-            xp: progress.xp,
-            max: progress.maxXp,
-          })}
+          {progress.quizChanged
+            ? t('completion.quizChanged')
+            : t('completion.inProgress', {
+                correct: progress.quiz.correct,
+                total: progress.quiz.total,
+                xp: progress.xp,
+                max: progress.maxXp,
+              })}
         </p>
         {quizLink}
       </>

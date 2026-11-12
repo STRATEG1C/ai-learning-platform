@@ -1,5 +1,6 @@
 .group {
   display: inline-flex;
+  min-block-size: var(--control-height-sm);
   padding: var(--space-1);
   gap: var(--space-1);
   background: var(--color-surface);

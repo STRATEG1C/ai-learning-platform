@@ -26,43 +26,24 @@
     "dark": "Dark"
   },
   "footer": {
-    "text": "Python Journey · a game-style Python course",
-    "dev": "Dev"
+    "text": "Python Journey · a game-style Python course"
   },
   "pages": {
     "home": {
       "title": "Your journey"
     },
     "profile": {
-      "title": "Profile",
-      "placeholder": "Coming soon: your XP, level and badges"
+      "title": "Your profile"
     },
     "settings": {
       "title": "Settings"
     }
   },
   "notFound": {
-    "title": "Lost in the wilderness",
+    "title": "You wandered off the map",
     "text": "This path isn't on the map. Let's head back to the trail.",
-    "home": "Back to the start"
-  },
-  "devPreview": {
-    "title": "Design token preview",
-    "buttons": "Buttons",
-    "primary": "Primary",
-    "secondary": "Secondary",
-    "ghost": "Ghost",
-    "disabled": "Disabled",
-    "biomes": "Biomes",
-    "biome": {
-      "meadow": "Meadow",
-      "mines": "Mines",
-      "forge": "Forge",
-      "village": "Village",
-      "sky": "Sky",
-      "castle": "Castle"
-    },
-    "inspector": "Content inspector"
+    "home": "Back to the course map",
+    "continue": "Continue your lesson"
   },
   "content": {
     "fallbackNotice": "Not translated yet, showing English",
@@ -144,12 +125,45 @@
   "xp": {
     "amount": "{{xp}} XP",
     "level": "Lv {{level}}",
-    "chipLabel": "Level {{level}}, {{xp}} XP. {{remaining}} XP to level {{next}}.",
     "barLabel": "Progress to the next level",
     "toNextLevel": "{{xp}} XP to level {{level}}",
     "floatUp": "+{{xp}}",
     "floatDown": "−{{xp}}",
     "levelUp": "Level up! You reached level {{level}}."
+  },
+  "profile": {
+    "levelBadge": "Level {{level}} badge",
+    "level": {
+      "label": "Your level"
+    },
+    "stats": {
+      "lessons": "Lessons completed",
+      "quizzes": "Quizzes passed",
+      "average": "Average score",
+      "bosses": "Boss levels",
+      "ratio": "{{done}} / {{total}}",
+      "percent": "{{percent}}%",
+      "noAttempts": "No quizzes taken yet"
+    },
+    "sections": {
+      "title": "Sections",
+      "lessons_one": "{{completed}} / {{count}} lesson",
+      "lessons_other": "{{completed}} / {{count}} lessons",
+      "xp": "{{earned}} / {{available}} XP",
+      "barLabel": "Progress in {{title}}",
+      "open": "Open section",
+      "openLabel": "Open section {{title}}"
+    },
+    "bosses": {
+      "title": "Boss badges",
+      "completedOn": "Completed on {{date}}",
+      "notYet": "Not yet"
+    },
+    "empty": {
+      "title": "Your journey hasn't started yet",
+      "text": "Pass your first quiz to earn XP, level up and fill this page with stats and badges.",
+      "start": "Start the journey"
+    }
   },
   "status": {
     "new": "Not started",
@@ -167,6 +181,7 @@
     "label": "Lesson completion",
     "new": "Pass the quiz to complete this lesson · up to {{xp}} XP",
     "goToQuiz": "Go to the quiz",
+    "quizChanged": "This quiz has changed since your last attempt. Take it again to complete the lesson.",
     "inProgress": "Latest quiz result: {{correct}} of {{total}} · {{xp}} / {{max}} XP. Get every answer right to complete the lesson.",
     "completedOn": "Completed on {{date}} · {{xp}} XP",
     "completeBoss": "Complete boss level · +{{xp}} XP",
@@ -190,20 +205,7 @@
       "confirm": "Reset progress",
       "cancel": "Cancel",
       "done": "Progress reset"
-    },
-    "dev": {
-      "title": "Developer tools",
-      "passSection": "Pass all quizzes in section…",
-      "passSectionButton": "Pass section",
-      "passUpTo": "Pass everything up to lesson…",
-      "passUpToButton": "Pass up to here",
-      "setQuizLesson": "Set a quiz result for lesson…",
-      "setQuizCorrect": "Correct answers (out of 3)",
-      "setQuizButton": "Set result"
     }
-  },
-  "dev": {
-    "title": "Developer panels"
   },
   "home": {
     "progress_one": "{{completed}} / {{count}} lesson · {{percent}}%",
@@ -248,6 +250,7 @@
     "showing_one": "Showing {{count}} lesson",
     "showing_other": "Showing {{count}} lessons",
     "lessonsCompleted": "lessons completed",
+    "lessonPrefix": "Lesson",
     "sectionCount": "{{completed}} / {{total}}",
     "durationShort": "{{count}} min",
     "xpPartial": "{{xp}} / {{max}} XP",

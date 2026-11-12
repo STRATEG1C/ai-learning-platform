@@ -35,7 +35,7 @@ const lessonJson = {
   type: 'lesson',
   xp: 40,
   durationMin: 30,
-  map: { x: 100, y: 200 },
+  map: { x: 100, y: 260 },
 };
 const bossJson = {
   ...lessonJson,
@@ -188,13 +188,13 @@ describe('checkContent: errors', () => {
 
     it('accepts a position inside the allowed area, edges included', () => {
       expect(warningsFor({ x: 500, y: 500 })).toEqual([]);
-      expect(warningsFor({ x: 80, y: 160 })).toEqual([]);
+      expect(warningsFor({ x: 80, y: 220 })).toEqual([]);
       expect(warningsFor({ x: 920, y: 920 })).toEqual([]); // mapHeight 1000 - 80
     });
 
     it('warns when map.y is inside the banner area', () => {
-      expect(warningsFor({ x: 500, y: 159 })).toHaveLength(1);
-      expect(warningsFor({ x: 500, y: 159 })[0]).toMatch(/map\.y 159 .*banner/);
+      expect(warningsFor({ x: 500, y: 219 })).toHaveLength(1);
+      expect(warningsFor({ x: 500, y: 219 })[0]).toMatch(/map\.y 219 .*banner/);
     });
 
     it('warns when map.y is too close to the bottom', () => {

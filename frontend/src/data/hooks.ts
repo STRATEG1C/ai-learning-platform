@@ -40,9 +40,11 @@ export function useContentLocale(): Locale {
   return isLocale(lang) ? lang : DEFAULT_LOCALE;
 }
 
-export function useCourse(): CourseData {
+/** The course in the URL's language, or in `localeOverride` (pages outside the `/:lang` shell). */
+export function useCourse(localeOverride?: Locale): CourseData {
   const repository = useContentRepository();
-  const locale = useContentLocale();
+  const urlLocale = useContentLocale();
+  const locale = localeOverride ?? urlLocale;
   return use(cachedPromise(repository, `course:${locale}`, () => repository.getCourse(locale)));
 }
 

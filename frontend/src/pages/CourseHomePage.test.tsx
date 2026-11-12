@@ -74,18 +74,18 @@ describe('Continue card', () => {
 });
 
 describe('view switch', () => {
-  it('shows the map when nothing says otherwise', async () => {
+  it('shows the list when nothing says otherwise', async () => {
     await openHome();
-    expect(isMapShown()).toBe(true);
-    expect(isListShown()).toBe(false);
-    expect(screen.getByRole('radio', { name: 'Map' })).toBeChecked();
+    expect(isListShown()).toBe(true);
+    expect(isMapShown()).toBe(false);
+    expect(screen.getByRole('radio', { name: 'List' })).toBeChecked();
     expect(screen.getByRole('radiogroup', { name: 'Course view' })).toBeVisible();
   });
 
   it('uses the saved preference when the URL has no view', async () => {
-    useSettingsStore.setState({ preferredView: 'list' });
+    useSettingsStore.setState({ preferredView: 'map' });
     await openHome();
-    expect(isListShown()).toBe(true);
+    expect(isMapShown()).toBe(true);
   });
 
   it('lets the URL parameter win over the preference, without saving it', async () => {

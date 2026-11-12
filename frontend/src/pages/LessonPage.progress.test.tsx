@@ -55,6 +55,7 @@ describe('lesson completion card', () => {
     const user = userEvent.setup();
     renderApp(SETUP, repository());
     await screen.findByRole('heading', { level: 1, name: 'Setup' });
+    await screen.findByRole('region', { name: 'Quiz' }); // the text loads as its own chunk
     await user.click(within(card()).getByRole('link', { name: 'Go to the quiz' }));
     expect(screen.getByRole('region', { name: 'Quiz' })).toHaveFocus();
   });
@@ -70,6 +71,27 @@ describe('lesson completion card', () => {
     ).toBeVisible();
     expect(within(card()).getByRole('link', { name: 'Go to the quiz' })).toBeVisible();
     expect(screen.getByText('In progress · 2/3')).toBeVisible();
+  });
+
+  it('says so when the quiz has changed since the saved attempt, and the lesson is not completed', async () => {
+    // The saved result is for a two-question quiz, but the quiz has three questions now.
+    seedProgress({ quiz: { '1.01': { correct: 2, total: 2 } } });
+    renderApp(SETUP, repository());
+    await screen.findByRole('heading', { level: 1, name: 'Setup' });
+    expect(
+      within(card()).getByText(
+        'This quiz has changed since your last attempt. Take it again to complete the lesson.',
+      ),
+    ).toBeVisible();
+    expect(within(card()).getByRole('link', { name: 'Go to the quiz' })).toBeVisible();
+    expect(screen.queryByText(/^Completed$/)).not.toBeInTheDocument();
+  });
+
+  it('does not show the changed-quiz message after a normal attempt', async () => {
+    seedProgress({ quiz: { '1.01': { correct: 2, total: 3 } } });
+    renderApp(SETUP, repository());
+    await screen.findByRole('heading', { level: 1, name: 'Setup' });
+    expect(within(card()).queryByText(/has changed/)).not.toBeInTheDocument();
   });
 
   it('shows a completed lesson with the date of the latest attempt', async () => {

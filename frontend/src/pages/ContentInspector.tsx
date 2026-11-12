@@ -1,17 +1,18 @@
-import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { useContentLocale, useCourse } from '@/data/hooks';
+import { useDevTranslation } from '@/i18n/devStrings';
 import styles from './ContentPages.module.css';
 
 /** Development-only list of every section and lesson, to check the content layer by eye. */
 export function ContentInspector() {
-  const { t } = useTranslation();
+  const { t, ready } = useDevTranslation();
   const locale = useContentLocale();
   const course = useCourse();
+  if (!ready) return null;
 
   return (
     <section aria-labelledby="content-inspector-title">
-      <h2 id="content-inspector-title">{t('devPreview.inspector')}</h2>
+      <h2 id="content-inspector-title">{t('inspector')}</h2>
       {course.sections.map((section) => (
         <div key={section.id}>
           <h3>

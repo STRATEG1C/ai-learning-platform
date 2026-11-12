@@ -1,5 +1,5 @@
 import { parse } from 'yaml';
-import { quizSchema, type QuizQuestion } from './schemas';
+import { quizSchema, type QuizQuestion } from './schemas.ts';
 
 /** Finds ```quiz fenced blocks. `line` is the 1-based line of the opening fence. */
 export function extractQuizBlocks(body: string): Array<{ line: number; source: string }> {

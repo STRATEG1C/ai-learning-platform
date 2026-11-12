@@ -1,7 +1,9 @@
 import { useLayoutEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, Navigate, Outlet, useLocation, useParams } from 'react-router';
+import { Navigate, Outlet, useLocation, useParams } from 'react-router';
+import { DevFooterLink } from '@/app/DevFooterLink';
 import { Header } from '@/app/Header';
+import { CourseCompleteCelebration } from '@/features/progress/CourseCompleteCelebration';
 import { useSettingsStore } from '@/features/settings/settingsStore';
 import { localizePath } from '@/i18n/localizePath';
 import { DEFAULT_LOCALE, isLocale, type Locale } from '@/i18n/locales';
@@ -35,17 +37,13 @@ function LocaleShell({ lang }: { lang: Locale }) {
         {t('a11y.skipToContent')}
       </a>
       <Header />
+      <CourseCompleteCelebration />
       <main id="main" className={styles.main} tabIndex={-1}>
         <Outlet />
       </main>
       <footer className={styles.footer}>
         {t('footer.text')}
-        {import.meta.env.DEV && (
-          <>
-            {' · '}
-            <Link to={`/${lang}/dev`}>{t('footer.dev')}</Link>
-          </>
-        )}
+        {import.meta.env.DEV && <DevFooterLink lang={lang} />}
       </footer>
     </div>
   );

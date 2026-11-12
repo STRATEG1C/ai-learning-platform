@@ -1,0 +1,25 @@
+.skeleton {
+  display: grid;
+  align-content: start;
+  gap: var(--space-4);
+  min-block-size: 32rem;
+}
+
+.line {
+  display: block;
+  block-size: var(--space-4);
+  background: var(--color-border);
+  border-radius: var(--radius-sm);
+}
+
+.line[data-width='long'] {
+  inline-size: 85%;
+}
+
+.line[data-width='medium'] {
+  inline-size: 65%;
+}
+
+.line[data-width='short'] {
+  inline-size: 40%;
+}

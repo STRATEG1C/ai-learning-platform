@@ -31,18 +31,22 @@ type PersistedSettings = Pick<
   'theme' | 'locale' | 'preferredView' | 'expandedSections' | 'listFilter'
 >;
 
-/** Version 1 had no list settings. Older data keeps its values; the new ones get defaults. */
+/**
+ * Version 1 had no list settings; they get defaults. Before version 3 the saved view was always
+ * 'map' (zustand saves the default even when nobody chose), so older data moves to the new
+ * default, 'list' (spec §4.2). The app has no real users yet, so nothing is lost.
+ */
 export function migrateSettings(persisted: unknown, version: number): PersistedSettings {
   const old = (
     typeof persisted === 'object' && persisted !== null ? persisted : {}
   ) as Partial<PersistedSettings>;
-  if (version >= 2) return old as PersistedSettings;
+  if (version >= 3) return old as PersistedSettings;
   return {
     theme: old.theme ?? 'system',
     locale: old.locale ?? null,
-    preferredView: old.preferredView ?? 'map',
-    expandedSections: null,
-    listFilter: 'all',
+    preferredView: 'list',
+    expandedSections: version >= 2 ? (old.expandedSections ?? null) : null,
+    listFilter: version >= 2 ? (old.listFilter ?? 'all') : 'all',
   };
 }
 
@@ -51,7 +55,7 @@ export const useSettingsStore = create<SettingsState>()(
     (set) => ({
       theme: 'system',
       locale: null,
-      preferredView: 'map',
+      preferredView: 'list',
       expandedSections: null,
       listFilter: 'all',
       setTheme: (theme) => set({ theme }),
@@ -62,7 +66,7 @@ export const useSettingsStore = create<SettingsState>()(
     }),
     {
       name: SETTINGS_STORAGE_KEY,
-      version: 2,
+      version: 3,
       migrate: migrateSettings,
       storage: createJSONStorage(createSafeStorage),
       partialize: ({ theme, locale, preferredView, expandedSections, listFilter }) => ({

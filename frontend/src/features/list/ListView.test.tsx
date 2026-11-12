@@ -15,13 +15,22 @@ async function openList() {
   return view;
 }
 
-const toggle = (title: string) => screen.getByRole('button', { name: title });
+const toggle = (title: string) =>
+  screen.getByRole('button', { name: new RegExp(`^\\d+\\s*${title}`) });
 const rowLinks = () =>
   within(screen.getByRole('region', { name: 'All lessons' }))
     .queryAllByRole('link')
     .filter((a) => /^\/en\/[^/]+\/[^/]+$/.test(a.getAttribute('href') ?? ''));
 
 describe('ListView', () => {
+  it('names a section toggle with its visible number, title and count in order (WCAG 2.5.3)', async () => {
+    await openList();
+    const button = toggle('Python Basics');
+    expect(button).not.toHaveAttribute('aria-label');
+    expect(button).not.toHaveAttribute('aria-labelledby');
+    expect(button).toHaveAccessibleName(/^1\s*Python Basics.+\d+ \/ \d+\s*lessons completed$/);
+  });
+
   it('opens only the section with the current lesson by default', async () => {
     seedProgress({ quiz: { '1.01': perfect, '1.02': perfect } });
     await openList();
@@ -100,10 +109,8 @@ describe('ListView', () => {
     seedProgress({ quiz: { '1.01': perfect } });
     await openList();
     const button = toggle('Python Basics');
-    const count = document.getElementById('section-python-basics-count');
-    expect(button).toContainElement(count);
-    expect(count).toHaveTextContent('1 / 2 lessons completed');
-    expect(button.getAttribute('aria-describedby')).toContain('section-python-basics-count');
+    expect(button).toHaveTextContent('1 / 2');
+    expect(button).toHaveAccessibleName(/1 \/ 2\s*lessons completed$/);
   });
 
   it('marks exactly one lesson as "You are here"', async () => {

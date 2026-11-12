@@ -1,8 +1,11 @@
 import { useMemo } from 'react';
 import { MAP_BANNER_HEIGHT } from '@/domain/mapBounds';
+import { DESKTOP_QUERY } from '@/lib/breakpoints';
+import { useMediaQuery } from '@/lib/useMediaQuery';
 import type { LessonMeta, Section } from '@/domain/types';
 import type { ArtRegion } from './art/ArtLayer';
 import { DEFAULT_DENSITY } from './geometry/decorationKinds';
+import { bannerKeepOutPx } from './geometry/bannerHeight';
 import { placeDecorations } from './geometry/decorations';
 import { computeLayout } from './geometry/layout';
 import { createProjection, type PixelPoint } from './geometry/projection';
@@ -44,6 +47,7 @@ export function useMapModel(
   width: number | null,
 ): MapModel | null {
   const layout = useMemo(() => computeLayout(sections, lessons), [sections, lessons]);
+  const withSummary = useMediaQuery(DESKTOP_QUERY);
   return useMemo(() => {
     if (width === null) return null;
     const projection = createProjection(width);
@@ -67,7 +71,8 @@ export function useMapModel(
     const route = regions.flatMap((region) => region.nodes);
     const routePoints: PixelPoint[] = route.map(({ px, py }) => ({ px, py }));
     const avoid = [...routePoints, ...sampleRoute(routePoints)];
-    const bannerPx = MAP_BANNER_HEIGHT * projection.sy;
+    // The banner has a fixed pixel size, so measure it in pixels, not in map units.
+    const bannerPx = Math.max(MAP_BANNER_HEIGHT * projection.sy, bannerKeepOutPx({ withSummary }));
 
     const art = regions.map((region): ArtRegion => ({
       sectionId: region.section.id,
@@ -91,5 +96,5 @@ export function useMapModel(
       route,
       segments: routeSegments(routePoints),
     };
-  }, [layout, sections, lessons, width]);
+  }, [layout, sections, lessons, width, withSummary]);
 }

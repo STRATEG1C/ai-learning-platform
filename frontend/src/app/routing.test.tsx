@@ -19,7 +19,9 @@ describe('routing', () => {
 
   it('renders the profile page, not the section page, for /uk/profile', async () => {
     renderApp('/uk/profile');
-    expect(await screen.findByRole('heading', { level: 1, name: 'Профіль' })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Твій профіль' }),
+    ).toBeInTheDocument();
     expect(screen.queryByText('Python Basics')).not.toBeInTheDocument();
   });
 
@@ -52,9 +54,12 @@ describe('routing', () => {
   it('renders the 404 page for an unknown nested path', async () => {
     renderApp('/en/a/b/c');
     expect(
-      await screen.findByRole('heading', { level: 1, name: 'Lost in the wilderness' }),
+      await screen.findByRole('heading', { level: 1, name: 'You wandered off the map' }),
     ).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Back to the start' })).toHaveAttribute('href', '/en');
+    expect(screen.getByRole('link', { name: 'Back to the course map' })).toHaveAttribute(
+      'href',
+      '/en?view=map',
+    );
   });
 
   it('has the developer page at /en/dev in development, and a footer link to it', async () => {

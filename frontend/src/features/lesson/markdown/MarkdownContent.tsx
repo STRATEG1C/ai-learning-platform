@@ -1,6 +1,5 @@
 import { memo } from 'react';
 import Markdown, { type Components, type Options } from 'react-markdown';
-import rehypeHighlight from 'rehype-highlight';
 import remarkDirective from 'remark-directive';
 import remarkGfm from 'remark-gfm';
 import type { QuizOutcome } from '@/domain/progress';
@@ -22,6 +21,7 @@ import {
 } from './MarkdownElements';
 import { QuizFinishContext } from './quizFinishContext';
 import { rehypeHeadingIds } from './rehypeHeadingIds';
+import { rehypeHighlightLite } from './rehypeHighlightLite';
 import { remarkCallouts } from './remarkCallouts';
 import { remarkCodeMeta } from './remarkCodeMeta';
 import type { QuizResult } from '@/features/lesson/quiz/quizMachine';
@@ -36,21 +36,7 @@ const remarkPlugins: NonNullable<Options['remarkPlugins']> = [
 ];
 
 const rehypePlugins: NonNullable<Options['rehypePlugins']> = [
-  [
-    rehypeHighlight,
-    {
-      detect: false,
-      // Blocks like ```text or ```quiz are not highlighted instead of throwing.
-      ignoreMissing: true,
-      plainText: ['text', 'txt', 'plain', 'output'],
-      aliases: {
-        typescript: ['tsx'],
-        javascript: ['jsx'],
-        xml: ['html'],
-        bash: ['sh', 'shell', 'zsh'],
-      },
-    },
-  ],
+  rehypeHighlightLite,
   rehypeHeadingIds,
 ];
 

@@ -26,43 +26,24 @@
     "dark": "Темна"
   },
   "footer": {
-    "text": "Python Journey · ігровий курс Python",
-    "dev": "Dev"
+    "text": "Python Journey · ігровий курс Python"
   },
   "pages": {
     "home": {
       "title": "Твоя подорож"
     },
     "profile": {
-      "title": "Профіль",
-      "placeholder": "Незабаром: твій досвід, рівень і значки"
+      "title": "Твій профіль"
     },
     "settings": {
       "title": "Налаштування"
     }
   },
   "notFound": {
-    "title": "Заблукали в нетрях",
+    "title": "Тут карта закінчується",
     "text": "Цього шляху немає на карті. Повернімося на стежку.",
-    "home": "Назад на початок"
-  },
-  "devPreview": {
-    "title": "Перегляд дизайн-токенів",
-    "buttons": "Кнопки",
-    "primary": "Основна",
-    "secondary": "Другорядна",
-    "ghost": "Прозора",
-    "disabled": "Вимкнена",
-    "biomes": "Біоми",
-    "biome": {
-      "meadow": "Луг",
-      "mines": "Шахти",
-      "forge": "Кузня",
-      "village": "Селище",
-      "sky": "Небо",
-      "castle": "Замок"
-    },
-    "inspector": "Інспектор вмісту"
+    "home": "Назад до карти курсу",
+    "continue": "Продовжити урок"
   },
   "content": {
     "fallbackNotice": "Ще не перекладено, показано англійською",
@@ -148,12 +129,47 @@
   "xp": {
     "amount": "{{xp}} XP",
     "level": "Рів. {{level}}",
-    "chipLabel": "Рівень {{level}}, {{xp}} XP. До рівня {{next}} лишилося {{remaining}} XP.",
     "barLabel": "Прогрес до наступного рівня",
     "toNextLevel": "До рівня {{level}} лишилося {{xp}} XP",
     "floatUp": "+{{xp}}",
     "floatDown": "−{{xp}}",
     "levelUp": "Новий рівень! Ти досяг рівня {{level}}."
+  },
+  "profile": {
+    "levelBadge": "Значок рівня {{level}}",
+    "level": {
+      "label": "Твій рівень"
+    },
+    "stats": {
+      "lessons": "Завершено уроків",
+      "quizzes": "Пройдено вікторин",
+      "average": "Середній результат",
+      "bosses": "Боси",
+      "ratio": "{{done}} / {{total}}",
+      "percent": "{{percent}}%",
+      "noAttempts": "Вікторин ще не було"
+    },
+    "sections": {
+      "title": "Розділи",
+      "lessons_one": "{{completed}} / {{count}} урок",
+      "lessons_few": "{{completed}} / {{count}} уроки",
+      "lessons_many": "{{completed}} / {{count}} уроків",
+      "lessons_other": "{{completed}} / {{count}} уроку",
+      "xp": "{{earned}} / {{available}} XP",
+      "barLabel": "Прогрес у розділі «{{title}}»",
+      "open": "Відкрити розділ",
+      "openLabel": "Відкрити розділ «{{title}}»"
+    },
+    "bosses": {
+      "title": "Значки босів",
+      "completedOn": "Пройдено {{date}}",
+      "notYet": "Ще ні"
+    },
+    "empty": {
+      "title": "Твоя подорож ще не почалася",
+      "text": "Пройди першу вікторину, щоб отримати XP, підвищити рівень і заповнити цю сторінку статистикою та значками.",
+      "start": "Почати подорож"
+    }
   },
   "status": {
     "new": "Не розпочато",
@@ -171,6 +187,7 @@
     "label": "Завершення уроку",
     "new": "Пройди вікторину, щоб завершити урок · до {{xp}} XP",
     "goToQuiz": "Перейти до вікторини",
+    "quizChanged": "Ця вікторина змінилася з часу твоєї останньої спроби. Пройди її ще раз, щоб завершити урок.",
     "inProgress": "Останній результат вікторини: {{correct}} з {{total}} · {{xp}} / {{max}} XP. Відповідай правильно на все, щоб завершити урок.",
     "completedOn": "Завершено {{date}} · {{xp}} XP",
     "completeBoss": "Завершити рівень боса · +{{xp}} XP",
@@ -196,20 +213,7 @@
       "confirm": "Скинути прогрес",
       "cancel": "Скасувати",
       "done": "Прогрес скинуто"
-    },
-    "dev": {
-      "title": "Інструменти розробника",
-      "passSection": "Пройти всі вікторини розділу…",
-      "passSectionButton": "Пройти розділ",
-      "passUpTo": "Пройти все до уроку…",
-      "passUpToButton": "Пройти до цього уроку",
-      "setQuizLesson": "Задати результат вікторини для уроку…",
-      "setQuizCorrect": "Правильних відповідей (з 3)",
-      "setQuizButton": "Задати результат"
     }
-  },
-  "dev": {
-    "title": "Панелі розробника"
   },
   "home": {
     "progress_one": "{{completed}} / {{count}} урок · {{percent}}%",
@@ -258,6 +262,7 @@
     "showing_many": "Показано {{count}} уроків",
     "showing_other": "Показано {{count}} уроку",
     "lessonsCompleted": "уроків завершено",
+    "lessonPrefix": "Урок",
     "sectionCount": "{{completed}} / {{total}}",
     "durationShort": "{{count}} хв",
     "xpPartial": "{{xp}} / {{max}} XP",

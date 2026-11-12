@@ -46,27 +46,19 @@ export function SectionGroup({
           className={styles.toggle}
           aria-expanded={expanded}
           aria-controls={`${base}-lessons`}
-          aria-labelledby={`${base}-title`}
-          aria-describedby={`${base}-summary ${base}-count`}
           onClick={onToggle}
         >
-          <span className={styles.number} aria-hidden="true">
-            {section.number}
-          </span>
+          <span className={styles.number}>{section.number}</span>
           <Icon className={styles.icon} size={28} aria-hidden="true" />
           <span className={styles.text}>
-            <span id={`${base}-title`} className={styles.title}>
-              {section.title}
-            </span>
-            <span id={`${base}-summary`} className={styles.summary}>
-              {section.summary}
-            </span>
+            <span className={styles.title}>{section.title}</span>
+            <span className={styles.summary}>{section.summary}</span>
           </span>
           <span className={styles.progress}>
             <span className={styles.bar} aria-hidden="true">
               <ProgressBar value={completed} max={total} label={t('progress.sectionLabel')} />
             </span>
-            <span id={`${base}-count`} className={styles.count}>
+            <span className={styles.count}>
               {count}
               <VisuallyHidden> {t('list.lessonsCompleted')}</VisuallyHidden>
             </span>

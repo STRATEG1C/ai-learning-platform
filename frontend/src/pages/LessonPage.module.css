@@ -1,6 +1,10 @@
 .page {
+  /* The Toc reads --lesson-sticky-top to decide which heading is current. */
+  --lesson-sticky-top: var(--space-6);
+  --lesson-toc-width: 16rem;
   display: grid;
   gap: var(--space-6);
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .header {
@@ -46,13 +50,11 @@
   margin: 0;
 }
 
-.layout {
-  display: grid;
-  gap: var(--space-4);
-  grid-template-columns: minmax(0, 1fr);
+.content {
+  min-inline-size: 0;
 }
 
-.content {
+.toc {
   min-inline-size: 0;
 }
 
@@ -62,19 +64,30 @@
   }
 }
 
-@media (min-width: 1024px) {
-  .layout {
-    grid-template-columns: minmax(0, 1fr) 16rem;
-    grid-template-areas: 'content toc';
-    align-items: start;
-    gap: var(--space-8);
+/* Mirrors LESSON_TOC_BREAKPOINT in src/lib/breakpoints.ts. */
+@media (min-width: 1440px) {
+  /* One column of content, and the table of contents in a column to its right. */
+  .page {
+    grid-template-columns: minmax(0, 1fr) var(--lesson-toc-width);
+    column-gap: var(--space-8);
   }
 
-  .content {
-    grid-area: content;
+  .page > * {
+    grid-column: 1;
   }
 
-  .toc {
-    grid-area: toc;
+  /*
+   * The table of contents starts level with the content panel (row 2, under the header) and spans
+   * the rows below it, so its sticky box can follow the scroll from there to the end of the page.
+   * The header is not sticky (it scrolls away), so the offset is only a gap from the screen's top.
+   */
+  .page > .toc {
+    grid-column: 2;
+    grid-row: 2 / span 3;
+    position: sticky;
+    inset-block-start: var(--lesson-sticky-top);
+    align-self: start;
+    max-block-size: calc(100dvh - var(--lesson-sticky-top) - var(--lesson-sticky-top));
+    overflow-y: auto;
   }
 }

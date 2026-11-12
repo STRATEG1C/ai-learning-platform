@@ -6,37 +6,42 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AppProviders } from '@/app/AppProviders';
 import { Toc } from './Toc';
 
-type ObserverCallback = (entries: Array<Partial<IntersectionObserverEntry>>) => void;
-let callback: ObserverCallback | undefined;
-const observed: Element[] = [];
-
-class FakeIntersectionObserver {
-  constructor(cb: ObserverCallback) {
-    callback = cb;
-  }
-  observe(element: Element) {
-    observed.push(element);
-  }
-  disconnect() {}
-  unobserve() {}
-  takeRecords() {
-    return [];
-  }
-}
-
 const scrollIntoView = vi.fn();
+const realRect = Element.prototype.getBoundingClientRect;
 
 beforeEach(() => {
-  observed.length = 0;
-  callback = undefined;
-  vi.stubGlobal('IntersectionObserver', FakeIntersectionObserver);
+  // Frames run on the next tick, like the real thing (a synchronous stub would break the throttle).
+  vi.stubGlobal('requestAnimationFrame', (run: FrameRequestCallback) =>
+    window.setTimeout(() => run(0), 0),
+  );
+  vi.stubGlobal('cancelAnimationFrame', (id: number) => window.clearTimeout(id));
   Element.prototype.scrollIntoView = scrollIntoView;
   scrollIntoView.mockClear();
+  setTops({ goal: 50, explanation: 900, indexes: 1500 });
+  Element.prototype.getBoundingClientRect = function () {
+    const top = tops.get(this.id);
+    return top === undefined ? realRect.call(this) : ({ top } as DOMRect);
+  };
 });
 
 afterEach(() => {
+  Element.prototype.getBoundingClientRect = realRect;
   vi.unstubAllGlobals();
 });
+
+const tops = new Map<string, number>();
+
+function setTops(next: Record<string, number>) {
+  tops.clear();
+  for (const [id, top] of Object.entries(next)) tops.set(id, top);
+}
+
+async function scrollFrame() {
+  await act(async () => {
+    window.dispatchEvent(new Event('scroll'));
+    await new Promise((resolve) => setTimeout(resolve, 5));
+  });
+}
 
 function renderToc() {
   const contentRef = createRef<HTMLDivElement>();
@@ -79,17 +84,19 @@ describe('Toc', () => {
     expect(links.map((a) => a.getAttribute('href'))).toEqual(['#goal', '#explanation', '#indexes']);
   });
 
-  it('marks the first heading as current, then follows the observer', async () => {
+  it('marks the first heading as current, then follows the scroll position', async () => {
     renderToc();
     const nav = await screen.findByRole('navigation', { name: 'On this page' });
-    const [goal, explanation] = within(nav).getAllByRole('link');
+    const [goal, explanation, indexes] = within(nav).getAllByRole('link');
     expect(goal).toHaveAttribute('aria-current', 'location');
-    const target = observed.find((el) => el.id === 'explanation');
-    act(() => {
-      callback?.([{ target, isIntersecting: true }]);
-    });
-    expect(explanation).toHaveAttribute('aria-current', 'location');
-    expect(goal).not.toHaveAttribute('aria-current');
+    // Scrolled past two headings at once: the last one that reached the top wins.
+    setTops({ goal: -900, explanation: -400, indexes: 50 });
+    await scrollFrame();
+    expect(indexes).toHaveAttribute('aria-current', 'location');
+    setTops({ goal: -100, explanation: 400, indexes: 900 });
+    await scrollFrame();
+    expect(goal).toHaveAttribute('aria-current', 'location');
+    expect(explanation).not.toHaveAttribute('aria-current');
   });
 
   it('scrolls and updates the URL hash on click', async () => {

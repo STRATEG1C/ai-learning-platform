@@ -1,4 +1,5 @@
 // Relative on purpose: this file also runs under tsx in scripts/check-content.ts.
+import * as z from 'zod/mini';
 import { MAP_BOTTOM_MARGIN, MAP_MAX_X, MAP_MIN_X, MAP_MIN_Y } from '../domain/mapBounds';
 import { parseFrontmatter, FrontmatterError } from './frontmatter';
 import { scanMarkdown } from './markdownScan';
@@ -12,6 +13,9 @@ import {
   type QuizQuestion,
   type SectionMetaFile,
 } from './schemas';
+
+// zod/mini has no error messages of its own. The report is for authors, so load the English ones.
+z.config(z.locales.en());
 
 export interface Issue {
   path: string;

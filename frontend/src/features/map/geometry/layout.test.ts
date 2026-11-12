@@ -53,7 +53,7 @@ describe('computeLayout: fixed positions', () => {
         makeLesson('b', 1, { x: 500, y: 5000 }),
       ],
     );
-    expect(positions.get('a.1')).toEqual({ x: 80, y: 160 });
+    expect(positions.get('a.1')).toEqual({ x: 80, y: 220 });
     expect(positions.get('a.2')).toEqual({ x: 920, y: 920 }); // 1000 - 80
     expect(positions.get('b.1')).toEqual({ x: 500, y: 1000 + 1320 });
   });
@@ -80,12 +80,12 @@ describe('computeLayout: automatic zigzag', () => {
     }
   });
 
-  it('spreads y evenly from 160 to mapHeight - 80 inside the region', () => {
+  it('spreads y evenly from 220 to mapHeight - 80 inside the region', () => {
     const ys = points.map((p) => (p?.y ?? 0) - 1000);
-    expect(ys[0]).toBe(160);
+    expect(ys[0]).toBe(220);
     expect(ys[5]).toBe(1320);
     const steps = ys.slice(1).map((y, i) => y - (ys[i] ?? 0));
-    for (const step of steps) expect(step).toBeCloseTo(1160 / 5, 6);
+    for (const step of steps) expect(step).toBeCloseTo(1100 / 5, 6);
   });
 
   it('is the same every time', () => {
@@ -99,7 +99,7 @@ describe('computeLayout: automatic zigzag', () => {
 
   it('puts a single lesson at the top of the allowed area', () => {
     const { positions: single } = computeLayout([a], [makeLesson('a', 1)]);
-    expect(single.get('a.1')?.y).toBe(160);
+    expect(single.get('a.1')?.y).toBe(220);
   });
 
   it('keeps the slot of a lesson that has a fixed place, and snakes around it', () => {
@@ -111,9 +111,9 @@ describe('computeLayout: automatic zigzag', () => {
     ];
     const { positions: p } = computeLayout([a], mixed);
     expect(p.get('a.2')).toEqual({ x: 800, y: 500 });
-    // y slots are shared over all four lessons: 160, 413.33, 666.67, 920.
-    expect(p.get('a.1')?.y).toBe(160);
-    expect(p.get('a.3')?.y).toBeCloseTo(160 + (2 * 760) / 3, 6);
+    // y slots are shared over all four lessons: 220, 453.33, 686.67, 920.
+    expect(p.get('a.1')?.y).toBe(220);
+    expect(p.get('a.3')?.y).toBeCloseTo(220 + (2 * 700) / 3, 6);
     expect(p.get('a.4')?.y).toBe(920);
     // The lesson after the one on the right goes to the left side.
     expect(p.get('a.3')?.x).toBeLessThan(500);

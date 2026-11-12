@@ -1,25 +1,32 @@
 .panel {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+  max-inline-size: 36rem;
+  margin-inline: auto;
   text-align: center;
 }
 
-.code {
-  margin: 0;
-  color: var(--color-accent);
-  font-family: var(--font-heading);
-  font-size: var(--text-3xl);
-  font-weight: 700;
+.scene {
+  inline-size: min(100%, 20rem);
+  block-size: auto;
 }
 
-.link {
-  display: inline-block;
-  padding-block: var(--space-2);
-  padding-inline: var(--space-6);
-  background: var(--color-accent);
-  color: var(--color-accent-contrast);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-chunky);
-  font-family: var(--font-heading);
-  font-weight: 600;
-  text-decoration: none;
-  --chunky-color: color-mix(in srgb, var(--color-accent) 55%, black);
+.title {
+  margin: 0;
+  font-size: var(--text-2xl);
+}
+
+.text {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  padding-block-start: var(--space-2);
 }

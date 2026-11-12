@@ -34,6 +34,11 @@
   outline: none;
 }
 
+/* While a page is still loading, the footer would jump down when the content arrives (layout shift). */
+.main:has([data-page-loading]) + .footer {
+  visibility: hidden;
+}
+
 .footer {
   padding-block: var(--space-4);
   padding-inline: var(--space-4);
@@ -46,5 +51,16 @@
 @media (min-width: 640px) {
   .main {
     padding-inline: var(--space-6);
+  }
+}
+
+/*
+ * The lesson page has a second column for the table of contents (the width of its column and the
+ * gap are LessonPage's --lesson-toc-width and --space-8). Only that page marks itself wide.
+ * Mirrors LESSON_TOC_BREAKPOINT in src/lib/breakpoints.ts.
+ */
+@media (min-width: 1440px) {
+  .main:has([data-wide-page]) {
+    max-inline-size: calc(72rem + var(--space-8) + 16rem);
   }
 }

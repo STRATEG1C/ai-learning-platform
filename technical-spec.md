@@ -235,7 +235,7 @@ A lesson has at most one `quiz` block. Translators translate `question`, `option
 - A header shows the logo, the XP / level chip, a language switcher, and a link to the profile.
 - A **view toggle** (segmented control: 🗺 Map / ☰ List) sits under the Continue card, above the view.
   - The current view is kept in the URL query (`?view=map|list`) so it can be bookmarked, and saved as a setting (`settings.preferredView`).
-  - When there's no query parameter, use the saved setting. When there's no saved setting, use `map`.
+  - When there's no query parameter, use the saved setting. When there's no saved setting, use `list`.
   - Switching views does not reload content and keeps the "current lesson" focused.
 - A **"Continue" button** always goes to the current lesson (§4.6): the first one that isn't completed.
   - It sits in a **Continue card** above the view: section, lesson ID and title, and its status.
@@ -253,7 +253,7 @@ A lesson has at most one `quiz` block. Translators translate `question`, `option
   - Nodes, banners and tooltips have **fixed pixel sizes**, independent of the scale: lesson nodes 52px and boss nodes 68px; at least 44px on phones.
 - The map is never wider than its container (no horizontal scroll). On desktop the container is at most ~880px wide and centered.
 - **Section regions:** each region has a biome background (§7.3) with a soft wavy top edge that blends into the region above, plus decorations.
-- **Section banner** (HTML): the number badge, biome icon, title, "3 / 4" progress and a link to the section page. It sits in the top 140 units of each region, which are reserved for it. Nodes are placed only between `y = 160` and `y = mapHeight − 80`, and node x values are kept between 80 and 920.
+- **Section banner** (HTML): the number badge, biome icon, title, "3 / 4" progress and a link to the section page. It sits in the top 140 units of each region, which are reserved for it. Nodes are placed only between `y = 220` (leaving room for the "You are here" pin under the banner) and `y = mapHeight − 80`, and node x values are kept between 80 and 920.
 - **DOM order and semantics:** the interactive layer is an `<ol>` of sections. Each item has its banner (an `h3`, under a visually hidden `h2` "Course map") followed by an `<ol>` of that section's nodes, in course order. Screen readers get a proper list, and Tab follows course order.
 
 #### 4.3.2 Route
@@ -280,7 +280,7 @@ Every node is clickable; nothing is locked.
 - A floating **"You are here"** button appears when the current node is scrolled out of view, and scrolls back to it.
 
 #### 4.3.4 Automatic layout
-If a lesson has no `map` field, place it with a zigzag: x alternates between 250 and 750 with small deterministic variations (seeded by the lesson ID, so the map never jumps between renders), and y is spread evenly between `160` and `mapHeight − 80`. Lessons that **do** have a `map` field keep their position, clamped to the allowed area. The content check warns when `map.y < 160`, `map.y > mapHeight − 80`, or `map.x` is outside 80–920. This lives in a pure function, `computeLayout(sections, lessons) → Map<lessonId, {x, y}>` (absolute coordinates), and has unit tests.
+If a lesson has no `map` field, place it with a zigzag: x alternates between 250 and 750 with small deterministic variations (seeded by the lesson ID, so the map never jumps between renders), and y is spread evenly between `220` and `mapHeight − 80`. Lessons that **do** have a `map` field keep their position, clamped to the allowed area. The content check warns when `map.y < 220`, `map.y > mapHeight − 80`, or `map.x` is outside 80–920. This lives in a pure function, `computeLayout(sections, lessons) → Map<lessonId, {x, y}>` (absolute coordinates), and has unit tests.
 
 ### 4.4 List view
 - Sections are collapsible groups. The header shows the number, title, biome icon, and a progress bar with "x / y lessons".
@@ -293,7 +293,11 @@ If a lesson has no `map` field, place it with a zigzag: x alternates between 250
 ### 4.5 Lesson page
 - **Header:** breadcrumbs (Course › Section › Lesson), title, duration, XP. Shows a "Not translated yet, showing English" badge when the fallback is used (§6.2).
 - **Body:** the rendered Markdown (§3.6).
-- **Table of contents** (desktop ≥ 1024px): a sticky sidebar built from `##`/`###` headings, highlighting the active one.
+- **Layout:** the lesson page is **wider** than the other pages.
+  - The header block (breadcrumbs, title, facts), the content panel, the completion card and Previous / Next all share **one column**, as wide as the regular page content (1104px at 1280px). The lesson text fills the content panel.
+  - **Wide screens (≥ 1440px):** the table of contents is a second column to the **right** of that column (≈256px + gap), spanning the whole page height. The lesson page's container grows to fit both (≈1392px), centered.
+  - **Below 1440px:** there's no room beside the content, so the table of contents is the collapsible "On this page" block above the content (the same one phones use).
+- **Table of contents:** built from `##`/`###` headings, highlighting the section currently being read (decided from the heading positions while scrolling). In the right column (≥ 1440px), it **stays visible while the page scrolls** (sticky, a small gap below the top of the screen). If it's taller than the screen, it scrolls on its own.
 - **Quiz component:**
   - One question at a time, on a card with "Question 2 of 3". The learner picks an option (radio group), presses **Check**, sees the feedback, then **Next**. After the last question: the score, 1–3 stars, and **Try again**.
   - Options are shown in a shuffled order, which stays the same during one attempt. The stored `answer` index refers to the original order.
@@ -325,6 +329,7 @@ interface ProgressState {
   - regular lesson: `round(meta.xp × correct / total)` of the latest attempt, so a perfect quiz gives the full `meta.xp` and partial scores give partial XP. XP **can go down** after a worse retry.
   - boss level: `meta.xp` when completed.
   - Records for lesson IDs that no longer exist in the content give no XP.
+- **Quiz size changes:** the content index stores each lesson's number of quiz questions (`quizSize`). A saved result whose `total` differs from the current `quizSize` (a question was added or removed since) counts as `in-progress`, never `completed`, and the results card / completion card say "This quiz has changed since your last attempt". XP still uses `correct / total` of the saved result.
 - **Course progress (100%)** = completed lessons ÷ all lessons. So every quiz must be passed and every boss completed.
 - **Level:** `level = floor(sqrt(xp / 100)) + 1`. Level *n* starts at `100 × (n−1)²` XP. Progress to the next level is shown as a bar. Because XP can go down, the level can too. That happens without any announcement.
 - **Content rule:** every regular lesson has exactly one quiz, and boss levels have none (enforced by `content:check`).
@@ -333,7 +338,11 @@ interface ProgressState {
 - All rules live in `src/domain/progress.ts` as **pure functions**. The zustand store only calls them.
 
 ### 4.7 Profile page
-Total XP, level and progress bar. Completed lessons out of the total. One progress card per section. Completed boss levels as badges. Average latest quiz score.
+- **Level card:** a large level badge (a shield shape with the level number), total XP, and a progress bar to the next level ("50 XP to level 4").
+- **Stats:** lessons completed / total, quizzes passed / total, average latest quiz score (percentage, over lessons with at least one attempt; "—" when there are none), boss levels completed / total.
+- **Sections:** one card per section in its biome colors: number, icon, title, completed / total, XP earned / XP available, and a link to the section.
+- **Boss badges:** one badge per boss level. Earned badges are in full color with the completion date. Unearned ones are a muted silhouette with the boss title and "Not yet".
+- **Empty state:** with no progress at all, a friendly message and a "Start the journey" button instead of the stats.
 
 ### 4.8 Settings page
 Language (§6), theme (`system` | `light` | `dark`), preferred view, reset progress.
@@ -473,7 +482,7 @@ The content check reports missing UI keys and untranslated lessons for each loca
 ## 7. Visual design
 
 ### 7.1 Style direction
-A friendly adventure-game look: a hand-drawn map with soft shadows, rounded "chunky" buttons that press down when clicked, and bright biome colors on a parchment-like background. It should feel playful, but long lessons must stay easy to read: the lesson page uses a calm reading layout with a maximum width of ~72ch.
+A friendly adventure-game look: a hand-drawn map with soft shadows, rounded "chunky" buttons that press down when clicked, and bright biome colors on a parchment-like background. It should feel playful, but long lessons must stay easy to read: the lesson page uses a calm reading layout (comfortable font size and line height, generous spacing), with the text filling the content panel.
 
 ### 7.2 Design tokens (`src/styles/tokens.css`)
 - Colors are defined only as CSS custom properties: `--color-bg`, `--color-surface`, `--color-text`, `--color-text-muted`, `--color-accent`, `--color-success`, `--color-warning`, `--color-muted-node`, `--color-route`, `--color-route-done`, plus a `--biome-<name>-*` set for each biome.
@@ -499,11 +508,12 @@ A friendly adventure-game look: a hand-drawn map with soft shadows, rounded "chu
 Biome art is built from **inline SVG shapes made in code** (no image files are needed for Phase 1), so it scales cleanly and supports both themes. Each biome is one component: `<Biome name="meadow" width={1000} height={mapHeight} />`.
 
 ### 7.4 Motion
-- Node pulse, button press, the XP "+50" pop and confetti on completion. Boss completion has a bigger celebration.
+- Node pulse, button press, and the XP "+50" pop.
+- **Confetti** (a small hand-written canvas effect, no library): a small burst from the quiz card when a lesson becomes completed; a bigger burst when a boss level is completed, on level up (from the XP chip), and when the whole course is completed. Never on page load, on reset, or for changes from another tab.
 - All non-essential motion is turned off under `prefers-reduced-motion: reduce`.
 
 ### 7.5 Responsive
-- Breakpoints: `<640` (phone), `640–1023` (tablet), `≥1024` (desktop). Two extra ones for the header only: below `768` it becomes one row with a menu button; below `400` the logo shows only its mark. All values live in `src/lib/breakpoints.ts`.
+- Breakpoints: `<640` (phone), `640–1023` (tablet), `≥1024` (desktop). Two extra ones for the header only: below `768` it becomes one row with a menu button; below `400` the logo shows only its mark. The lesson page adds one more: at `1440` and up, the table of contents moves beside the content. All values live in `src/lib/breakpoints.ts`.
 - Phone: 16px side padding, no horizontal scroll, the table of contents moves to a collapsible "On this page" block, and tooltips open on tap.
 
 ---
@@ -567,8 +577,8 @@ The Markdown files stay the source of truth. An import command loads them into t
 | Accessibility | WCAG 2.2 AA; full keyboard navigation of the map and the list; visible focus; screen-reader labels on all nodes; `jsx-a11y` lint passes |
 | Performance | Lighthouse ≥ 90 (Performance, Accessibility, Best Practices) on the home page; lesson bodies lazy-loaded; initial JS ≤ 250 KB gzipped |
 | Browser support | Latest 2 versions of Chrome, Firefox, Safari, Edge |
-| Testing | Unit tests for every function in `domain/` and for `computeLayout`; component tests for the view toggle, quiz, lesson completion and locale fallback; coverage ≥ 80% for `domain/` |
-| Code quality | `npm run lint`, `npm run typecheck`, `npm test` and `npm run content:check` all pass before a milestone is accepted |
+| Testing | Unit tests for every function in `domain/` and for `computeLayout`; component tests for the view toggle, quiz, lesson completion and locale fallback; coverage ≥ 80% for `domain/`. **End-to-end** (Playwright, system Chrome, production build): no horizontal overflow at 320 / 375 / 768 / 1280px on the main routes, no serious or critical axe violations in light and dark themes, and a learner flow (open a lesson, pass its quiz, see XP and completion). |
+| Code quality | `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`, `npm run content:check` and (from M7 on) `npm run e2e` all pass before a milestone is accepted |
 
 ---
 

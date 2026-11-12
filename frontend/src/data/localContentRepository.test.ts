@@ -32,6 +32,21 @@ describe('createLocalContentRepository', () => {
     expect(course.lessons.every((l) => !l.isFallback)).toBe(true);
   });
 
+  it('takes quizSize from the English file, also for a translated lesson', async () => {
+    const repository = createLocalContentRepository(makeFixtureSources());
+    const uk = await repository.getCourse('uk');
+    const en = await repository.getCourse('en');
+    expect(uk.lessons.map((l) => l.quizSize)).toEqual(en.lessons.map((l) => l.quizSize));
+    expect(en.lessons[0]?.quizSize).toBeGreaterThan(0);
+  });
+
+  it('gives a boss level quizSize 0', async () => {
+    const course = await createLocalContentRepository(
+      makeFixtureSources({ withBoss: true }),
+    ).getCourse('en');
+    expect(course.lessons.find((l) => l.type === 'boss')?.quizSize).toBe(0);
+  });
+
   it('defaults status to ready and keeps draft', async () => {
     const course = await createLocalContentRepository(makeFixtureSources()).getCourse('en');
     expect(course.lessons.map((l) => l.status)).toEqual(['ready', 'draft', 'ready']);

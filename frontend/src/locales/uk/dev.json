@@ -1,0 +1,32 @@
+{
+  "title": "Панелі розробника",
+  "tokenPreview": {
+    "title": "Перегляд дизайн-токенів",
+    "buttons": "Кнопки",
+    "primary": "Основна",
+    "secondary": "Другорядна",
+    "ghost": "Прозора",
+    "disabled": "Вимкнена",
+    "biomes": "Біоми",
+    "biome": {
+      "meadow": "Луг",
+      "mines": "Шахти",
+      "forge": "Кузня",
+      "village": "Селище",
+      "sky": "Небо",
+      "castle": "Замок"
+    }
+  },
+  "inspector": "Інспектор вмісту",
+  "tools": {
+    "title": "Інструменти розробника",
+    "passSection": "Пройти всі вікторини розділу…",
+    "passSectionButton": "Пройти розділ",
+    "passUpTo": "Пройти все до уроку…",
+    "passUpToButton": "Пройти до цього уроку",
+    "setQuizLesson": "Задати результат вікторини для уроку…",
+    "setQuizCorrect": "Правильних відповідей (до розміру вікторини)",
+    "setQuizButton": "Задати результат"
+  },
+  "footerLink": "Dev"
+}

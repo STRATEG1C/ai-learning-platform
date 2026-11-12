@@ -1,4 +1,5 @@
 import { createLocalContentRepository, type ContentSources } from '@/data/localContentRepository';
+import { extractQuizBlocks, parseQuiz } from '@/data/quiz';
 
 const quiz = '```quiz\n- question: Q?\n  options: ["a", "b"]\n  answer: 1\n```';
 
@@ -39,6 +40,17 @@ export function makeFixtureSources({ setupBody, withBoss }: FixtureOptions = {})
           return [line.slice(0, index), line.slice(index + 2)];
         }),
     );
+  };
+  // Like the build step: lesson files get `quizSize`. The default fixture lessons pretend to have
+  // 3 questions, so tests can save a "2 of 3" result for them. A custom `setupBody` is counted for real.
+  const withQuizSize = (path: string, text: string) => {
+    const data = frontmatterOf(text);
+    if (!path.includes('/lessons/') || path.includes('-boss/')) return data;
+    const [block] = extractQuizBlocks(text);
+    return {
+      ...data,
+      quizSize: block && setupBody !== undefined ? parseQuiz(block.source).length : 3,
+    };
   };
   return {
     sectionMeta: {
@@ -90,7 +102,7 @@ export function makeFixtureSources({ setupBody, withBoss }: FixtureOptions = {})
         : {}),
     },
     frontmatter: Object.fromEntries(
-      Object.entries(files).map(([path, text]) => [path, frontmatterOf(text)]),
+      Object.entries(files).map(([path, text]) => [path, withQuizSize(path, text)]),
     ),
     bodies: Object.fromEntries(
       Object.entries(files).map(([path, text]) => [path, () => Promise.resolve(text)]),

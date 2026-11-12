@@ -5,6 +5,12 @@ import {
   currentLessonId,
   EMPTY_PROGRESS,
   lessonStatus,
+  quizChanged,
+  quizzesPassed,
+  averageQuizScore,
+  bossesCompleted,
+  sectionXp,
+  isUntouched,
   lessonStatuses,
   lessonXp,
   levelInfo,
@@ -31,6 +37,7 @@ function lesson(id: string, sectionId: string, type: 'lesson' | 'boss' = 'lesson
     status: 'ready',
     title: id,
     summary: '',
+    quizSize: type === 'boss' ? 0 : 3,
     isFallback: false,
   } satisfies LessonMeta;
 }
@@ -102,6 +109,22 @@ describe('lessonStatus', () => {
     expect(lessonStatus(L1, withQuiz(done, '1.01', 1))).toBe('in-progress');
   });
 
+  it('is in-progress, never completed, when the quiz size changed', () => {
+    // A perfect 3 of 3 was saved, and then a question was added (quizSize 4) or removed (2).
+    const perfect = withQuiz(EMPTY_PROGRESS, '1.01', 3);
+    expect(lessonStatus({ ...L1, quizSize: 4 }, perfect)).toBe('in-progress');
+    expect(lessonStatus({ ...L1, quizSize: 2 }, perfect)).toBe('in-progress');
+    // A fresh perfect attempt at the new size completes it again.
+    expect(lessonStatus({ ...L1, quizSize: 4 }, withQuiz(EMPTY_PROGRESS, '1.01', 4, 4))).toBe(
+      'completed',
+    );
+  });
+
+  it('keeps XP on the saved correct / total when the quiz size changed', () => {
+    expect(lessonXp({ ...L1, quizSize: 4 }, withQuiz(EMPTY_PROGRESS, '1.01', 3))).toBe(50);
+    expect(lessonXp({ ...L1, quizSize: 4 }, withQuiz(EMPTY_PROGRESS, '1.01', 3, 3))).toBe(50);
+  });
+
   it('is new or completed for a boss level', () => {
     expect(lessonStatus(B1, EMPTY_PROGRESS)).toBe('new');
     expect(lessonStatus(B1, completeBoss(EMPTY_PROGRESS, '1.B', NOW))).toBe('completed');
@@ -120,6 +143,25 @@ describe('lessonStatus', () => {
       ['1.B', 'completed'],
       ['2.01', 'new'],
     ]);
+  });
+});
+
+describe('quizChanged', () => {
+  const perfect = withQuiz(EMPTY_PROGRESS, '1.01', 3);
+
+  it('is false when the saved total matches the quiz size, or nothing is saved', () => {
+    expect(quizChanged(L1, perfect)).toBe(false);
+    expect(quizChanged(L1, EMPTY_PROGRESS)).toBe(false);
+  });
+
+  it('is true when a question was added or removed since the saved attempt', () => {
+    expect(quizChanged({ ...L1, quizSize: 4 }, perfect)).toBe(true);
+    expect(quizChanged({ ...L1, quizSize: 2 }, perfect)).toBe(true);
+  });
+
+  it('is false for boss levels and for invalid records', () => {
+    expect(quizChanged(B1, completeBoss(EMPTY_PROGRESS, '1.B', NOW))).toBe(false);
+    expect(quizChanged(L1, withQuiz(EMPTY_PROGRESS, '1.01', 0, 0))).toBe(false);
   });
 });
 
@@ -236,6 +278,7 @@ describe('quizOutcome', () => {
       maxXp: 50,
       previous: null,
       completed: false,
+      becameCompleted: false,
     });
   });
 
@@ -248,11 +291,81 @@ describe('quizOutcome', () => {
       maxXp: 50,
       previous: { correct: 3, total: 3 },
       completed: false,
+      becameCompleted: false,
     });
+  });
+
+  it('says when an attempt made the lesson completed, and not for a repeated pass', () => {
+    const first = withQuiz(EMPTY_PROGRESS, '1.01', 3);
+    expect(quizOutcome(L1, EMPTY_PROGRESS, first)).toMatchObject({
+      completed: true,
+      becameCompleted: true,
+    });
+    expect(quizOutcome(L1, first, withQuiz(first, '1.01', 3))).toMatchObject({
+      completed: true,
+      becameCompleted: false,
+    });
+    // Completed again after a worse retry counts as becoming completed.
+    const worse = withQuiz(first, '1.01', 1);
+    expect(quizOutcome(L1, worse, withQuiz(worse, '1.01', 3)).becameCompleted).toBe(true);
   });
 
   it('ignores an invalid earlier record', () => {
     const before = withQuiz(EMPTY_PROGRESS, '1.01', 0, 0);
     expect(quizOutcome(L1, before, withQuiz(before, '1.01', 3)).previous).toBeNull();
+  });
+});
+
+describe('profile statistics', () => {
+  const SECTION_B = { id: 'b' } as Section;
+
+  it('counts passed quizzes out of the regular lessons only', () => {
+    expect(quizzesPassed(LESSONS, EMPTY_PROGRESS)).toEqual({ passed: 0, total: 4 });
+    let p = withQuiz(EMPTY_PROGRESS, '1.01', 3);
+    p = withQuiz(p, '1.02', 2);
+    p = completeBoss(p, '1.B', NOW);
+    expect(quizzesPassed(LESSONS, p)).toEqual({ passed: 1, total: 4 });
+  });
+
+  it('averages the latest scores of lessons with an attempt, rounded', () => {
+    expect(averageQuizScore(LESSONS, EMPTY_PROGRESS)).toBeNull();
+    let p = withQuiz(EMPTY_PROGRESS, '1.01', 3); // 100%
+    p = withQuiz(p, '1.02', 1); // 33.3%
+    expect(averageQuizScore(LESSONS, p)).toBe(67); // (1 + 0.333) / 2
+    expect(averageQuizScore(LESSONS, withQuiz(EMPTY_PROGRESS, '1.01', 0))).toBe(0);
+  });
+
+  it('ignores bosses, unknown lessons and invalid records in the average', () => {
+    let p = completeBoss(EMPTY_PROGRESS, '1.B', NOW);
+    p = withQuiz(p, 'gone', 3);
+    p = withQuiz(p, '1.01', 0, 0);
+    expect(averageQuizScore(LESSONS, p)).toBeNull();
+  });
+
+  it('counts completed boss levels', () => {
+    expect(bossesCompleted(LESSONS, EMPTY_PROGRESS)).toEqual({ completed: 0, total: 1 });
+    expect(bossesCompleted(LESSONS, completeBoss(EMPTY_PROGRESS, '1.B', NOW))).toEqual({
+      completed: 1,
+      total: 1,
+    });
+    expect(bossesCompleted([L1], EMPTY_PROGRESS)).toEqual({ completed: 0, total: 0 });
+  });
+
+  it('adds up earned and available XP of one section', () => {
+    // Section a: three lessons of 50 XP and a boss of 250 XP.
+    expect(sectionXp(SECTION_A, LESSONS, EMPTY_PROGRESS)).toEqual({ earned: 0, available: 400 });
+    let p = withQuiz(EMPTY_PROGRESS, '1.01', 3); // 50
+    p = withQuiz(p, '1.02', 1); // 17
+    p = completeBoss(p, '1.B', NOW); // 250
+    p = withQuiz(p, '2.01', 3); // another section
+    expect(sectionXp(SECTION_A, LESSONS, p)).toEqual({ earned: 317, available: 400 });
+    expect(sectionXp(SECTION_B, LESSONS, p)).toEqual({ earned: 50, available: 50 });
+  });
+
+  it('knows when nothing was started', () => {
+    expect(isUntouched(LESSONS, EMPTY_PROGRESS)).toBe(true);
+    expect(isUntouched(LESSONS, withQuiz(EMPTY_PROGRESS, '1.02', 0))).toBe(false);
+    expect(isUntouched(LESSONS, completeBoss(EMPTY_PROGRESS, '1.B', NOW))).toBe(false);
+    expect(isUntouched(LESSONS, withQuiz(EMPTY_PROGRESS, 'gone', 3))).toBe(true);
   });
 });

@@ -30,6 +30,7 @@ export function makeLesson(
     status: 'ready',
     title: `Lesson ${order}`,
     summary: '',
+    quizSize: 3,
     isFallback: false,
   };
 }

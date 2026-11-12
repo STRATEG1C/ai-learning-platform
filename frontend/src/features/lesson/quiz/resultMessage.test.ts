@@ -8,6 +8,7 @@ const outcome = (o: Partial<QuizOutcome>): QuizOutcome => ({
   maxXp: 50,
   previous: null,
   completed: false,
+  becameCompleted: false,
   ...o,
 });
 

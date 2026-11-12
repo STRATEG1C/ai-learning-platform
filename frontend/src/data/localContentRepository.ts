@@ -1,4 +1,4 @@
-import type { z } from 'zod';
+import type * as z from 'zod/mini';
 import { isLocale, SUPPORTED_LOCALES, type Locale } from '../i18n/locales';
 import type { CourseData, LessonContent, LessonMeta, Section } from '../domain/types';
 import {
@@ -6,10 +6,10 @@ import {
   ContentValidationError,
   type ContentRepository,
 } from './contentRepository';
-import { parseFrontmatter } from './frontmatter';
+import { stripFrontmatter } from './frontmatterBlock';
 import { parseContentPath } from './paths';
 import {
-  frontmatterSchema,
+  indexedFrontmatterSchema,
   lessonMetaSchema,
   sectionMetaSchema,
   type Frontmatter,
@@ -46,11 +46,11 @@ interface LessonEntry {
   files: Map<Locale, LocaleFile>;
 }
 
-function formatIssues(error: z.ZodError): string {
+function formatIssues(error: z.core.$ZodError): string {
   return error.issues.map((i) => `${i.path.join('.') || '(root)'}: ${i.message}`).join('; ');
 }
 
-function validate<T extends z.ZodType>(schema: T, data: unknown, path: string): z.infer<T> {
+function validate<T extends z.ZodMiniType>(schema: T, data: unknown, path: string): z.infer<T> {
   const result = schema.safeParse(data);
   if (!result.success) throw new ContentValidationError(path, formatIssues(result.error));
   return result.data;
@@ -90,7 +90,7 @@ export function createLocalContentRepository(sources: ContentSources): ContentRe
       if (path === undefined) continue;
       files.set(locale, {
         path,
-        frontmatter: validate(frontmatterSchema, sources.frontmatter[path], path),
+        frontmatter: validate(indexedFrontmatterSchema, sources.frontmatter[path], path),
       });
     }
     return files;
@@ -165,6 +165,8 @@ export function createLocalContentRepository(sources: ContentSources): ContentRe
       status: lesson.meta.status,
       title: file.frontmatter.title,
       summary: file.frontmatter.summary,
+      // Counted at build time from the English file (`content:check` keeps translations in step).
+      quizSize: lesson.files.get('en')?.frontmatter.quizSize ?? 0,
       isFallback,
     };
   }
@@ -178,7 +180,7 @@ export function createLocalContentRepository(sources: ContentSources): ContentRe
     const loader = bodyLoaders.get(fileKey(sectionDir, lessonDir, locale));
     if (!loader) throw new ContentNotFoundError(`No Markdown source for ${path}`);
     try {
-      return parseFrontmatter(await loader()).body;
+      return stripFrontmatter(await loader());
     } catch (error) {
       if (error instanceof ContentNotFoundError) throw error;
       throw new ContentValidationError(

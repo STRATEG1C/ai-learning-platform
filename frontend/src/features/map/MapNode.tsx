@@ -67,7 +67,8 @@ export const MapNode = memo(function MapNode({
         ) : status === 'completed' ? (
           <Check size={26} strokeWidth={3.5} />
         ) : (
-          lesson.order
+          // Two digits, as in the ID ("1.02" shows "02"), so the visible number is part of the accessible name (WCAG 2.5.3).
+          String(lesson.order).padStart(2, '0')
         )}
       </span>
       {status === 'completed' && (

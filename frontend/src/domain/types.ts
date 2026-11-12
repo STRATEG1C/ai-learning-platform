@@ -26,6 +26,8 @@ export interface LessonMeta {
   status: 'draft' | 'ready';
   title: string;
   summary: string;
+  /** Number of questions in the quiz (0 for boss levels). Counted from the English file. */
+  quizSize: number;
   isFallback: boolean;
 }
 

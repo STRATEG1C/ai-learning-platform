@@ -1,5 +1,4 @@
 .content {
-  max-inline-size: 72ch;
   min-inline-size: 0;
   font-size: var(--text-md);
   line-height: 1.7;

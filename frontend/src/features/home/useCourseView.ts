@@ -7,7 +7,7 @@ function parseView(value: string | null): ViewSetting | null {
 }
 
 /**
- * The view to show: `?view=` if valid, else the saved preference, else `map`.
+ * The view to show: `?view=` if valid, else the saved preference, else `list`.
  * Switching updates the URL (without a new history entry) and saves the preference.
  */
 export function useCourseView(): { view: ViewSetting; setView: (view: ViewSetting) => void } {
@@ -16,7 +16,7 @@ export function useCourseView(): { view: ViewSetting; setView: (view: ViewSettin
   const setPreferred = useSettingsStore((state) => state.setPreferredView);
 
   const param = searchParams.get('view');
-  const view = parseView(param) ?? parseView(preferred) ?? 'map';
+  const view = parseView(param) ?? parseView(preferred) ?? 'list';
 
   // A bad value in the URL is replaced with the view that is actually shown.
   useEffect(() => {

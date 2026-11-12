@@ -1,0 +1,9 @@
+/* Above the page and the header, below dialogs (they live in the top layer). */
+.canvas {
+  position: fixed;
+  inset: 0;
+  inline-size: 100vw;
+  block-size: 100vh;
+  pointer-events: none;
+  z-index: var(--z-confetti);
+}

@@ -6,6 +6,7 @@ import type { QuizQuestion } from '@/data/schemas';
 import { check, createQuiz, next, retry, score, select, type QuizResult } from './quizMachine';
 import { QuizQuestionCard } from './QuizQuestionCard';
 import { QuizResults } from './QuizResults';
+import { QUIZ_ELEMENT_ID } from './quizElementId';
 import styles from './Quiz.module.css';
 
 export interface QuizProps {
@@ -17,7 +18,6 @@ export interface QuizProps {
 export type { QuizResult };
 
 /** The quiz section's id: the completion card links here (heading ids depend on the language). */
-export const QUIZ_ELEMENT_ID = 'lesson-quiz';
 
 type Parsed = { ok: true; questions: QuizQuestion[] } | { ok: false; message: string };
 

@@ -1,16 +1,15 @@
-/// <reference types="vitest/config" />
 import { fileURLToPath } from 'node:url';
 import react from '@vitejs/plugin-react';
-import { defineConfig } from 'vite';
+import { configDefaults, defineConfig } from 'vitest/config';
 import { frontmatterPlugin } from './vite/frontmatterPlugin.ts';
 
 export default defineConfig({
   plugins: [frontmatterPlugin(), react()],
   resolve: {
-    alias: {
-      '@': fileURLToPath(new URL('./src', import.meta.url)),
-      '@content': fileURLToPath(new URL('../content', import.meta.url)),
-    },
+    alias: [
+      { find: '@content', replacement: fileURLToPath(new URL('../content', import.meta.url)) },
+      { find: '@', replacement: fileURLToPath(new URL('./src', import.meta.url)) },
+    ],
   },
   server: {
     fs: {
@@ -23,5 +22,7 @@ export default defineConfig({
     globals: true,
     setupFiles: ['./src/test/setup.ts'],
     css: { modules: { classNameStrategy: 'non-scoped' } },
+    // Playwright runs e2e/ (npm run e2e), not Vitest.
+    exclude: [...configDefaults.exclude, 'e2e/**'],
   },
 });

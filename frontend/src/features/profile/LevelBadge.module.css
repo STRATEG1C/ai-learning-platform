@@ -1,0 +1,54 @@
+.badge {
+  flex: none;
+  inline-size: 5rem;
+  block-size: auto;
+  overflow: visible;
+}
+
+.shield {
+  fill: var(--color-accent);
+  stroke: color-mix(in srgb, var(--color-accent) 55%, black);
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+
+.inner {
+  fill: none;
+  stroke: var(--color-accent-contrast);
+  stroke-opacity: 0.45;
+  stroke-width: 1.5;
+}
+
+.level {
+  fill: var(--color-accent-contrast);
+  font-family: var(--font-heading);
+  font-size: 26px;
+  font-weight: 800;
+}
+
+.shine {
+  fill: var(--color-accent-contrast);
+  opacity: 0;
+  transform: skewX(-20deg);
+  animation: shine 900ms ease-out 300ms 1 both;
+}
+
+@keyframes shine {
+  0% {
+    opacity: 0;
+    transform: translateX(0) skewX(-20deg);
+  }
+  30% {
+    opacity: 0.55;
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(120px) skewX(-20deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shine {
+    animation: none;
+  }
+}

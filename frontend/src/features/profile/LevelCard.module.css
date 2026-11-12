@@ -1,0 +1,26 @@
+.card {
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+}
+
+.info {
+  display: grid;
+  flex: 1;
+  gap: var(--space-2);
+  min-inline-size: 0;
+}
+
+.xp {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: var(--text-2xl);
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.next {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}

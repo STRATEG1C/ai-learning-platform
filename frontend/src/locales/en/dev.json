@@ -1,0 +1,32 @@
+{
+  "title": "Developer panels",
+  "tokenPreview": {
+    "title": "Design token preview",
+    "buttons": "Buttons",
+    "primary": "Primary",
+    "secondary": "Secondary",
+    "ghost": "Ghost",
+    "disabled": "Disabled",
+    "biomes": "Biomes",
+    "biome": {
+      "meadow": "Meadow",
+      "mines": "Mines",
+      "forge": "Forge",
+      "village": "Village",
+      "sky": "Sky",
+      "castle": "Castle"
+    }
+  },
+  "inspector": "Content inspector",
+  "tools": {
+    "title": "Developer tools",
+    "passSection": "Pass all quizzes in section…",
+    "passSectionButton": "Pass section",
+    "passUpTo": "Pass everything up to lesson…",
+    "passUpToButton": "Pass up to here",
+    "setQuizLesson": "Set a quiz result for lesson…",
+    "setQuizCorrect": "Correct answers (up to the quiz size)",
+    "setQuizButton": "Set result"
+  },
+  "footerLink": "Dev"
+}

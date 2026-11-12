@@ -1,6 +1,14 @@
 import { useEffect, useRef, useState, type MouseEvent, type RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
+import { LESSON_TOC_QUERY } from '@/lib/breakpoints';
+import { useMediaQuery } from '@/lib/useMediaQuery';
+import {
+  ACTIVE_OFFSET_PX,
+  activeHeadingId,
+  lengthToPx,
+  type HeadingPosition,
+} from './activeHeading';
 import { prefersReducedMotion } from './motion';
 import styles from './Toc.module.css';
 
@@ -17,8 +25,6 @@ interface TocProps {
   contentKey: string;
 }
 
-const DESKTOP_QUERY = '(min-width: 1024px)';
-
 function headingText(heading: Element): string {
   return (heading.querySelector('[data-heading-text]') ?? heading).textContent ?? '';
 }
@@ -32,65 +38,91 @@ function readHeadings(container: HTMLElement | null): TocItem[] {
   }));
 }
 
+function sameItems(a: TocItem[], b: TocItem[]): boolean {
+  return (
+    a.length === b.length && a.every((item, i) => item.id === b[i]?.id && item.text === b[i]?.text)
+  );
+}
+
 /**
  * "On this page". Built from the h2 and h3 that are really in the DOM, so it always matches their ids.
- * Desktop: an always-open sticky list. Narrow screens: a collapsible block above the content.
+ * Wide screens (right column): an always-open list. Narrow screens: a collapsible block above the content.
  */
 export function Toc({ contentRef, contentKey }: TocProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [items, setItems] = useState<TocItem[]>([]);
   const [activeId, setActiveId] = useState<string | null>(null);
-  const [desktop, setDesktop] = useState(
-    () => typeof window.matchMedia === 'function' && window.matchMedia(DESKTOP_QUERY).matches,
-  );
+  const sidebar = useMediaQuery(LESSON_TOC_QUERY);
   const [open, setOpen] = useState(false);
-  const wasDesktop = useRef(desktop);
-
-  useEffect(() => {
-    if (typeof window.matchMedia !== 'function') return;
-    const query = window.matchMedia(DESKTOP_QUERY);
-    const update = () => setDesktop(query.matches);
-    query.addEventListener('change', update);
-    return () => query.removeEventListener('change', update);
-  }, []);
+  const wasSidebar = useRef(sidebar);
 
   useEffect(() => {
     // Going back to a narrow screen starts collapsed.
-    if (wasDesktop.current !== desktop) {
-      wasDesktop.current = desktop;
+    if (wasSidebar.current !== sidebar) {
+      wasSidebar.current = sidebar;
       setOpen(false);
     }
-  }, [desktop]);
-
-  useEffect(() => {
-    const found = readHeadings(contentRef.current);
-    setItems(found);
-    setActiveId(found[0]?.id ?? null);
-  }, [contentRef, contentKey]);
+  }, [sidebar]);
 
   useEffect(() => {
     const container = contentRef.current;
-    if (!container || items.length === 0 || typeof IntersectionObserver === 'undefined') return;
-    const visible = new Set<string>();
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) visible.add(entry.target.id);
-          else visible.delete(entry.target.id);
-        }
-        // The first heading in the top part of the screen is the current one.
-        const current = items.find((item) => visible.has(item.id));
-        if (current) setActiveId(current.id);
-      },
-      { rootMargin: '0px 0px -70% 0px' },
-    );
-    for (const item of items) {
-      const element = document.getElementById(item.id);
-      if (element) observer.observe(element);
-    }
+    const found = readHeadings(container);
+    setItems(found);
+    setActiveId(found[0]?.id ?? null);
+    if (!container || typeof MutationObserver === 'undefined') return;
+    // The lesson text can arrive later (it loads as its own chunk), so read the headings again
+    // when the content changes.
+    const observer = new MutationObserver(() => {
+      const latest = readHeadings(container);
+      setItems((current) => (sameItems(current, latest) ? current : latest));
+      setActiveId((current) =>
+        current && latest.some((item) => item.id === current) ? current : (latest[0]?.id ?? null),
+      );
+    });
+    observer.observe(container, { childList: true, subtree: true });
     return () => observer.disconnect();
-  }, [contentRef, items]);
+  }, [contentRef, contentKey]);
+
+  const navRef = useRef<HTMLElement>(null);
+
+  // The current heading is decided from the heading positions, not from observer entries: those
+  // only describe what changed, so a fast scroll past several headings gave a wrong answer.
+  useEffect(() => {
+    if (items.length === 0) return;
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const sticky = navRef.current
+        ? getComputedStyle(navRef.current).getPropertyValue('--lesson-sticky-top')
+        : '';
+      const rootFont = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+      const threshold = lengthToPx(sticky, rootFont) + ACTIVE_OFFSET_PX;
+      const positions: HeadingPosition[] = [];
+      for (const item of items) {
+        const element = document.getElementById(item.id);
+        if (element) positions.push({ id: item.id, top: element.getBoundingClientRect().top });
+      }
+      const root = document.documentElement;
+      const atBottom =
+        window.scrollY > 0 && window.innerHeight + window.scrollY >= root.scrollHeight - 2;
+      const id = activeHeadingId(positions, threshold, atBottom);
+      if (id) setActiveId(id);
+    };
+    const schedule = () => {
+      if (frame === 0) frame = requestAnimationFrame(update);
+    };
+    schedule();
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule);
+    window.addEventListener('hashchange', schedule);
+    return () => {
+      if (frame !== 0) cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', schedule);
+      window.removeEventListener('hashchange', schedule);
+    };
+  }, [items]);
 
   if (items.length === 0) return null;
 
@@ -104,12 +136,12 @@ export function Toc({ contentRef, contentKey }: TocProps) {
   }
 
   return (
-    <nav className={styles.toc} aria-label={t('lesson.toc.title')}>
+    <nav ref={navRef} className={styles.toc} aria-label={t('lesson.toc.title')}>
       <details
         className={styles.details}
-        open={desktop || open}
+        open={sidebar || open}
         onToggle={(event) => {
-          if (!desktop) setOpen(event.currentTarget.open);
+          if (!sidebar) setOpen(event.currentTarget.open);
         }}
       >
         <summary className={styles.summary}>{t('lesson.toc.title')}</summary>

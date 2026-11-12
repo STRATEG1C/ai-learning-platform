@@ -23,6 +23,7 @@ const lesson = (id: string, sectionId: string): LessonMeta => ({
   status: 'ready',
   title: id,
   summary: '',
+  quizSize: 3,
   isFallback: false,
 });
 

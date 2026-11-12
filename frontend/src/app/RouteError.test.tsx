@@ -58,7 +58,7 @@ describe('RouteError', () => {
   it('still shows the 404 page for unknown content, without Try again', async () => {
     renderApp('/en/python-basics/nope');
     expect(
-      await screen.findByRole('heading', { level: 1, name: 'Lost in the wilderness' }),
+      await screen.findByRole('heading', { level: 1, name: 'You wandered off the map' }),
     ).toBeVisible();
     expect(screen.queryByRole('button', { name: 'Try again' })).not.toBeInTheDocument();
   });

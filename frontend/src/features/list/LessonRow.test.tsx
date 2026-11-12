@@ -62,11 +62,20 @@ describe('LessonRow', () => {
     seedProgress({ quiz: { '1.01': { correct: 1, total: 3 } } });
     const row = await renderRow('1.01', true);
     expect(screen.getAllByRole('link')).toHaveLength(1);
-    expect(row).toHaveAccessibleName(/1\.01/);
-    expect(row).toHaveAccessibleName(/Setup/);
-    expect(row).toHaveAccessibleName(/In progress/);
+    expect(row).toHaveAccessibleName(
+      /^Lesson\s*In progress\s*1\.01\s*Setup\s*You are here\s*13 \/ 40 XP\s*1 \/ 3\s*30 min$/,
+    );
     expect(row).toHaveTextContent('You are here');
     expect(row).toHaveAttribute('aria-current', 'step');
+  });
+
+  it('has a name that contains the visible id and title in order (WCAG 2.5.3)', async () => {
+    const row = await renderRow('1.01');
+    expect(row).not.toHaveAttribute('aria-label');
+    const name = row.getAttribute('aria-label') ?? row.textContent ?? '';
+    expect(name.indexOf('1.01')).toBeGreaterThanOrEqual(0);
+    expect(name.indexOf('Setup')).toBeGreaterThan(name.indexOf('1.01'));
+    expect(row).toHaveAccessibleName(/1\.01\s*Setup/);
   });
 
   it('has no "You are here" when it is not the current lesson', async () => {

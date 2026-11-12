@@ -15,7 +15,7 @@ async function renderChip() {
   await act(async () => {
     renderWithProviders(<XpChip />, '/en', repository());
   });
-  return screen.findByRole('link', { name: /^Level/ });
+  return screen.findByRole('link', { name: /XP Lv \d/ });
 }
 
 const record = (id: string, result: { correct: number; total: number }) =>
@@ -28,11 +28,11 @@ describe('XpChip', () => {
     const chip = await renderChip();
     expect(chip).toHaveTextContent('0 XP');
     expect(chip).toHaveTextContent('Lv 1');
-    expect(chip).toHaveAccessibleName('Level 1, 0 XP. 100 XP to level 2.');
+    expect(chip).toHaveAccessibleName('0 XP Lv 1. 100 XP to level 2.');
     expect(chip).toHaveAttribute('href', '/en/profile');
   });
 
-  it('shows XP, level and a labelled progress bar', async () => {
+  it('shows XP, level and a decorative progress bar', async () => {
     seedProgress({
       quiz: { '1.01': perfect, '1.02': perfect, '2.01': perfect },
       bosses: { '2.B': true },
@@ -40,12 +40,11 @@ describe('XpChip', () => {
     const chip = await renderChip();
     expect(chip).toHaveTextContent('325 XP');
     expect(chip).toHaveTextContent('Lv 2');
-    expect(chip).toHaveAccessibleName('Level 2, 325 XP. 75 XP to level 3.');
-    const bar = screen.getByRole('progressbar', { name: 'Progress to the next level' });
-    expect(bar).toHaveAttribute('aria-valuenow', '325');
-    expect(bar).toHaveAttribute('aria-valuemin', '100');
-    expect(bar).toHaveAttribute('aria-valuemax', '400');
-    expect(bar).toHaveAttribute('aria-valuetext', '75 XP to level 3');
+    expect(chip).toHaveAccessibleName('325 XP Lv 2. 75 XP to level 3.');
+    // The bar is only a picture: the link's name already says where the learner stands.
+    expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
+    const bar = chip.querySelector('[aria-hidden="true"][class*="track"]');
+    expect(bar?.firstElementChild).toHaveStyle({ '--fraction': '0.75' });
   });
 
   it('shows no change on the first render, even with saved progress', async () => {
@@ -58,7 +57,7 @@ describe('XpChip', () => {
     await renderChip();
     record('1.01', perfect);
     expect(await screen.findByText('+40')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /^Level 1, 40 XP/ })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /^40 XP Lv 1/ })).toBeInTheDocument();
   });
 
   it('shows "−N" after XP goes down', async () => {
@@ -81,12 +80,12 @@ describe('XpChip', () => {
     act(() => {
       seedProgress({ quiz: { '1.01': perfect } }); // as if another tab changed it
     });
-    expect(await screen.findByRole('link', { name: /^Level 1, 40 XP/ })).toBeInTheDocument();
+    expect(await screen.findByRole('link', { name: /^40 XP Lv 1/ })).toBeInTheDocument();
     expect(screen.queryByText(/^[+−]\d/)).not.toBeInTheDocument();
     act(() => {
       useProgressStore.getState().reset();
     });
-    expect(await screen.findByRole('link', { name: /^Level 1, 0 XP/ })).toBeInTheDocument();
+    expect(await screen.findByRole('link', { name: /^0 XP Lv 1/ })).toBeInTheDocument();
     expect(screen.queryByText(/^[+−]\d/)).not.toBeInTheDocument();
     expect(screen.getByRole('status')).toBeEmptyDOMElement();
   });
@@ -98,7 +97,7 @@ describe('XpChip', () => {
     record('2.01', perfect); // 125 XP
     expect(await screen.findByText('Level up! You reached level 2.')).toBeInTheDocument();
     expect(screen.getByRole('status')).toHaveTextContent('Level up! You reached level 2.');
-    expect(screen.getByRole('link', { name: /^Level 2/ })).toHaveAttribute('data-bounce', 'true');
+    expect(screen.getByRole('link', { name: /Lv 2\./ })).toHaveAttribute('data-bounce', 'true');
   });
 
   it('does not announce a level change down', async () => {
@@ -106,7 +105,7 @@ describe('XpChip', () => {
     await renderChip();
     record('2.01', { correct: 0, total: 3 }); // 85 XP, level 1
     expect(await screen.findByText('−40')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /^Level 1/ })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Lv 1\./ })).toBeInTheDocument();
     expect(screen.getByRole('status')).toBeEmptyDOMElement();
   });
 });

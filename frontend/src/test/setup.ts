@@ -43,7 +43,7 @@ beforeEach(async () => {
   useSettingsStore.setState({
     theme: 'system',
     locale: null,
-    preferredView: 'map',
+    preferredView: 'list',
     expandedSections: null,
     listFilter: 'all',
   });

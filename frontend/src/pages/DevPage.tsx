@@ -1,17 +1,18 @@
 import { Suspense } from 'react';
-import { useTranslation } from 'react-i18next';
 import { Loader } from '@/app/Loader';
-import { useDocumentTitle } from '@/i18n/useDocumentTitle';
+import { useDevTranslation } from '@/i18n/devStrings';
+import { useDocumentTitleText } from '@/i18n/useDocumentTitle';
 import { ContentInspector } from '@/pages/ContentInspector';
 import { TokenPreview } from '@/pages/TokenPreview';
 
 /** Developer panels. Only registered in development builds (see the router). */
 export function DevPage() {
-  const { t } = useTranslation();
-  useDocumentTitle('dev.title');
+  const { t, ready } = useDevTranslation();
+  useDocumentTitleText(ready ? t('title') : '');
+  if (!ready) return <Loader />;
   return (
     <div>
-      <h1>{t('dev.title')}</h1>
+      <h1>{t('title')}</h1>
       <TokenPreview />
       <Suspense fallback={<Loader />}>
         <ContentInspector />

@@ -40,6 +40,7 @@ npm run typecheck
 npm test -- --run
 npm run build
 npm run content:check   # from M2 on
+npm run e2e             # from M7 on (needs Google Chrome installed)
 ```
 
 Then reply with:

@@ -26,7 +26,7 @@ describe('Header on a phone', () => {
     expect(header().queryByRole('combobox')).not.toBeInTheDocument();
     // The logo keeps its full name, and the XP chip is still there.
     expect(header().getByRole('link', { name: 'Python Journey' })).toBeInTheDocument();
-    expect(await header().findByRole('link', { name: /^Level 1/ })).toBeInTheDocument();
+    expect(await header().findByRole('link', { name: /Lv 1\./ })).toBeInTheDocument();
   });
 
   it('opens the menu and focuses the first link', async () => {

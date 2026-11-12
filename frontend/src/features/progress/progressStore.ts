@@ -2,7 +2,7 @@
 // Components must only use the hooks in `./hooks.ts`, never this store directly.
 import { create } from 'zustand';
 import { createJSONStorage, persist, type StateStorage } from 'zustand/middleware';
-import { z } from 'zod';
+import * as z from 'zod/mini';
 import {
   completeBoss as completeBossFact,
   EMPTY_PROGRESS,
@@ -18,9 +18,9 @@ export const progressSchema = z.object({
   quiz: z.record(
     z.string(),
     z.object({
-      correct: z.number().int().min(0),
+      correct: z.int().check(z.minimum(0)),
       // A total of 0 is invalid data that the domain functions ignore.
-      total: z.number().int().min(0),
+      total: z.int().check(z.minimum(0)),
       at: z.string(),
     }),
   ),

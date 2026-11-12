@@ -93,27 +93,17 @@ describe('MapView structure', () => {
     expect(node(/Lesson 2\.01/)).toHaveAttribute('data-status', 'new');
   });
 
-  it('has the same accessible name as the row in the list view', async () => {
+  it('names each node with the full lesson, and the name contains its visible number (WCAG 2.5.3)', async () => {
     seedProgress({ quiz: { '1.02': { correct: 1, total: 3 } } });
-    const { unmount } = await openMap();
-    const names = ['1.01', '1.02', '2.B'].map((id) => {
-      const el = node(new RegExp(`${id.replace('.', '\\.')}:`));
-      return el.getAttribute('aria-label');
-    });
-    unmount();
-
-    renderApp('/en?view=list', repository());
-    await screen.findByRole('heading', { level: 2, name: 'All lessons' });
-    // The list opens the section with the current lesson (the first one).
-    const listNames = ['1.01', '1.02'].map((id) =>
-      screen
-        .getByRole('link', { name: new RegExp(`${id.replace('.', '\\.')}:`) })
-        .getAttribute('aria-label'),
+    await openMap();
+    const names = ['1.01', '1.02', '2.B'].map((id) =>
+      node(new RegExp(`${id.replace('.', '\\.')}:`)).getAttribute('aria-label'),
     );
-    expect(names.slice(0, 2)).toEqual(listNames);
     expect(names[0]).toBe('Lesson 1.01: Setup, Not started, 40 XP');
     expect(names[1]).toBe('Lesson 1.02: Variables, In progress, 1 of 3, 15 of 45 XP');
     expect(names[2]).toBe('Boss level 2.B: Schema boss, Not started, 200 XP');
+    // The visible face text is the two-digit order ("02" for 1.02); the name has it.
+    expect(names[1]).toContain('02');
   });
 
   it('shows the lesson id under each node, not the title', async () => {

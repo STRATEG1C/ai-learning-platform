@@ -59,10 +59,21 @@ function validQuiz(progress: ProgressState, id: LessonId): QuizRecord | null {
   return record && record.total > 0 ? record : null;
 }
 
+/**
+ * True when a saved result is for a quiz of another size than the current one (a question was
+ * added or removed since). Such a lesson can't be completed until the quiz is taken again.
+ */
+export function quizChanged(lesson: LessonMeta, progress: ProgressState): boolean {
+  if (lesson.type === 'boss') return false;
+  const record = validQuiz(progress, lesson.id);
+  return record !== null && record.total !== lesson.quizSize;
+}
+
 export function lessonStatus(lesson: LessonMeta, progress: ProgressState): LessonStatus {
   if (lesson.type === 'boss') return progress.bosses[lesson.id] ? 'completed' : 'new';
   const record = validQuiz(progress, lesson.id);
   if (!record) return 'new';
+  if (record.total !== lesson.quizSize) return 'in-progress';
   return record.correct >= record.total ? 'completed' : 'in-progress';
 }
 
@@ -119,6 +130,56 @@ export function sectionProgress(section: Section, lessons: LessonMeta[], progres
   );
 }
 
+// ---- profile statistics (spec §4.7) ----
+
+const isBoss = (lesson: LessonMeta) => lesson.type === 'boss';
+
+/** Regular lessons whose quiz is passed (completed), out of all regular lessons. */
+export function quizzesPassed(lessons: LessonMeta[], progress: ProgressState) {
+  const regular = lessons.filter((lesson) => !isBoss(lesson));
+  return {
+    passed: regular.filter((lesson) => lessonStatus(lesson, progress) === 'completed').length,
+    total: regular.length,
+  };
+}
+
+/**
+ * The mean of `correct / total` of the latest attempts, as a rounded percentage. Only regular
+ * lessons with a saved attempt count. Null when there is none.
+ */
+export function averageQuizScore(lessons: LessonMeta[], progress: ProgressState): number | null {
+  const ratios = lessons
+    .filter((lesson) => !isBoss(lesson))
+    .flatMap((lesson) => {
+      const record = validQuiz(progress, lesson.id);
+      return record ? [Math.min(Math.max(record.correct, 0), record.total) / record.total] : [];
+    });
+  if (ratios.length === 0) return null;
+  return Math.round((ratios.reduce((sum, ratio) => sum + ratio, 0) / ratios.length) * 100);
+}
+
+export function bossesCompleted(lessons: LessonMeta[], progress: ProgressState) {
+  const bosses = lessons.filter(isBoss);
+  return {
+    completed: bosses.filter((lesson) => lessonStatus(lesson, progress) === 'completed').length,
+    total: bosses.length,
+  };
+}
+
+/** XP earned in a section and the XP that all its lessons offer. */
+export function sectionXp(section: Section, lessons: LessonMeta[], progress: ProgressState) {
+  const inSection = lessons.filter((lesson) => lesson.sectionId === section.id);
+  return {
+    earned: inSection.reduce((sum, lesson) => sum + lessonXp(lesson, progress), 0),
+    available: inSection.reduce((sum, lesson) => sum + lesson.xp, 0),
+  };
+}
+
+/** True when the learner has not started: no lesson has a saved attempt or a completed boss. */
+export function isUntouched(lessons: LessonMeta[], progress: ProgressState): boolean {
+  return lessons.every((lesson) => lessonStatus(lesson, progress) === 'new');
+}
+
 // ---- what one quiz attempt changed ----
 
 export interface QuizOutcome {
@@ -131,6 +192,8 @@ export interface QuizOutcome {
   previous: { correct: number; total: number } | null;
   /** True when the lesson is completed after the attempt. */
   completed: boolean;
+  /** True when the lesson was not completed before the attempt and is now (worth a celebration). */
+  becameCompleted: boolean;
 }
 
 /** Compares a lesson before and after an attempt, for the results card. */
@@ -140,11 +203,13 @@ export function quizOutcome(
   after: ProgressState,
 ): QuizOutcome {
   const previous = validQuiz(before, lesson.id);
+  const completed = lessonStatus(lesson, after) === 'completed';
   return {
     xpBefore: lessonXp(lesson, before),
     xpAfter: lessonXp(lesson, after),
     maxXp: lesson.xp,
     previous: previous ? { correct: previous.correct, total: previous.total } : null,
-    completed: lessonStatus(lesson, after) === 'completed',
+    completed,
+    becameCompleted: completed && lessonStatus(lesson, before) !== 'completed',
   };
 }

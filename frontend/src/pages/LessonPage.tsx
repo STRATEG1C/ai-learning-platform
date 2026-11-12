@@ -1,4 +1,4 @@
-import { useCallback, useRef } from 'react';
+import { lazy, Suspense, useCallback, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router';
 import { Panel } from '@/components/Panel';
@@ -7,7 +7,7 @@ import { Breadcrumbs } from '@/features/lesson/Breadcrumbs';
 import { IdBadge } from '@/features/lesson/IdBadge';
 import { LessonFacts } from '@/features/lesson/LessonFacts';
 import { LessonNav } from '@/features/lesson/LessonNav';
-import { MarkdownContent } from '@/features/lesson/markdown/MarkdownContent';
+import { MarkdownSkeleton } from '@/features/lesson/markdown/MarkdownSkeleton';
 import { Toc } from '@/features/lesson/Toc';
 import { useLessonScroll } from '@/features/lesson/useLessonScroll';
 import type { QuizResult } from '@/features/lesson/quiz/quizMachine';
@@ -18,6 +18,12 @@ import { StatusBadge } from '@/features/progress/StatusBadge';
 import { useDocumentTitleText } from '@/i18n/useDocumentTitle';
 import { FallbackNotice } from '@/pages/FallbackNotice';
 import styles from './LessonPage.module.css';
+
+// The Markdown renderer and the syntax highlighter are the biggest part of this page. They load
+// on their own, so the header can show as soon as the lesson data is there.
+const MarkdownContent = lazy(async () => ({
+  default: (await import('@/features/lesson/markdown/MarkdownContent')).MarkdownContent,
+}));
 
 export function LessonPage() {
   const { t } = useTranslation();
@@ -46,7 +52,7 @@ export function LessonPage() {
   const next = position >= 0 ? course.lessons[position + 1] : undefined;
 
   return (
-    <div className={styles.page}>
+    <div className={styles.page} data-wide-page="">
       <header className={styles.header}>
         <Breadcrumbs
           items={[
@@ -69,20 +75,20 @@ export function LessonPage() {
           {lesson.isFallback && <FallbackNotice />}
         </div>
       </header>
-      <div className={styles.layout}>
-        <div className={styles.toc}>
-          <Toc contentRef={contentRef} contentKey={`${locale}/${lesson.id}`} />
-        </div>
-        <Panel className={styles.content}>
-          <div ref={contentRef}>
+      <div className={styles.toc}>
+        <Toc contentRef={contentRef} contentKey={`${locale}/${lesson.id}`} />
+      </div>
+      <Panel className={styles.content}>
+        <div ref={contentRef}>
+          <Suspense fallback={<MarkdownSkeleton />}>
             <MarkdownContent
               body={lesson.body}
               lang={lesson.isFallback ? 'en' : undefined}
               onQuizFinish={handleQuizFinish}
             />
-          </div>
-        </Panel>
-      </div>
+          </Suspense>
+        </div>
+      </Panel>
       <CompletionCard lesson={lesson} />
       <LessonNav locale={locale} previous={previous} next={next} />
     </div>

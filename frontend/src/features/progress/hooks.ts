@@ -5,6 +5,7 @@ import {
   currentLessonId,
   levelInfo,
   lessonStatus,
+  quizChanged,
   lessonStatuses,
   lessonXp,
   sectionProgress,
@@ -12,6 +13,7 @@ import {
   type LevelInfo,
   type QuizRecord,
 } from '@/domain/progress';
+import { profileSummary, type ProfileSummary } from '@/domain/profile';
 import type { LessonId, LessonMeta, LessonStatus } from '@/domain/types';
 import { useProgressStore, type ProgressChange } from './progressStore';
 
@@ -31,6 +33,8 @@ export interface LessonProgress {
   maxXp: number;
   quiz: QuizRecord | null;
   bossCompletedAt: string | null;
+  /** The saved result is for a quiz of another size than the current one (spec §4.6). */
+  quizChanged: boolean;
 }
 
 export function useLessonProgress(id: LessonId): LessonProgress {
@@ -46,6 +50,7 @@ export function useLessonProgress(id: LessonId): LessonProgress {
       // A record with total 0 is invalid and counts as no result.
       quiz: record && record.total > 0 ? record : null,
       bossCompletedAt: progress.bosses[id]?.completedAt ?? null,
+      quizChanged: lesson ? quizChanged(lesson, progress) : false,
     };
   }, [lessons, progress, id]);
 }
@@ -99,4 +104,10 @@ export function useProgressActions(): ProgressActions {
   const completeBoss = useProgressStore((state) => state.completeBoss);
   const reset = useProgressStore((state) => state.reset);
   return useMemo(() => ({ recordQuiz, completeBoss, reset }), [recordQuiz, completeBoss, reset]);
+}
+
+export function useProfileSummary(): ProfileSummary {
+  const { sections, lessons } = useCourse();
+  const progress = useProgressStore((state) => state.progress);
+  return useMemo(() => profileSummary(sections, lessons, progress), [sections, lessons, progress]);
 }

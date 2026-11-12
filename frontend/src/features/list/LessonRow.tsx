@@ -1,12 +1,12 @@
 import { Check, Clock } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
+import { VisuallyHidden } from '@/components/VisuallyHidden';
 import { useContentLocale } from '@/data/hooks';
 import type { Biome, LessonMeta } from '@/domain/types';
 import { biomeStyle } from '@/features/lesson/biomeStyle';
 import { IdBadge } from '@/features/lesson/IdBadge';
 import { useLessonProgress, type LessonProgress } from '@/features/progress/hooks';
-import { useLessonLabel } from '@/features/progress/lessonLabel';
 import { StatusIcon } from '@/features/progress/StatusIcon';
 import styles from './LessonRow.module.css';
 
@@ -23,7 +23,6 @@ export function LessonRow({ lesson, biome, isCurrent }: LessonRowProps) {
   const locale = useContentLocale();
   const progress = useLessonProgress(lesson.id);
   const isBoss = lesson.type === 'boss';
-  const label = useLessonLabel(lesson, progress);
 
   return (
     <Link
@@ -33,9 +32,10 @@ export function LessonRow({ lesson, biome, isCurrent }: LessonRowProps) {
       data-boss={isBoss}
       data-current={isCurrent}
       data-status={progress.status}
-      aria-label={label}
       aria-current={isCurrent ? 'step' : undefined}
     >
+      {/* Hidden context goes first, so the visible text stays in the name in order (WCAG 2.5.3). */}
+      {!isBoss && <VisuallyHidden>{t('list.lessonPrefix')} </VisuallyHidden>}
       <StatusIcon status={progress.status} />
       <IdBadge id={lesson.id} boss={isBoss} biome={biome} />
       <span className={styles.title}>{lesson.title}</span>

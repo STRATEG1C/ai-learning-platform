@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { migrateSettings, SETTINGS_STORAGE_KEY, useSettingsStore } from './settingsStore';
 
 describe('migrateSettings', () => {
-  it('adds the list settings to version 1 data and keeps the old values', () => {
+  it('adds the list settings to version 1 data and keeps the old theme and language', () => {
     const migrated = migrateSettings({ theme: 'dark', locale: 'uk', preferredView: 'list' }, 1);
     expect(migrated).toEqual({
       theme: 'dark',
@@ -13,17 +13,31 @@ describe('migrateSettings', () => {
     });
   });
 
+  it('moves a saved map view to the list default (it was only the old default)', () => {
+    expect(migrateSettings({ theme: 'dark', preferredView: 'map' }, 1)).toMatchObject({
+      preferredView: 'list',
+    });
+    const v2 = {
+      theme: 'light',
+      locale: 'en',
+      preferredView: 'map',
+      expandedSections: ['a'],
+      listFilter: 'open',
+    };
+    expect(migrateSettings(v2, 2)).toEqual({ ...v2, preferredView: 'list' });
+  });
+
   it('survives broken data', () => {
     expect(migrateSettings(null, 1)).toEqual({
       theme: 'system',
       locale: null,
-      preferredView: 'map',
+      preferredView: 'list',
       expandedSections: null,
       listFilter: 'all',
     });
   });
 
-  it('leaves version 2 data alone', () => {
+  it('leaves version 3 data alone, so a later choice of the map is kept', () => {
     const data = {
       theme: 'light',
       locale: 'en',
@@ -31,7 +45,11 @@ describe('migrateSettings', () => {
       expandedSections: ['a'],
       listFilter: 'open',
     };
-    expect(migrateSettings(data, 2)).toEqual(data);
+    expect(migrateSettings(data, 3)).toEqual(data);
+  });
+
+  it('opens in the list view by default', () => {
+    expect(useSettingsStore.getState().preferredView).toBe('list');
   });
 
   it('is applied when version 1 data is loaded from storage', async () => {
@@ -52,7 +70,7 @@ describe('migrateSettings', () => {
     useSettingsStore.getState().setExpandedSections(['python-basics']);
     useSettingsStore.getState().setListFilter('open');
     const saved = JSON.parse(localStorage.getItem(SETTINGS_STORAGE_KEY) ?? '{}');
-    expect(saved.version).toBe(2);
+    expect(saved.version).toBe(3);
     expect(saved.state).toMatchObject({ expandedSections: ['python-basics'], listFilter: 'open' });
   });
 });

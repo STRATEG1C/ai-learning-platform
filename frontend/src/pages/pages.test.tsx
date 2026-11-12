@@ -8,7 +8,7 @@ describe('content pages', () => {
   it('shows a translated lesson without a fallback notice', async () => {
     renderApp('/uk/python-basics/setup');
     expect(await screen.findByRole('heading', { level: 1, name: 'Налаштування' })).toBeVisible();
-    expect(screen.getByText(/Тіло уроку UK/)).toBeInTheDocument();
+    expect(await screen.findByText(/Тіло уроку UK/)).toBeInTheDocument();
     expect(screen.queryByText(/Ще не перекладено/)).not.toBeInTheDocument();
   });
 
@@ -16,7 +16,7 @@ describe('content pages', () => {
     renderApp('/uk/python-basics/variables');
     expect(await screen.findByRole('heading', { level: 1, name: 'Variables' })).toBeVisible();
     expect(screen.getByText('Ще не перекладено, показано англійською')).toBeVisible();
-    expect(screen.getByText(/Variables body EN/)).toBeInTheDocument();
+    expect(await screen.findByText(/Variables body EN/)).toBeInTheDocument();
   });
 
   it('shows the lesson facts', async () => {
@@ -44,13 +44,14 @@ describe('content pages', () => {
   it('shows the 404 page inside the shell for an unknown lesson or section', async () => {
     renderApp('/en/python-basics/nope');
     expect(
-      await screen.findByRole('heading', { level: 1, name: 'Lost in the wilderness' }),
+      await screen.findByRole('heading', { level: 1, name: 'You wandered off the map' }),
     ).toBeVisible();
     expect(screen.getByRole('banner')).toBeVisible();
 
     renderApp('/en/unknown-section');
     expect(
-      (await screen.findAllByRole('heading', { level: 1, name: 'Lost in the wilderness' })).length,
+      (await screen.findAllByRole('heading', { level: 1, name: 'You wandered off the map' }))
+        .length,
     ).toBeGreaterThan(0);
   });
 

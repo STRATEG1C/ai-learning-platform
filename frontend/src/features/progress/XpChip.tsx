@@ -1,11 +1,12 @@
 import { Star } from 'lucide-react';
-import { Suspense, useEffect, useState } from 'react';
+import { Suspense, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { SilentErrorBoundary } from '@/components/SilentErrorBoundary';
 import { ProgressBar } from '@/components/ProgressBar';
 import { VisuallyHidden } from '@/components/VisuallyHidden';
 import { useContentLocale } from '@/data/hooks';
+import { celebrate, originOf } from '@/lib/confetti';
 import { useLocalChangeCount, useXp } from './hooks';
 import styles from './XpChip.module.css';
 
@@ -40,6 +41,8 @@ function XpChipContent() {
   const [float, setFloat] = useState<Float | null>(null);
   const [bounce, setBounce] = useState(false);
   const [announcement, setAnnouncement] = useState('');
+  const [levelUps, setLevelUps] = useState(0);
+  const chipRef = useRef<HTMLAnchorElement>(null);
 
   if (seen.xp !== xp || seen.changes !== changes) {
     setSeen({ xp, level, changes });
@@ -47,10 +50,16 @@ function XpChipContent() {
       setFloat({ id: changes, delta: xp - seen.xp });
       if (level > seen.level) {
         setBounce(true);
+        setLevelUps((count) => count + 1);
         setAnnouncement(t('xp.levelUp', { level }));
       }
     }
   }
+
+  // A big burst from the chip on level up. `levelUps` only grows for changes made in this tab.
+  useEffect(() => {
+    if (levelUps > 0) celebrate({ origin: originOf(chipRef.current), intensity: 'big' });
+  }, [levelUps]);
 
   useEffect(() => {
     if (!float) return;
@@ -70,13 +79,15 @@ function XpChipContent() {
   return (
     <span className={styles.wrapper}>
       <Link
+        ref={chipRef}
         to={`/${locale}/profile`}
         className={styles.chip}
         data-bounce={bounce}
-        aria-label={t('xp.chipLabel', { level, xp, remaining, next: level + 1 })}
+        // Starts with the visible text ("55 XP Lv 1"), as WCAG 2.5.3 asks.
+        aria-label={`${t('xp.amount', { xp })} ${t('xp.level', { level })}. ${toNext}.`}
       >
         <Star className={styles.star} size={18} aria-hidden="true" />
-        <span className={styles.xp}>{t('xp.amount', { xp })}</span>
+        <span className={styles.xp}>{t('xp.amount', { xp })}</span>{' '}
         <span className={styles.level}>{t('xp.level', { level })}</span>
         <ProgressBar
           className={styles.bar}
@@ -84,7 +95,7 @@ function XpChipContent() {
           min={levelStartXp}
           max={nextLevelXp}
           label={t('xp.barLabel')}
-          valueText={toNext}
+          decorative
         />
       </Link>
       {float && (
