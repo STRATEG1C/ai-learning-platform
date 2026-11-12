@@ -1,0 +1,153 @@
+# Lesson writing guide (all sections)
+
+These rules apply to every lesson in Python Journey. A section prompt (e.g. `section-01-python-basics.md`) tells you **which** lessons to write. This file tells you **how**.
+
+Also read:
+- `technical-spec.md`: §3 (content model, Markdown extensions, quiz format) and §4.6 (quizzes complete lessons)
+- `course-outline.md`
+
+---
+
+## 1. The learner
+
+- An adult who is **new to Python**. They may know a little about computers and the terminal, but assume no programming experience.
+- They want to build **full-stack web apps** in the end. Keep the examples practical: data, text, files, small tools. Avoid math puzzles for their own sake.
+- They read on a phone or a laptop, and they try the code on their own computer.
+
+## 2. Quality comes first
+
+**The most important rule:** each lesson must give a **complete, clear, understandable explanation** of its topic. A learner who reads it carefully should be able to use the concept on their own, without searching elsewhere.
+- Prefer **depth and clarity over brevity.** If a concept needs more words, more examples or another subsection, add them. There's no maximum length.
+- Explain **why**, not only **how**: why the feature exists, when to use it, and when not to.
+- Build each concept up step by step: the simplest case first, then variations, then a realistic example that combines them.
+- Anticipate questions a beginner would ask ("What happens if…?", "Why not just…?") and answer them in the text.
+- If one outline lesson is too big to explain well, say so in the report and propose a split, instead of cutting the explanation short.
+- Nothing in the app's tests, slugs or XP values limits the content. Write the best lesson; the app adapts (see §8).
+
+## 3. Voice and style
+
+- **Friendly, direct, second person** ("you"). Encouraging, never condescending. Don't use "simply", "just" or "obviously".
+- **Short paragraphs** (1–3 sentences). One idea per paragraph.
+- **Explain every new term** the first time it appears, in plain words. Then use it consistently.
+- **Show, then explain:** a small example first, then what it does and why.
+- **Plain English** at about B2 level, so translators and non-native readers can follow. Avoid idioms and jokes that don't translate.
+- **No forward references** to topics from later lessons, unless you say so explicitly ("you'll learn how in lesson 1.13"). A lesson may only use concepts from **earlier** lessons and its own.
+
+## 4. Python version and code
+
+- **The minimum version is Python 3.13.** Say so in the setup lesson. Don't use features newer than 3.13.
+- Every example follows **PEP 8**: 4-space indents, `snake_case`, double quotes for strings. Keep lines ≤ 79 characters, so code fits on phones without much scrolling.
+- **Runnable programs:** most examples are complete, runnable snippets. If an example is a file the learner should save, start it with `# file: <name>.py`.
+- **Output:**
+  - Short outputs go in a comment on the same line: `print(len("hi"))  # 2`.
+  - Longer outputs go in a separate fenced block with the language `text`, introduced with "Output:".
+- **The REPL (`>>>`):** only in the lesson that introduces it, and in places where showing the interactive prompt really helps. The Copy button copies everything, so a `>>>` prompt makes copied code fail.
+- **Errors:** show tracebacks in a `text` block, shortened to the last 2–4 lines, introduced with "You'll see an error like this:".
+- **Shell commands** go in `bash` blocks. Show the macOS/Linux command first; when Windows differs, add the Windows variant on its own line and label it.
+- **Type hints** are introduced in lesson 1.15. Before that, don't use them. After it, use them in function signatures.
+
+## 5. Lesson structure (exact headings, in this order)
+
+```markdown
+## 🎯 Goal
+## 📖 Explanation
+## 🛠 Try it
+## ⚠️ Common mistakes
+## ❓ Quiz
+## 🧾 Recap
+```
+
+| Part | Content |
+|---|---|
+| **🎯 Goal** | 1 sentence of motivation, then "After this lesson you will be able to:" with 2–4 bullet points, each starting with a verb. |
+| **📖 Explanation** | As many `###` subsections as the topic needs (usually 4–8), each with at least one code example and a plain-language explanation of what happens line by line where it isn't obvious. End with a realistic example that combines the lesson's ideas. Use callouts (`:::tip`, `:::warning`, `:::note`) where they genuinely help, typically 2–5 per lesson. |
+| **🛠 Try it** | 4–6 exercises in a numbered list, from easy to harder, so the learner practices every main idea of the lesson. Each says what to do and what the **expected output** is. After the list, one `:::solution` block with a complete solution for every exercise (clearly labelled with comments: `# 1.`, `# 2.`, …). |
+| **⚠️ Common mistakes** | 3–5 bullets. Each names the mistake, shows the wrong code or the error message, and the fix. Use real errors beginners make. |
+| **❓ Quiz** | Exactly one `quiz` block (see §6). |
+| **🧾 Recap** | 4–6 bullets with the key takeaways, in the words used in the lesson. |
+
+**Boss levels** use the same headings **except ❓ Quiz**, which is left out (a boss has no quiz). Instead:
+- the **Explanation** describes the program to build, with a sample terminal session (a `text` block) and a requirements checklist (`- [ ]` items)
+- **Try it** is the build itself, split into 4–7 steps, each with a hint and its own `:::solution`
+- it ends with "Stretch goals" (2–3 optional extras, no solutions)
+
+## 6. Quiz rules
+
+- **5–6 questions** per lesson, covering the lesson's main ideas, not only the first section.
+- Test **understanding**, not memory of trivia:
+  - "What does this code print?"
+  - "Which line fixes the error?"
+  - "Why does X happen?"
+- **Options:**
+  - 3–4 per question, all plausible
+  - similar in length
+  - no "all of the above" or "none of the above"
+  - no joke answers
+- **Answer positions:** vary `answer` across 0, 1, 2 (and 3). Not every question may use the same position (`content:check` warns), and no position should dominate.
+- Every question has an `explanation`, 1–2 sentences long, that teaches: it says **why** the right answer is right.
+- **Inline code** in questions and options uses backticks. Quote YAML strings that contain `:` or start with a special character, or `content:check` will fail.
+- **Every quiz must be passable from the lesson alone.** Don't ask about anything the lesson didn't explain.
+
+## 7. Files
+
+For each lesson folder `content/sections/<NN-section>/lessons/<NN-slug>/`:
+
+**`meta.json`:**
+```json
+{
+  "id": "1.04",
+  "slug": "numbers-and-operators",
+  "order": 4,
+  "type": "lesson",
+  "xp": 50,
+  "durationMin": 35,
+  "status": "draft"
+}
+```
+- `slug`: kebab-case, short and descriptive. It becomes the URL, so **never change an existing slug**.
+- `xp`:
+  - regular lessons: 30–80 (easy intro lessons 30–40, typical 45–60, dense lessons 65–80)
+  - boss levels: 150–300
+- `durationMin`: a realistic estimate for reading + trying everything (thorough lessons often take 40–60 minutes; that's fine).
+- `status`: always `"draft"`. The owner changes it to `"ready"` after reviewing.
+- **No `map` field.** The map lays the nodes out automatically.
+
+**`en.md`:** frontmatter with `title` (≤ 80 chars) and `summary` (one sentence, ≤ 200 chars; it appears in tooltips and lists), then the body.
+
+The section's own `en.md` (the intro) has frontmatter too, plus 2–4 short paragraphs: what the learner will be able to do after the section, and how the boss level ties it together.
+
+**`section.json` `mapHeight`:** `220 + (number of lessons including the boss − 1) × 150 + 80`, rounded up to a multiple of 100.
+
+## 8. Verify everything (required)
+
+Before you finish, **all of these** must be true. Report each one.
+
+1. **Every Python code block runs**, and its shown output is exactly right. Write a small script **outside the repository** (in a temp directory) that:
+   - extracts every ```` ```python ```` block from every lesson you wrote
+   - runs each block with `python3` (this machine has Python 3.14) in its own temporary directory, with a timeout
+   - compares the output with the `# …` comments or the following `text` "Output:" block, where present
+   
+   Blocks that are **meant** to fail must be followed by an error `text` block. The script should expect a non-zero exit for those.
+   
+   Blocks that need input (`input()`), files, or network should be fed or skipped explicitly. List the skipped ones and say why.
+   
+   Report: how many blocks were run, passed, skipped (with reasons), and failed. Fix every failure.
+2. **Every quiz answer is correct.** For "what does this print" questions, run the code.
+3. **`npm run content:check`** in `frontend/`: 0 errors, 0 warnings.
+4. **`npm test -- --run`** and **`npm run e2e`** in `frontend/` pass. Unit tests use their own fixtures, so content doesn't affect them. Some e2e tests mention specific lessons (slugs, XP values, quiz text). If your content changes break them, **update those e2e expectations to match the new content** (see §9). Never weaken what a test checks.
+5. **Look at 2–3 of the lessons in the app** (`npm run dev` on another port, e.g. 5288; don't touch the owner's server on 5173), and check that the callouts, solutions, code blocks and quiz render correctly. Stop your server afterwards.
+
+## 9. What not to do
+
+- Don't change anything in `frontend/`, **except** e2e test expectations that refer to specific lesson content (paths/slugs, XP numbers, titles, quiz text) in `frontend/e2e/`. Update those when the content changes. Keep each test's purpose and strength; only change the lesson-specific values.
+- Don't change the spec, the outline or other prompts. If a lesson needs an app feature that doesn't exist, mention it in the report.
+- Don't add raw HTML, images, or links to random websites. Links to the official Python docs (`docs.python.org`) are fine when they help, at most 2 per lesson.
+- Don't commit.
+- Don't write translations (`uk.md`). Translations are a separate step later.
+
+## 10. Report
+
+Finish with:
+1. **Lessons written:** a table with id, title, slug, xp, durationMin, number of quiz questions, and the answer positions used.
+2. **Verification results** (§8, all five).
+3. **Notes:** topics you had to cut or move, places where the outline's split felt wrong, and anything the owner should decide.

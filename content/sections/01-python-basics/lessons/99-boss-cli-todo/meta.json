@@ -3,8 +3,7 @@
   "slug": "boss-cli-todo",
   "order": 99,
   "type": "boss",
-  "xp": 200,
-  "durationMin": 120,
-  "map": { "x": 500, "y": 1250 },
+  "xp": 250,
+  "durationMin": 150,
   "status": "draft"
 }

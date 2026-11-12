@@ -67,9 +67,10 @@ Two separate layers:
 | 1.13 | Exceptions |
 | 1.14 | Classes & OOP |
 | 1.15 | Type hints & dataclasses |
-| 1.16 | Iterators, generators, decorators, context managers |
-| 1.17 | async / await basics |
-| 1.18 | Testing with pytest |
+| 1.16 | Iterators & generators |
+| 1.17 | Decorators & context managers |
+| 1.18 | async / await basics |
+| 1.19 | Testing with pytest |
 | 1.B | 🏆 Boss: command-line to-do app |
 
 ## Section 2: MySQL Basics
