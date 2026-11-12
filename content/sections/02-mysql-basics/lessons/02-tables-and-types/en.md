@@ -107,8 +107,8 @@ ALTER TABLE customers ADD COLUMN phone VARCHAR(20);
   options: ["Each row has a unique, non-null identifier", "The column is encrypted", "The column is indexed alphabetically"]
   answer: 0
 - question: Which command shows the columns of a table?
-  options: ["SHOW COLUMNS ONLY", "DESCRIBE products;", "LIST products;"]
-  answer: 1
+  options: ["SHOW COLUMNS ONLY", "LIST products;", "DESCRIBE products;"]
+  answer: 2
 ```
 
 ## 🧾 Recap

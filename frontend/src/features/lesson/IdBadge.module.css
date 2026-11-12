@@ -1,0 +1,27 @@
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding-block: var(--space-1);
+  padding-inline: var(--space-3);
+  background: var(--biome-bg);
+  border: 2px solid var(--biome-accent);
+  border-radius: var(--radius-full);
+  color: var(--biome-fg);
+  font-family: var(--font-heading);
+  font-size: var(--text-sm);
+  font-weight: 800;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.badge[data-boss='true'] {
+  background: var(--biome-fg);
+  border-color: var(--biome-fg);
+  color: var(--biome-bg);
+}
+
+.label {
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}

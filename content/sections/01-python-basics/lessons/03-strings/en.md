@@ -99,15 +99,15 @@ print(f"The total is {1234.5:,.2f}")   # The total is 1,234.50
 
 ```quiz
 - question: What does `"Python"[1:4]` return?
-  options: ["Pyt", "yth", "ytho"]
-  answer: 1
+  options: ["yth", "Pyt", "ytho"]
+  answer: 0
   explanation: "The slice includes index 1 and stops before index 4."
 - question: Which line is a correct f-string?
   options: ['"Hi {name}"', 'f"Hi {name}"', 'format("Hi", name)']
   answer: 1
 - question: What happens with `s = "cat"; s[0] = "b"`?
-  options: ["s becomes bat", "A TypeError is raised", "Nothing happens"]
-  answer: 1
+  options: ["s becomes bat", "Nothing happens", "A TypeError is raised"]
+  answer: 2
   explanation: "Strings are immutable."
 ```
 

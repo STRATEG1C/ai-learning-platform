@@ -1,0 +1,86 @@
+import { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { parseQuiz } from '@/data/quiz';
+import type { QuizQuestion } from '@/data/schemas';
+import { check, createQuiz, next, retry, score, select, type QuizResult } from './quizMachine';
+import { QuizQuestionCard } from './QuizQuestionCard';
+import { QuizResults } from './QuizResults';
+import styles from './Quiz.module.css';
+
+export interface QuizProps {
+  source: string;
+  /** Called once when each attempt finishes. */
+  onFinish?: (result: QuizResult) => void;
+}
+
+export type { QuizResult };
+
+type Parsed = { ok: true; questions: QuizQuestion[] } | { ok: false; message: string };
+
+export function Quiz({ source, onFinish }: QuizProps) {
+  const { t } = useTranslation();
+  const parsed = useMemo<Parsed>(() => {
+    try {
+      return { ok: true, questions: parseQuiz(source) };
+    } catch (error) {
+      return { ok: false, message: error instanceof Error ? error.message : String(error) };
+    }
+  }, [source]);
+
+  if (!parsed.ok) {
+    return (
+      <aside className={styles.error} role="note">
+        <p>{t('lesson.quiz.loadError')}</p>
+        {import.meta.env.DEV && <pre className={styles.errorDetail}>{parsed.message}</pre>}
+      </aside>
+    );
+  }
+  // A new source (another lesson) starts a new quiz.
+  return <QuizRunner key={source} questions={parsed.questions} onFinish={onFinish} />;
+}
+
+function QuizRunner({
+  questions,
+  onFinish,
+}: {
+  questions: QuizQuestion[];
+  onFinish: QuizProps['onFinish'];
+}) {
+  const { t } = useTranslation();
+  const [state, setState] = useState(() => createQuiz(questions, Math.random));
+
+  function advance() {
+    const after = next(state);
+    setState(after);
+    if (after.finished && !state.finished) {
+      onFinish?.({ ...score(after, questions), attempt: after.attempt });
+    }
+  }
+
+  return (
+    <section className={styles.quiz} aria-label={t('lesson.quiz.label')}>
+      {state.finished ? (
+        <QuizResults
+          key={state.attempt}
+          {...score(state, questions)}
+          onRetry={() => setState(retry(state, Math.random))}
+        />
+      ) : (
+        <QuizQuestionCard
+          // A new card per question, so focus and feedback start fresh.
+          key={`${state.attempt}-${state.current}`}
+          question={questions[state.current] as QuizQuestion}
+          index={state.current}
+          total={questions.length}
+          focusOnMount={state.current > 0 || state.attempt > 1}
+          order={state.order[state.current] ?? []}
+          selected={state.selected}
+          checked={state.checked}
+          onSelect={(original) => setState(select(state, original))}
+          onCheck={() => setState(check(state))}
+          onNext={advance}
+        />
+      )}
+    </section>
+  );
+}

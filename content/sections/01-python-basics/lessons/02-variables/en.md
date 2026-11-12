@@ -107,12 +107,12 @@ print(a + b)    # 7
 
 ```quiz
 - question: What does `type(3.0)` return?
-  options: ["<class 'int'>", "<class 'float'>", "<class 'str'>"]
-  answer: 1
+  options: ["<class 'int'>", "<class 'str'>", "<class 'float'>"]
+  answer: 2
   explanation: "A number with a decimal point is a `float`, even when the fraction is zero."
 - question: What is the value of `bool("")`?
-  options: ["True", "False", "None"]
-  answer: 1
+  options: ["False", "True", "None"]
+  answer: 0
   explanation: "An empty string is falsy."
 - question: Which variable name follows the Python style?
   options: ["UserAge", "user_age", "user-age"]

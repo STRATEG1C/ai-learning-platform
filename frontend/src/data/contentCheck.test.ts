@@ -229,6 +229,27 @@ describe('checkContent: errors', () => {
 });
 
 describe('checkContent: warnings', () => {
+  it('warns when every quiz answer is at the same position', () => {
+    const same = lessonBody(
+      '',
+      '```quiz\n- question: Q1\n  options: [a, b]\n  answer: 1\n- question: Q2\n  options: [a, b, c]\n  answer: 1\n```',
+    );
+    const result = run({ [`${L}/en.md`]: md(same) });
+    expect(result.errors).toEqual([]);
+    expect(result.warnings).toEqual([
+      expect.objectContaining({
+        path: `${L}/en.md`,
+        message: 'Quiz answers are all at position 1; vary them',
+      }),
+    ]);
+  });
+
+  it('does not warn for a single question or for varied answers', () => {
+    const single = lessonBody('', '```quiz\n- question: Q\n  options: [a, b]\n  answer: 1\n```');
+    expect(run({ [`${L}/en.md`]: md(single) }).warnings).toEqual([]);
+    expect(run().warnings).toEqual([]);
+  });
+
   it('warns about missing template headings (English only)', () => {
     const body = lessonBody().replace('## 🧾 Recap', '## Recap');
     const result = run({ [`${L}/en.md`]: md(body) });

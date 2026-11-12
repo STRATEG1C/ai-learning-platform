@@ -282,7 +282,7 @@ If a lesson has no `map` field, place it with a zigzag: x alternates between 250
 - **Body:** the rendered Markdown (§3.6).
 - **Table of contents** (desktop ≥ 1024px): a sticky sidebar built from `##`/`###` headings, highlighting the active one.
 - **Quiz component:**
-  - Questions are answered one by one, or all are shown together (radio groups).
+  - One question at a time, on a card with "Question 2 of 3". The learner picks an option (radio group), presses **Check**, sees the feedback, then **Next**. After the last question: the score, 1–3 stars, and **Try again**.
   - Options are shown in a shuffled order, which stays the same during one attempt. The stored `answer` index refers to the original order.
   - After the user picks an answer, show whether it's correct and the explanation.
   - The quiz can be retaken. The result of the first full attempt is saved (§4.6).
@@ -553,10 +553,10 @@ The Markdown files stay the source of truth. An import command loads them into t
 |---|---|---|
 | **M1** | Scaffold: Vite + TS + ESLint/Prettier + Vitest, folder structure, design tokens, fonts, theme switching, i18n setup, router with `/:lang` | The app runs; there are empty pages for each route; the language and theme switches work; lint, typecheck and tests pass |
 | **M2** | Content layer: schemas, `LocalContentRepository`, hooks, `content:check` script, **two sample sections with 3 lessons each + 1 boss** (placeholder content, with one `uk.md` to test the fallback) | `content:check` passes; the hooks return typed data; the fallback flag works; tests pass |
-| **M3** | Progress domain + store: unlock rules, XP, levels, persistence, XP chip, settings page | Unit tests cover all rules; reset works |
-| **M4** | List view + view toggle (URL + saved setting) + Continue button | Matches §4.2 and §4.4 |
-| **M5** | Map view: layout function, biomes, route segments, nodes, tooltips, auto-scroll, keyboard access | Matches §4.3; it works on phone width |
-| **M6** | Lesson page: Markdown rendering, callouts, solution blocks, code blocks with copy, quiz, table of contents, complete / next / previous | Matches §4.5 |
+| **M3** | Lesson page: Markdown rendering, callouts, solution blocks, code blocks with copy, interactive quiz, table of contents, previous / next. Section intros rendered too. | Matches §3.6 and §4.5, except the parts that need progress |
+| **M4** | Progress domain + store: unlock rules, XP, levels, persistence, XP chip, settings page; the lesson page gets "Complete lesson", the quiz bonus and locked Next | Unit tests cover all rules; reset works; matches §4.6 and §4.8 |
+| **M5** | List view + view toggle (URL + saved setting) + Continue button | Matches §4.2 and §4.4 |
+| **M6** | Map view: layout function, biomes, route segments, nodes, tooltips, auto-scroll, keyboard access | Matches §4.3; it works on phone width |
 | **M7** | Profile page, celebrations, 404 page, final accessibility and performance pass, optional Playwright smoke test | Matches §4.7 and §10 |
 
 After M7, lessons are created section by section from [course-outline.md](course-outline.md) using the lesson-generation prompt.

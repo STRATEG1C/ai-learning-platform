@@ -92,11 +92,11 @@ It returns the current date and time of the server, for example `2026-11-12 10:3
 
 ```quiz
 - question: What does a row in a table represent?
-  options: ["One field of a record", "One record", "The whole database"]
-  answer: 1
+  options: ["One record", "One field of a record", "The whole database"]
+  answer: 0
 - question: What does the `-p 3306:3306` flag do?
-  options: ["Sets the password", "Publishes the container port on the host", "Pulls the image"]
-  answer: 1
+  options: ["Sets the password", "Pulls the image", "Publishes the container port on the host"]
+  answer: 2
   explanation: "It maps host port 3306 to container port 3306."
 - question: Why use a Docker volume for MySQL?
   options: ["To make queries faster", "To keep data after the container is removed", "To change the password"]

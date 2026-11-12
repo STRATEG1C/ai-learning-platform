@@ -127,9 +127,9 @@ Multiplying a string by a number repeats it.
 - question: How do you leave the REPL on macOS or Linux?
   options:
     - "Ctrl+C twice"
-    - "Ctrl+D"
     - "Close the terminal only"
-  answer: 1
+    - "Ctrl+D"
+  answer: 2
   explanation: "`Ctrl+D` sends end-of-file. `exit()` works everywhere."
 ```
 

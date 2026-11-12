@@ -200,6 +200,15 @@ export function checkContent(
       if (first) {
         try {
           doc.quiz = parseQuiz(first.source);
+          const answers = new Set(doc.quiz.map((q) => q.answer));
+          // Translations must keep the answers (compareQuiz), so only English is checked.
+          if (locale === 'en' && doc.quiz.length >= 2 && answers.size === 1) {
+            warn(
+              path,
+              `Quiz answers are all at position ${[...answers][0]}; vary them`,
+              first.line + offset,
+            );
+          }
         } catch (e) {
           error(
             path,

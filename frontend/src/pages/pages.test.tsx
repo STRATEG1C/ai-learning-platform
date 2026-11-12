@@ -22,7 +22,7 @@ describe('content pages', () => {
   it('shows the lesson facts', async () => {
     renderApp('/en/python-basics/setup');
     await screen.findByRole('heading', { level: 1, name: 'Setup' });
-    expect(screen.getByText('Lesson 1.01')).toBeInTheDocument();
+    expect(screen.getByText('1.01')).toBeInTheDocument();
     expect(screen.getByText('30 minutes')).toBeInTheDocument();
     expect(screen.getByText('40 XP')).toBeInTheDocument();
     expect(screen.queryByText(FALLBACK)).not.toBeInTheDocument();
@@ -32,7 +32,9 @@ describe('content pages', () => {
     renderApp('/en/python-basics');
     expect(await screen.findByRole('heading', { level: 1, name: 'Python Basics' })).toBeVisible();
     expect(screen.getByText(/Intro EN/)).toBeInTheDocument();
-    const items = within(screen.getByRole('list')).getAllByRole('link');
+    const items = within(screen.getByRole('main'))
+      .getAllByRole('link')
+      .filter((a) => a.getAttribute('href')?.startsWith('/en/python-basics/'));
     expect(items.map((a) => a.getAttribute('href'))).toEqual([
       '/en/python-basics/setup',
       '/en/python-basics/variables',

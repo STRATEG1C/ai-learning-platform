@@ -127,9 +127,9 @@ Version: 3.12.4
 - question: Як вийти з REPL у macOS або Linux?
   options:
     - "Двічі Ctrl+C"
-    - "Ctrl+D"
     - "Лише закрити термінал"
-  answer: 1
+    - "Ctrl+D"
+  answer: 2
   explanation: "`Ctrl+D` надсилає кінець файлу. `exit()` працює всюди."
 ```
 

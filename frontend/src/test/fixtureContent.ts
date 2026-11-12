@@ -9,16 +9,24 @@ function md(title: string, body: string): string {
 const base = 'sections/01-python-basics';
 const base2 = 'sections/02-mysql-basics';
 
+export interface FixtureOptions {
+  /** Markdown body of lesson 1.01 (default: a short text with a one-question quiz). */
+  setupBody?: string;
+  /** Adds the boss lesson 2.B to the MySQL section. */
+  withBoss?: boolean;
+}
+
 /** In-memory content for tests: never reads the real content/ folder. */
-export function makeFixtureSources(): ContentSources {
+export function makeFixtureSources({ setupBody, withBoss }: FixtureOptions = {}): ContentSources {
   const files: Record<string, string> = {
     [`${base}/en.md`]: md('Python Basics', 'Intro EN'),
     [`${base}/uk.md`]: md('Основи Python', 'Вступ UK'),
-    [`${base}/lessons/01-setup/en.md`]: md('Setup', `Setup body EN\n${quiz}`),
+    [`${base}/lessons/01-setup/en.md`]: md('Setup', setupBody ?? `Setup body EN\n${quiz}`),
     [`${base}/lessons/01-setup/uk.md`]: md('Налаштування', 'Тіло уроку UK'),
     [`${base}/lessons/02-variables/en.md`]: md('Variables', 'Variables body EN'),
     [`${base2}/en.md`]: md('MySQL Basics', 'Intro MySQL'),
     [`${base2}/lessons/01-intro/en.md`]: md('Intro', 'MySQL intro body'),
+    ...(withBoss ? { [`${base2}/lessons/99-boss/en.md`]: md('Schema boss', 'Boss body') } : {}),
   };
   const frontmatterOf = (text: string) => {
     const [, yaml = ''] = text.split('---\n');
@@ -68,6 +76,18 @@ export function makeFixtureSources(): ContentSources {
         xp: 40,
         durationMin: 30,
       },
+      ...(withBoss
+        ? {
+            [`${base2}/lessons/99-boss/meta.json`]: {
+              id: '2.B',
+              slug: 'boss',
+              order: 99,
+              type: 'boss' as const,
+              xp: 200,
+              durationMin: 60,
+            },
+          }
+        : {}),
     },
     frontmatter: Object.fromEntries(
       Object.entries(files).map(([path, text]) => [path, frontmatterOf(text)]),
@@ -78,6 +98,6 @@ export function makeFixtureSources(): ContentSources {
   };
 }
 
-export function makeFixtureRepository() {
-  return createLocalContentRepository(makeFixtureSources());
+export function makeFixtureRepository(options?: FixtureOptions) {
+  return createLocalContentRepository(makeFixtureSources(options));
 }

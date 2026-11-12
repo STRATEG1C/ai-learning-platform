@@ -103,8 +103,8 @@ DELETE FROM products WHERE in_stock = FALSE;
   answer: 1
   explanation: "Without WHERE, DELETE removes all rows, though the table itself stays."
 - question: How do you check for a missing value?
-  options: ["= NULL", "IS NULL", "== NULL"]
-  answer: 1
+  options: ["= NULL", "== NULL", "IS NULL"]
+  answer: 2
 ```
 
 ## 🧾 Recap

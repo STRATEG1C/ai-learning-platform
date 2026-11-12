@@ -77,5 +77,57 @@
     "title": "Something went wrong",
     "text": "The page could not be loaded.",
     "back": "Back to the course"
+  },
+  "lesson": {
+    "callout": {
+      "tip": "Tip",
+      "warning": "Watch out",
+      "note": "Note"
+    },
+    "solution": {
+      "show": "Show solution",
+      "hide": "Hide solution"
+    },
+    "code": {
+      "copy": "Copy",
+      "copied": "Copied!",
+      "copyFailed": "Couldn't copy"
+    },
+    "quiz": {
+      "label": "Quiz",
+      "question": "Question {{current}} of {{total}}",
+      "check": "Check",
+      "next": "Next",
+      "seeResults": "See results",
+      "correct": "Correct!",
+      "notQuite": "Not quite. The right answer is:",
+      "yourAnswerWrong": "Your answer, incorrect",
+      "rightAnswer": "Correct answer",
+      "results": "You got {{correct}} of {{total}}",
+      "stars_one": "{{count}} star out of 3",
+      "stars_other": "{{count}} stars out of 3",
+      "message": {
+        "perfect": "Perfect! Every answer was right.",
+        "good": "Nice work! Look at the explanations and try for a perfect score.",
+        "retry": "Good start. Read the lesson again and give it another go."
+      },
+      "tryAgain": "Try again",
+      "loadError": "This quiz couldn't be loaded"
+    },
+    "toc": {
+      "title": "On this page"
+    },
+    "nav": {
+      "label": "Lesson navigation",
+      "previous": "Previous",
+      "next": "Next"
+    },
+    "breadcrumbs": {
+      "label": "Breadcrumbs",
+      "course": "Course"
+    },
+    "boss": "Boss",
+    "externalLink": "(opens in a new tab)",
+    "anchor": "Link to this section"
   }
 }
