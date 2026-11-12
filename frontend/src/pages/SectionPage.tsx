@@ -1,15 +1,11 @@
 import { useTranslation } from 'react-i18next';
-import { Link, useParams } from 'react-router';
+import { useParams } from 'react-router';
 import { Panel } from '@/components/Panel';
 import { ProgressBar } from '@/components/ProgressBar';
 import { ContentNotFoundError } from '@/data/contentRepository';
-import { useContentLocale, useCourse, useSectionIntro } from '@/data/hooks';
-import { biomeStyle } from '@/features/lesson/biomeStyle';
-import type { LessonMeta, Section } from '@/domain/types';
-import { useCurrentLesson, useLessonProgress, useSectionProgress } from '@/features/progress/hooks';
-import { StatusIcon } from '@/features/progress/StatusIcon';
-import { IdBadge } from '@/features/lesson/IdBadge';
-import { LessonFacts } from '@/features/lesson/LessonFacts';
+import { useCourse, useSectionIntro } from '@/data/hooks';
+import { LessonRow } from '@/features/list/LessonRow';
+import { useCurrentLesson, useSectionProgress } from '@/features/progress/hooks';
 import { MarkdownContent } from '@/features/lesson/markdown/MarkdownContent';
 import { useDocumentTitleText } from '@/i18n/useDocumentTitle';
 import { FallbackNotice } from '@/pages/FallbackNotice';
@@ -18,7 +14,7 @@ import styles from './SectionPage.module.css';
 export function SectionPage() {
   const { t } = useTranslation();
   const { sectionId = '' } = useParams();
-  const locale = useContentLocale();
+  const current = useCurrentLesson();
   const course = useCourse();
   const intro = useSectionIntro(sectionId);
   const section = course.sections.find((s) => s.id === sectionId);
@@ -39,7 +35,11 @@ export function SectionPage() {
       <ol className={styles.list}>
         {lessons.map((lesson) => (
           <li key={lesson.id}>
-            <LessonCard lesson={lesson} section={section} locale={locale} />
+            <LessonRow
+              lesson={lesson}
+              biome={section.biome}
+              isCurrent={lesson.id === current?.id}
+            />
           </li>
         ))}
       </ol>
@@ -61,43 +61,5 @@ function SectionProgress({ sectionId }: { sectionId: string }) {
         valueText={text}
       />
     </div>
-  );
-}
-
-function LessonCard({
-  lesson,
-  section,
-  locale,
-}: {
-  lesson: LessonMeta;
-  section: Section;
-  locale: string;
-}) {
-  const { t } = useTranslation();
-  const progress = useLessonProgress(lesson.id);
-  const current = useCurrentLesson();
-  const isCurrent = current?.id === lesson.id;
-  return (
-    <Link
-      className={styles.card}
-      data-boss={lesson.type === 'boss'}
-      data-current={isCurrent}
-      style={biomeStyle(section.biome)}
-      to={`/${locale}/${section.id}/${lesson.slug}`}
-    >
-      <span className={styles.cardHead}>
-        <StatusIcon status={progress.status} />
-        <IdBadge id={lesson.id} boss={lesson.type === 'boss'} biome={section.biome} />
-        <span className={styles.cardTitle}>{lesson.title}</span>
-        {progress.status === 'in-progress' && progress.quiz && (
-          <span className={styles.score}>
-            {t('progress.score', { correct: progress.quiz.correct, total: progress.quiz.total })}
-          </span>
-        )}
-        {isCurrent && <span className={styles.here}>{t('progress.youAreHere')}</span>}
-      </span>
-      <span className={styles.cardSummary}>{lesson.summary}</span>
-      <LessonFacts lesson={lesson} />
-    </Link>
   );
 }

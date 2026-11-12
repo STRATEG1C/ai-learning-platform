@@ -1,5 +1,6 @@
 .panel {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-4);
   border-style: dashed;
 }
@@ -21,4 +22,15 @@
   gap: var(--space-1);
   font-size: var(--text-sm);
   font-weight: 600;
+  min-inline-size: 0;
+}
+
+.field select {
+  min-inline-size: 0;
+}
+
+@media (max-width: 639px) {
+  .field {
+    flex: 1 1 100%;
+  }
 }

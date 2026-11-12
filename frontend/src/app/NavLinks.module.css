@@ -1,0 +1,19 @@
+.link {
+  padding-block: var(--space-1);
+  padding-inline: var(--space-3);
+  border-radius: var(--radius-full);
+  color: var(--color-text);
+  font-family: var(--font-heading);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.link:hover {
+  background: var(--color-surface-raised);
+}
+
+.active,
+.active:hover {
+  background: var(--color-accent);
+  color: var(--color-accent-contrast);
+}

@@ -1,6 +1,6 @@
 import { useLayoutEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Navigate, Outlet, useLocation, useParams } from 'react-router';
+import { Link, Navigate, Outlet, useLocation, useParams } from 'react-router';
 import { Header } from '@/app/Header';
 import { useSettingsStore } from '@/features/settings/settingsStore';
 import { localizePath } from '@/i18n/localizePath';
@@ -38,7 +38,15 @@ function LocaleShell({ lang }: { lang: Locale }) {
       <main id="main" className={styles.main} tabIndex={-1}>
         <Outlet />
       </main>
-      <footer className={styles.footer}>{t('footer.text')}</footer>
+      <footer className={styles.footer}>
+        {t('footer.text')}
+        {import.meta.env.DEV && (
+          <>
+            {' · '}
+            <Link to={`/${lang}/dev`}>{t('footer.dev')}</Link>
+          </>
+        )}
+      </footer>
     </div>
   );
 }

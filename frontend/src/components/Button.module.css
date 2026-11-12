@@ -75,3 +75,8 @@
   cursor: not-allowed;
   box-shadow: none;
 }
+
+/* Links styled as buttons. */
+a.button {
+  text-decoration: none;
+}

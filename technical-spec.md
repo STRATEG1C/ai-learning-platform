@@ -233,11 +233,14 @@ A lesson has at most one `quiz` block. Translators translate `question`, `option
 ### 4.2 Course home and view switching
 
 - A header shows the logo, the XP / level chip, a language switcher, and a link to the profile.
-- A **view toggle** (segmented control: 🗺 Map / ☰ List) sits in the header area.
+- A **view toggle** (segmented control: 🗺 Map / ☰ List) sits under the Continue card, above the view.
   - The current view is kept in the URL query (`?view=map|list`) so it can be bookmarked, and saved as a setting (`settings.preferredView`).
   - When there's no query parameter, use the saved setting. When there's no saved setting, use `map`.
   - Switching views does not reload content and keeps the "current lesson" focused.
 - A **"Continue" button** always goes to the current lesson (§4.6): the first one that isn't completed.
+  - It sits in a **Continue card** above the view: section, lesson ID and title, and its status.
+  - Labels: "Start the journey" (no progress yet), "Continue" (some progress), and when every lesson is completed, a "Course completed" message instead of the button.
+- Above the Continue card: the course progress ("12 / 80 lessons · 15%") with a progress bar.
 
 ### 4.3 Map view
 
@@ -275,7 +278,8 @@ If a lesson has no `map` field, place it with a zigzag: x alternates between 250
 ### 4.4 List view
 - Sections are collapsible groups. The header shows the number, title, biome icon, and a progress bar with "x / y lessons".
 - Each row shows the status icon, ID, title, duration and XP, plus a "Boss" badge where needed. Every row is a link. In-progress rows show the latest quiz score (e.g. "2 / 3").
-- A filter shows All / Not completed.
+- A filter shows All / Not completed. Inside a section where everything is completed, the lesson list is replaced by a single "All done in this section" line.
+- The filter and the expanded sections are saved in the settings store, so they survive reloads.
 - By default, the section containing the current lesson is expanded and the others are collapsed. The expanded state is saved.
 - It's fully keyboard accessible and uses semantic lists (`<ol>`).
 
@@ -492,7 +496,7 @@ Biome art is built from **inline SVG shapes made in code** (no image files are n
 - All non-essential motion is turned off under `prefers-reduced-motion: reduce`.
 
 ### 7.5 Responsive
-- Breakpoints: `<640` (phone), `640–1023` (tablet), `≥1024` (desktop).
+- Breakpoints: `<640` (phone), `640–1023` (tablet), `≥1024` (desktop). Two extra ones for the header only: below `768` it becomes one row with a menu button; below `400` the logo shows only its mark. All values live in `src/lib/breakpoints.ts`.
 - Phone: 16px side padding, no horizontal scroll, the table of contents moves to a collapsible "On this page" block, and tooltips open on tap.
 
 ---

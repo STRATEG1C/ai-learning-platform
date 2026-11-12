@@ -11,7 +11,9 @@
     "label": "Головна навігація",
     "home": "Головна",
     "profile": "Профіль",
-    "settings": "Налаштування"
+    "settings": "Налаштування",
+    "menu": "Меню",
+    "closeMenu": "Закрити меню"
   },
   "language": {
     "label": "Мова",
@@ -24,12 +26,12 @@
     "dark": "Темна"
   },
   "footer": {
-    "text": "Python Journey · ігровий курс Python"
+    "text": "Python Journey · ігровий курс Python",
+    "dev": "Dev"
   },
   "pages": {
     "home": {
-      "title": "Твоя подорож",
-      "placeholder": "Незабаром: карта світу"
+      "title": "Твоя подорож"
     },
     "profile": {
       "title": "Профіль",
@@ -205,5 +207,54 @@
       "setQuizCorrect": "Правильних відповідей (з 3)",
       "setQuizButton": "Задати результат"
     }
+  },
+  "dev": {
+    "title": "Панелі розробника"
+  },
+  "home": {
+    "progress_one": "{{completed}} / {{count}} урок · {{percent}}%",
+    "progress_few": "{{completed}} / {{count}} уроки · {{percent}}%",
+    "progress_many": "{{completed}} / {{count}} уроків · {{percent}}%",
+    "progress_other": "{{completed}} / {{count}} уроку · {{percent}}%",
+    "progressLabel": "Прогрес курсу",
+    "viewLabel": "Вигляд курсу",
+    "view": {
+      "map": "Мапа",
+      "list": "Список"
+    },
+    "continue": {
+      "label": "Продовжити курс",
+      "start": "Почати подорож",
+      "continue": "Продовжити",
+      "doneTitle": "Ти пройшов увесь курс! 🎉",
+      "doneText": "Усі уроки завершено. Подивись, чого ти досяг.",
+      "viewProfile": "Відкрити профіль"
+    }
+  },
+  "map": {
+    "title": "Карта світу",
+    "text": "Карту світу ще малюють. Поки що користуйся списком.",
+    "showList": "Показати список"
+  },
+  "list": {
+    "title": "Усі уроки",
+    "filterLabel": "Які уроки показувати",
+    "filter": {
+      "all": "Усі",
+      "open": "Не завершені"
+    },
+    "expandAll": "Розгорнути всі",
+    "collapseAll": "Згорнути всі",
+    "openSection": "Відкрити сторінку розділу",
+    "allDone": "✓ Усе завершено в цьому розділі",
+    "showing_one": "Показано {{count}} урок",
+    "showing_few": "Показано {{count}} уроки",
+    "showing_many": "Показано {{count}} уроків",
+    "showing_other": "Показано {{count}} уроку",
+    "lessonsCompleted": "уроків завершено",
+    "sectionCount": "{{completed}} / {{total}}",
+    "durationShort": "{{count}} хв",
+    "xpPartial": "{{xp}} / {{max}} XP",
+    "xpDone": "{{xp}} XP"
   }
 }

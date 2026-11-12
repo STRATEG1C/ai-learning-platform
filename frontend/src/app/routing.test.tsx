@@ -1,6 +1,7 @@
 import { screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { renderApp } from '@/test/renderWithProviders';
+import { makeFixtureRepository } from '@/test/fixtureContent';
 
 describe('routing', () => {
   it('redirects / to a locale', async () => {
@@ -54,6 +55,32 @@ describe('routing', () => {
       await screen.findByRole('heading', { level: 1, name: 'Lost in the wilderness' }),
     ).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Back to the start' })).toHaveAttribute('href', '/en');
+  });
+
+  it('has the developer page at /en/dev in development, and a footer link to it', async () => {
+    renderApp('/en/dev');
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Developer panels' }),
+    ).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Content inspector' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Design token preview' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Dev' })).toHaveAttribute('href', '/en/dev');
+  });
+
+  it('keeps the developer panels off the course home', async () => {
+    renderApp('/en');
+    await screen.findByRole('heading', { level: 1, name: 'Your journey' });
+    expect(screen.queryByRole('heading', { name: 'Design token preview' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Content inspector' })).not.toBeInTheDocument();
+  });
+
+  it('shows the lesson rows of the list on the section page too', async () => {
+    renderApp('/en/python-basics', makeFixtureRepository());
+    await screen.findByRole('heading', { level: 1, name: 'Python Basics' });
+    const row = screen.getByRole('link', { name: /1\.01.*Setup/ });
+    expect(row).toHaveTextContent('40 XP');
+    expect(row).toHaveTextContent('30 min');
+    expect(row).toHaveTextContent('You are here');
   });
 
   it('sets html lang and the document title', async () => {

@@ -24,4 +24,22 @@
   font-family: var(--font-heading);
   font-size: var(--text-xl);
   font-weight: 600;
+  white-space: nowrap;
+}
+
+/*
+ * Only the mark shows below 400px and between 768px and 1023px, where the desktop header is
+ * tight (768px is DESKTOP_HEADER_MIN_WIDTH in src/lib/breakpoints.ts). The name stays in the
+ * link's accessible name.
+ */
+@media (max-width: 399px), (min-width: 768px) and (max-width: 1023px) {
+  .name {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
 }

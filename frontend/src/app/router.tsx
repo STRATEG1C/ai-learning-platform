@@ -33,6 +33,15 @@ export const routes: RouteObject[] = [
             path: 'settings',
             lazy: async () => ({ Component: (await import('@/pages/SettingsPage')).SettingsPage }),
           },
+          // Developer panels exist only in development builds.
+          ...(import.meta.env.DEV
+            ? [
+                {
+                  path: 'dev',
+                  lazy: async () => ({ Component: (await import('@/pages/DevPage')).DevPage }),
+                },
+              ]
+            : []),
           {
             path: ':sectionId',
             lazy: async () => ({ Component: (await import('@/pages/SectionPage')).SectionPage }),

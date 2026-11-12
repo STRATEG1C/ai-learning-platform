@@ -11,7 +11,9 @@
     "label": "Main navigation",
     "home": "Home",
     "profile": "Profile",
-    "settings": "Settings"
+    "settings": "Settings",
+    "menu": "Menu",
+    "closeMenu": "Close menu"
   },
   "language": {
     "label": "Language",
@@ -24,12 +26,12 @@
     "dark": "Dark"
   },
   "footer": {
-    "text": "Python Journey · a game-style Python course"
+    "text": "Python Journey · a game-style Python course",
+    "dev": "Dev"
   },
   "pages": {
     "home": {
-      "title": "Your journey",
-      "placeholder": "Coming soon: the world map"
+      "title": "Your journey"
     },
     "profile": {
       "title": "Profile",
@@ -199,5 +201,50 @@
       "setQuizCorrect": "Correct answers (out of 3)",
       "setQuizButton": "Set result"
     }
+  },
+  "dev": {
+    "title": "Developer panels"
+  },
+  "home": {
+    "progress_one": "{{completed}} / {{count}} lesson · {{percent}}%",
+    "progress_other": "{{completed}} / {{count}} lessons · {{percent}}%",
+    "progressLabel": "Course progress",
+    "viewLabel": "Course view",
+    "view": {
+      "map": "Map",
+      "list": "List"
+    },
+    "continue": {
+      "label": "Continue the course",
+      "start": "Start the journey",
+      "continue": "Continue",
+      "doneTitle": "You completed the whole course! 🎉",
+      "doneText": "Every lesson is done. Take a look at everything you achieved.",
+      "viewProfile": "See your profile"
+    }
+  },
+  "map": {
+    "title": "World map",
+    "text": "The world map is being drawn. Use the list for now.",
+    "showList": "Show list"
+  },
+  "list": {
+    "title": "All lessons",
+    "filterLabel": "Show lessons",
+    "filter": {
+      "all": "All",
+      "open": "Not completed"
+    },
+    "expandAll": "Expand all",
+    "collapseAll": "Collapse all",
+    "openSection": "Open section page",
+    "allDone": "✓ All done in this section",
+    "showing_one": "Showing {{count}} lesson",
+    "showing_other": "Showing {{count}} lessons",
+    "lessonsCompleted": "lessons completed",
+    "sectionCount": "{{completed}} / {{total}}",
+    "durationShort": "{{count}} min",
+    "xpPartial": "{{xp}} / {{max}} XP",
+    "xpDone": "{{xp}} XP"
   }
 }

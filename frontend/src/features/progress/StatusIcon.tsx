@@ -17,7 +17,7 @@ export function StatusIcon({ status }: { status: LessonStatus }) {
   const Icon = ICONS[status];
   return (
     <span className={styles.icon} data-status={status}>
-      <Icon size={22} aria-hidden="true" />
+      <Icon size="100%" aria-hidden="true" />
       <VisuallyHidden>{t(KEYS[status])}</VisuallyHidden>
     </span>
   );
