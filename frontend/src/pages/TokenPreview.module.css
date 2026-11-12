@@ -1,0 +1,65 @@
+.preview {
+  margin-block-start: var(--space-6);
+  padding-block-start: var(--space-4);
+  border-block-start: 2px dashed var(--color-border);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-block-end: var(--space-4);
+}
+
+.swatches {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.swatch {
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  border-inline-start: var(--space-2) solid;
+  font-family: var(--font-heading);
+  font-weight: 600;
+}
+
+.swatch[data-biome='meadow'] {
+  background: var(--biome-meadow-bg);
+  color: var(--biome-meadow-fg);
+  border-color: var(--biome-meadow-accent);
+}
+
+.swatch[data-biome='mines'] {
+  background: var(--biome-mines-bg);
+  color: var(--biome-mines-fg);
+  border-color: var(--biome-mines-accent);
+}
+
+.swatch[data-biome='forge'] {
+  background: var(--biome-forge-bg);
+  color: var(--biome-forge-fg);
+  border-color: var(--biome-forge-accent);
+}
+
+.swatch[data-biome='village'] {
+  background: var(--biome-village-bg);
+  color: var(--biome-village-fg);
+  border-color: var(--biome-village-accent);
+}
+
+.swatch[data-biome='sky'] {
+  background: var(--biome-sky-bg);
+  color: var(--biome-sky-fg);
+  border-color: var(--biome-sky-accent);
+}
+
+.swatch[data-biome='castle'] {
+  background: var(--biome-castle-bg);
+  color: var(--biome-castle-fg);
+  border-color: var(--biome-castle-accent);
+}

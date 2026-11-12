@@ -1,0 +1,565 @@
+# Technical Specification: Python Journey
+
+> Status: draft v1 (2026-11-12)
+> Related: [course-outline.md](course-outline.md) (course structure and lesson list)
+
+---
+
+## 1. Overview
+
+A web app for following a Python full-stack course. Lessons are shown as a **game-style world map**: each lesson is a point on the map, and a dashed route connects the points in order. The same lessons can also be shown as a **plain list**, and the user switches between the two views.
+
+### 1.1 Phases
+
+| Phase | Scope | Backend |
+|---|---|---|
+| **Phase 1 (this spec)** | Frontend only. Lesson content is Markdown in the repo, progress is saved in the browser. | None |
+| **Phase 2** | The learner builds the backend during the course. Users, progress sync and an API replace localStorage. | FastAPI or Django (not decided yet) + MySQL |
+| **Phase 3 (ideas)** | Run Python in the browser (Pyodide), achievements, sounds, a contributor translation tool. | — |
+
+Phase 1 must be designed so that Phase 2 only replaces the **data-access layer** (see §5.3). UI components must not change.
+
+### 1.2 Goals
+- Lessons are easy to read and try out, with a clear sense of progress.
+- A game-like look: biomes, XP, levels, unlockable nodes, boss levels.
+- Built for multiple languages from day one. English is the source language.
+- Lesson content is written as plain files, so an LLM can create a lesson in one prompt.
+
+### 1.3 Out of scope (Phase 1)
+User accounts, server, comments, payments, running code in the browser, admin UI.
+
+---
+
+## 2. Tech stack
+
+| Concern | Choice | Notes |
+|---|---|---|
+| Build tool | Vite (latest stable) | `react-ts` template |
+| Language | TypeScript, `strict: true` | No `any` without a comment explaining why |
+| UI | React (latest stable, function components and hooks only) | |
+| Routing | React Router (latest stable, data router API) | |
+| i18n (UI strings) | `i18next` + `react-i18next` + `i18next-browser-languagedetector` | |
+| Markdown | `react-markdown` + `remark-gfm` + `remark-directive` + `rehype-highlight` | Raw HTML in Markdown is **not** allowed |
+| Frontmatter / YAML | `yaml` package | Frontmatter is split off with a small helper. No `gray-matter`, because it needs Node built-ins. |
+| Validation | `zod` | Used at runtime and in the content check script |
+| State (progress, settings) | `zustand` with `persist` middleware | |
+| Styling | CSS Modules + CSS custom properties (design tokens) | No UI kit. The game look is custom. |
+| Fonts | `@fontsource/*` (self-hosted) | See §7.2 |
+| Icons | `lucide-react` | |
+| Tests | Vitest + React Testing Library + `@testing-library/user-event` | |
+| E2E (optional) | Playwright | |
+| Lint / format | ESLint (flat config, `typescript-eslint`, `eslint-plugin-react-hooks`, `jsx-a11y`) + Prettier | |
+| Package manager | npm | |
+
+Pin exact versions in `package.json` when you scaffold the project.
+
+---
+
+## 3. Content model
+
+### 3.1 Folder layout
+
+```
+content/
+  sections/
+    01-python-basics/
+      section.json          # language-independent section data
+      en.md                 # section title + intro (English)
+      uk.md                 # translation (optional)
+      lessons/
+        01-setup/
+          meta.json         # language-independent lesson data
+          en.md             # lesson content (English, required)
+          uk.md             # translation (optional)
+        02-variables/
+          ...
+        99-boss-cli-todo/
+          meta.json
+          en.md
+    02-mysql-basics/
+      ...
+```
+
+Rules:
+- Folder names start with a two-digit order number so they sort in the file system. Boss levels use the prefix `99-`.
+- The **language-independent** data (`section.json`, `meta.json`) is never duplicated per language.
+- Locale files are named `<locale>.md`, where `<locale>` is a supported locale code (§6).
+- `en.md` is **required** for every section and every lesson.
+
+### 3.2 `section.json`
+
+```json
+{
+  "id": "python-basics",
+  "number": 1,
+  "biome": "meadow",
+  "mapHeight": 1400
+}
+```
+
+| Field | Type | Rule |
+|---|---|---|
+| `id` | string | kebab-case, unique |
+| `number` | int | 1..n, unique, must match the folder prefix |
+| `biome` | enum | `meadow` \| `mines` \| `forge` \| `village` \| `sky` \| `castle` (see §7.3) |
+| `mapHeight` | int | Height of this section's map area in map units. Width is always 1000. |
+
+### 3.3 Lesson `meta.json`
+
+```json
+{
+  "id": "1.03",
+  "slug": "strings-and-f-strings",
+  "order": 3,
+  "type": "lesson",
+  "xp": 50,
+  "durationMin": 35,
+  "map": { "x": 620, "y": 380 }
+}
+```
+
+| Field | Type | Rule |
+|---|---|---|
+| `id` | string | `<section number>.<two-digit order>`, or `<n>.B` for a boss level |
+| `slug` | string | kebab-case, unique within the section, used in URLs |
+| `order` | int | Must match the folder prefix. Boss = 99. |
+| `type` | enum | `lesson` \| `boss` |
+| `xp` | int | lesson: 30–80, boss: 150–300 |
+| `durationMin` | int | Estimated minutes |
+| `map` | `{x, y}` (optional) | Position inside the section's map area: x 0–1000, y 0–`mapHeight`. If it's missing, a zigzag layout is generated automatically (§4.3.4). |
+
+### 3.4 Locale Markdown file
+
+Frontmatter holds **only the fields that get translated**:
+
+```markdown
+---
+title: Strings & f-strings
+summary: Create, slice and format text, and build strings with f-strings.
+---
+
+## 🎯 Goal
+...
+```
+
+Section `en.md` uses the same frontmatter (`title`, `summary`). Its body is the section intro shown on the section page.
+
+### 3.5 Lesson body structure
+
+Every lesson uses these level-2 headings, in this order (from the lesson template in the course outline):
+
+1. `## 🎯 Goal`
+2. `## 📖 Explanation` (may contain `###` subsections)
+3. `## 🛠 Try it`
+4. `## ⚠️ Common mistakes`
+5. `## ❓ Quiz`
+6. `## 🧾 Recap`
+
+The content check (§8) warns if a heading is missing. It does not fail the check.
+
+### 3.6 Markdown extensions
+
+**Callouts** (`remark-directive` container directives):
+
+```markdown
+:::tip
+Use f-strings instead of `+` to build strings.
+:::
+
+:::warning
+Strings are immutable.
+:::
+
+:::note
+...
+:::
+
+:::solution
+​```python
+print(f"Hello, {name}!")
+​```
+:::
+```
+
+- `tip`, `warning`, `note` → styled callout boxes.
+- `solution` → a collapsed "Show solution" block (`<details>`-like, accessible). It may contain any Markdown, including code.
+- Unknown directives are shown as plain content, and the content check warns about them.
+
+**Quiz** (fenced code block with the language `quiz`, YAML body):
+
+````markdown
+```quiz
+- question: What does `len("hello")` return?
+  options: ["4", "5", "6"]
+  answer: 1
+  explanation: "`len` counts characters; \"hello\" has 5."
+- question: Which line creates an f-string?
+  options: ['"Hi {name}"', 'f"Hi {name}"', 'format("Hi", name)']
+  answer: 1
+```
+````
+
+| Field | Type | Rule |
+|---|---|---|
+| `question` | string | Inline Markdown allowed |
+| `options` | string[] | 2–5 items, inline Markdown allowed |
+| `answer` | int | 0-based index into `options` |
+| `explanation` | string (optional) | Shown after the user answers |
+
+A lesson has at most one `quiz` block. Translators translate `question`, `options` and `explanation`, but must keep `answer`.
+
+**Code blocks:** fenced, with a language (`python`, `sql`, `bash`, `tsx`, `ts`, `json`, ...). Each has a copy button. A first-line comment like `# file: main.py` is shown as a filename label and removed from the displayed code.
+
+---
+
+## 4. Features
+
+### 4.1 Routes
+
+| Path | Page |
+|---|---|
+| `/` | Redirect to `/:lang`, using the detected locale (§6.3) |
+| `/:lang` | **Course home**: map or list view |
+| `/:lang/:sectionId` | Section intro + its lessons (list) |
+| `/:lang/:sectionId/:lessonSlug` | **Lesson page** |
+| `/:lang/profile` | Stats: XP, level, progress per section, completed boss levels |
+| `/:lang/settings` | Language, theme, "unlock all lessons", reset progress |
+| `*` | 404 page in the game style |
+
+- If the first path segment looks like a locale code (`xx` or `xx-YY`) but is not supported, replace it with `en` (`/de/settings` → `/en/settings`). Otherwise, put `en` in front of the path (`/python-basics` → `/en/python-basics`). Keep the query string and hash.
+- Lesson pages are lazy-loaded and code-split.
+
+### 4.2 Course home and view switching
+
+- A header shows the logo, the XP / level chip, a language switcher, and a link to the profile.
+- A **view toggle** (segmented control: 🗺 Map / ☰ List) sits in the header area.
+  - The current view is kept in the URL query (`?view=map|list`) so it can be bookmarked, and saved as a setting (`settings.preferredView`).
+  - When there's no query parameter, use the saved setting. When there's no saved setting, use `map`.
+  - Switching views does not reload content and keeps the "current lesson" focused.
+- A **"Continue" button** always goes to the first lesson that is available but not completed.
+
+### 4.3 Map view
+
+#### 4.3.1 Layout
+- One vertical, scrollable SVG map: `viewBox="0 0 1000 <total height>"`. Total height is the sum of every section's `mapHeight`.
+- Sections are stacked from top to bottom in order. Each section is a **biome region** with a background (§7.3), a banner showing the section number, title and progress (e.g. "3 / 18"), and decoration such as trees and rocks.
+- The SVG scales to the container width. On narrow screens it keeps its aspect ratio, so the page scrolls vertically and never horizontally.
+
+#### 4.3.2 Route
+- A single path joins all lessons in course order, **across sections**, with a smooth curve (Catmull-Rom converted to cubic Bézier).
+- The route is split into segments:
+  - between completed lessons: solid line in the accent color
+  - everything else: **dashed** (`stroke-dasharray`), muted color
+- Optional: a slow dash animation on the segment leading to the current lesson. It's turned off when `prefers-reduced-motion` is set.
+
+#### 4.3.3 Nodes
+| State | Look |
+|---|---|
+| `locked` | Gray, lock icon, not clickable (but focusable, with tooltip "Complete the previous lesson first") |
+| `available` | Biome color, lesson number |
+| `current` | `available` + pulsing ring + player avatar marker |
+| `completed` | Filled, check icon, small star |
+| boss (any state) | Larger, castle/flag icon |
+
+- Each node is an SVG `<a>` with `role="link"`, an `aria-label` (e.g. "Lesson 1.03: Strings & f-strings, completed, 50 XP"), and focus styles. Tab order follows course order.
+- On hover or focus, a **tooltip card** shows the title, summary, duration, XP and status.
+- Clicking or pressing Enter opens the lesson.
+- When the page loads, the map scrolls the current node into view (smooth unless reduced motion is set).
+
+#### 4.3.4 Automatic layout
+If a lesson has no `map` field, place it with a zigzag: x alternates between 250 and 750 with small changes, and y is spread evenly through the section's `mapHeight` with 120 units of padding at the top and bottom. This lives in a pure function, `computeLayout(sections, lessons) → Map<lessonId, {x, y}>` (absolute coordinates), and has unit tests.
+
+### 4.4 List view
+- Sections are collapsible groups. The header shows the number, title, biome icon, and a progress bar with "x / y lessons".
+- Each row shows the status icon, ID, title, duration and XP, plus a "Boss" badge where needed. Locked rows are dimmed and not clickable (unless "unlock all" is on).
+- A filter shows All / Not completed.
+- By default, the section containing the current lesson is expanded and the others are collapsed. The expanded state is saved.
+- It's fully keyboard accessible and uses semantic lists (`<ol>`).
+
+### 4.5 Lesson page
+- **Header:** breadcrumbs (Course › Section › Lesson), title, duration, XP. Shows a "Not translated yet, showing English" badge when the fallback is used (§6.2).
+- **Body:** the rendered Markdown (§3.6).
+- **Table of contents** (desktop ≥ 1024px): a sticky sidebar built from `##`/`###` headings, highlighting the active one.
+- **Quiz component:**
+  - Questions are answered one by one, or all are shown together (radio groups).
+  - After the user picks an answer, show whether it's correct and the explanation.
+  - The quiz can be retaken. The result of the first full attempt is saved (§4.6).
+- **Footer:** a "Complete lesson" button (gives XP and a short celebration animation), then Previous / Next links. Next is disabled if the next lesson is locked.
+- Code blocks have a copy button with an "Copied!" confirmation for screen readers.
+
+### 4.6 Progress, XP and unlocking
+
+```ts
+interface ProgressState {
+  completed: Record<LessonId, { completedAt: string }>;   // ISO date
+  quiz: Record<LessonId, { firstAttemptScore: number; total: number }>;
+  xp: number;
+}
+```
+
+- **Unlock rule:** lesson *n* is `available` if lesson *n−1* in course order is completed. The first lesson is always available. Boss levels follow the same rule. The setting `unlockAll` makes every lesson available.
+- **XP:**
+  - Completing a lesson for the first time gives `meta.xp`.
+  - A perfect quiz on the first attempt gives a +20% bonus (rounded). This is counted once per lesson.
+  - Completing a lesson again gives no XP.
+- **Level:** `level = floor(sqrt(xp / 100)) + 1`, with progress shown to the next level. This lives in a pure function with tests.
+- **Reset progress** (settings) asks for confirmation first.
+- All rules live in `src/domain/progress.ts` as **pure functions**. The zustand store only calls them.
+
+### 4.7 Profile page
+Total XP, level and progress bar. Completed lessons out of the total. One progress card per section. Completed boss levels as badges. Average first-attempt quiz score.
+
+### 4.8 Settings page
+Language (§6), theme (`system` | `light` | `dark`), preferred view, unlock all, reset progress.
+
+---
+
+## 5. Architecture
+
+### 5.1 Folder structure
+
+The repository is a monorepo. The backend is added in Phase 2. Lesson content sits at the repository root, so the frontend and (later) the backend importer both read the same files.
+
+```
+python-journey/                 # repository root (this folder)
+  course-outline.md
+  technical-spec.md
+  prompts/                      # Sonnet prompts, one per milestone
+  content/                      # lesson content (§3), shared
+  frontend/                     # the React app (Phase 1)
+  backend/                      # Phase 2, not created yet
+```
+
+The frontend reads `../content` through `import.meta.glob`. `vite.config.ts` sets `server.fs.allow` to include the repository root.
+
+Inside `frontend/`:
+
+```
+src/
+  app/                  # app shell, router, providers
+  pages/                # route components (CourseHome, SectionPage, LessonPage, Profile, Settings, NotFound)
+  features/
+    map/                # MapView, MapNode, MapRoute, layout.ts, biomes
+    list/               # ListView, SectionGroup, LessonRow
+    lesson/             # LessonContent, markdown components, Quiz, Callout, CodeBlock, Toc
+    progress/           # store, hooks, XpChip, LevelBar
+    settings/
+  domain/               # pure TS: types, progress rules, course ordering, layout math
+  data/
+    contentRepository.ts      # interface
+    localContentRepository.ts # Phase 1 implementation (Vite import.meta.glob)
+    schemas.ts                # zod schemas for section.json, meta.json, frontmatter, quiz
+  i18n/                 # i18next setup, supported locales
+  locales/
+    <locale>/common.json   # en, uk, ...
+  styles/
+    tokens.css          # design tokens
+    global.css
+  components/           # shared UI: Button, Badge, Tooltip, ProgressBar, SegmentedControl, Modal
+scripts/
+  check-content.ts      # content validation (§8), reads ../content
+```
+
+### 5.2 Domain types
+
+```ts
+type Locale = 'en' | 'uk';          // extend as translations are added
+type LessonId = string;             // "1.03", "1.B"
+type LessonStatus = 'locked' | 'available' | 'current' | 'completed';
+
+interface Section {
+  id: string; number: number; biome: Biome; mapHeight: number;
+  title: string; summary: string;      // resolved for the active locale
+  lessonIds: LessonId[];               // in order
+  isFallback: boolean;                 // true if English shown instead of the active locale
+}
+
+interface LessonMeta {
+  id: LessonId; slug: string; sectionId: string; order: number;
+  type: 'lesson' | 'boss'; xp: number; durationMin: number;
+  map?: { x: number; y: number };
+  title: string; summary: string; isFallback: boolean;
+}
+
+interface LessonContent extends LessonMeta {
+  body: string;                        // Markdown without frontmatter
+}
+```
+
+### 5.3 Data access layer (swappable)
+
+```ts
+interface ContentRepository {
+  getCourse(locale: Locale): Promise<{ sections: Section[]; lessons: LessonMeta[] }>;
+  getLesson(sectionId: string, slug: string, locale: Locale): Promise<LessonContent>;
+}
+```
+
+- **Phase 1:** `LocalContentRepository` uses `import.meta.glob`:
+  - `section.json`, `meta.json` and the **frontmatter** of every locale file are loaded eagerly (they're small, and the map needs them).
+  - Lesson **bodies** are loaded lazily (`?raw`, `eager: false`), so each lesson is its own chunk.
+  - Every file is validated with zod. If a file is invalid in development, throw a clear error naming the file path.
+- **Phase 2:** `ApiContentRepository` uses the same interface and calls the backend (§9).
+- Components only use the repository through hooks (`useCourse()`, `useLesson()`), never directly. The repository instance is provided with React context.
+
+Progress also goes through an interface (`ProgressRepository`, with `load()` / `save()`), so Phase 2 can sync it to the server.
+
+---
+
+## 6. Internationalization
+
+### 6.1 UI strings
+- Use `react-i18next`, with namespace `common` (add more namespaces only if needed).
+- Files: `src/locales/<locale>/common.json`. English is the reference file. Keys are hierarchical (`map.locked`, `lesson.complete`, `settings.resetConfirm`).
+- **No hard-coded user-facing strings** in components. This includes `aria-label`s and tooltips.
+- Use i18next pluralization for counts (`lesson_one`, `lesson_other`).
+- Format numbers and dates with `Intl`, using the active locale.
+
+### 6.2 Lesson content
+- Load `<locale>.md` when it exists, otherwise `en.md`, and set `isFallback: true`.
+- Fallback works **per lesson**: a partly translated course still works.
+- The language switcher shows each locale's translation coverage (e.g. "Українська, 35%"), calculated from the files that exist.
+
+### 6.3 Locale resolution
+1. The `:lang` URL parameter, if supported
+2. A previously saved choice (settings)
+3. The browser language (`i18next-browser-languagedetector`)
+4. `en`
+
+When the language changes, the URL `:lang` and `<html lang>` update.
+
+### 6.4 Adding a new language (must stay this simple)
+1. Add the code to `SUPPORTED_LOCALES` in `src/i18n/locales.ts`, with its native name.
+2. Add `src/locales/<code>/common.json`.
+3. Add `<code>.md` files next to the English ones, one at a time if needed.
+
+The content check reports missing UI keys and untranslated lessons for each locale.
+
+### 6.5 Future-proofing
+- Use CSS logical properties (`margin-inline-start`, etc.), so a right-to-left language would only need `dir="rtl"`.
+- Avoid text inside SVG artwork. Any map labels are SVG `<text>` elements filled from i18n.
+
+---
+
+## 7. Visual design
+
+### 7.1 Style direction
+A friendly adventure-game look: a hand-drawn map with soft shadows, rounded "chunky" buttons that press down when clicked, and bright biome colors on a parchment-like background. It should feel playful, but long lessons must stay easy to read: the lesson page uses a calm reading layout with a maximum width of ~72ch.
+
+### 7.2 Design tokens (`src/styles/tokens.css`)
+- Colors are defined only as CSS custom properties: `--color-bg`, `--color-surface`, `--color-text`, `--color-text-muted`, `--color-accent`, `--color-success`, `--color-warning`, `--color-locked`, `--color-route`, `--color-route-done`, plus a `--biome-<name>-*` set for each biome.
+- **Light and dark themes:** tokens are redefined under `[data-theme="dark"]` and `@media (prefers-color-scheme: dark)` (when the theme is `system`).
+- Fonts:
+  - headings: **Nunito** (rounded, playful, has Cyrillic). Every font must support Latin and Cyrillic.
+  - body: **Inter**
+  - code: **JetBrains Mono**
+- Spacing scale (4px base), radius scale, shadow scale (including the "chunky" bottom shadow for buttons).
+- Contrast: body text meets WCAG AA in both themes.
+
+### 7.3 Biomes (one per section)
+
+| # | Section | Biome | Mood |
+|---|---|---|---|
+| 1 | Python Basics | `meadow` | green fields, a winding path, trees |
+| 2 | MySQL Basics | `mines` | caves, crystals, mine carts (tables = cart rows) |
+| 3 | Python Framework | `forge` | mountains, an anvil, smoke |
+| 4 | Developing Application | `village` | houses, a workshop, scaffolding |
+| 5 | Learn React | `sky` | floating islands, clouds, ⚛ shaped stars |
+| 6 | Full Stack | `castle` | the final castle, banners, the end goal |
+
+Biome art is built from **inline SVG shapes made in code** (no image files are needed for Phase 1), so it scales cleanly and supports both themes. Each biome is one component: `<Biome name="meadow" width={1000} height={mapHeight} />`.
+
+### 7.4 Motion
+- Node pulse, button press, the XP "+50" pop and confetti on completion. Boss completion has a bigger celebration.
+- All non-essential motion is turned off under `prefers-reduced-motion: reduce`.
+
+### 7.5 Responsive
+- Breakpoints: `<640` (phone), `640–1023` (tablet), `≥1024` (desktop).
+- Phone: 16px side padding, no horizontal scroll, the table of contents moves to a collapsible "On this page" block, and tooltips open on tap.
+
+---
+
+## 8. Content validation (`npm run content:check`)
+
+A Node script (run with `tsx`) that reuses the zod schemas from `src/data/schemas.ts`.
+
+**Errors** (exit code 1):
+- `section.json` / `meta.json` fails its schema
+- a section or lesson is missing `en.md`
+- a frontmatter field is missing
+- duplicate section IDs, lesson IDs or slugs within a section
+- the folder prefix doesn't match `number` / `order`
+- an invalid `quiz` block (YAML or schema), or more than one quiz block
+- a `map` coordinate outside the section bounds
+- a locale file with an unsupported locale code
+
+**Warnings:**
+- a lesson template heading is missing (§3.5)
+- an unknown directive
+- a code block without a language
+- missing translations: a per-locale coverage table for lessons and UI keys
+
+It runs in CI and as a pre-commit check (optional: `lint-staged`).
+
+---
+
+## 9. Phase 2 preview (backend contract)
+
+This doesn't depend on the framework choice. It will be detailed after the FastAPI / Django decision.
+
+### 9.1 API (REST, JSON, `/api/v1`)
+
+| Method | Path | Purpose |
+|---|---|---|
+| POST | `/auth/register` | Create a user |
+| POST | `/auth/login` | Get an access token (JWT) |
+| GET | `/me` | Current user |
+| GET | `/course?locale=uk` | Sections + lesson metadata (the `getCourse` shape) |
+| GET | `/sections/{sectionId}/lessons/{slug}?locale=uk` | Lesson content (the `getLesson` shape) |
+| GET | `/me/progress` | Progress state |
+| PUT | `/me/progress/lessons/{lessonId}` | Mark a lesson complete |
+| PUT | `/me/progress/quizzes/{lessonId}` | Save the first quiz attempt |
+
+The response shapes match the TypeScript interfaces in §5.2–5.3, so the frontend only swaps the repository implementation.
+
+### 9.2 Database (MySQL), first draft
+`users`, `sections`, `section_translations (section_id, locale, title, summary, body)`, `lessons`, `lesson_translations (lesson_id, locale, title, summary, body)`, `lesson_progress (user_id, lesson_id, completed_at)`, `quiz_results (user_id, lesson_id, score, total, created_at)`.
+
+The Markdown files stay the source of truth. An import command loads them into the database.
+
+---
+
+## 10. Quality requirements
+
+| Area | Requirement |
+|---|---|
+| Accessibility | WCAG 2.2 AA; full keyboard navigation of the map and the list; visible focus; screen-reader labels on all nodes; `jsx-a11y` lint passes |
+| Performance | Lighthouse ≥ 90 (Performance, Accessibility, Best Practices) on the home page; lesson bodies lazy-loaded; initial JS ≤ 250 KB gzipped |
+| Browser support | Latest 2 versions of Chrome, Firefox, Safari, Edge |
+| Testing | Unit tests for every function in `domain/` and for `computeLayout`; component tests for the view toggle, quiz, lesson completion and locale fallback; coverage ≥ 80% for `domain/` |
+| Code quality | `npm run lint`, `npm run typecheck`, `npm test` and `npm run content:check` all pass before a milestone is accepted |
+
+---
+
+## 11. Milestones (each one becomes a Sonnet prompt)
+
+| # | Milestone | Done when |
+|---|---|---|
+| **M1** | Scaffold: Vite + TS + ESLint/Prettier + Vitest, folder structure, design tokens, fonts, theme switching, i18n setup, router with `/:lang` | The app runs; there are empty pages for each route; the language and theme switches work; lint, typecheck and tests pass |
+| **M2** | Content layer: schemas, `LocalContentRepository`, hooks, `content:check` script, **two sample sections with 3 lessons each + 1 boss** (placeholder content, with one `uk.md` to test the fallback) | `content:check` passes; the hooks return typed data; the fallback flag works; tests pass |
+| **M3** | Progress domain + store: unlock rules, XP, levels, persistence, XP chip, settings page | Unit tests cover all rules; reset works |
+| **M4** | List view + view toggle (URL + saved setting) + Continue button | Matches §4.2 and §4.4 |
+| **M5** | Map view: layout function, biomes, route segments, nodes, tooltips, auto-scroll, keyboard access | Matches §4.3; it works on phone width |
+| **M6** | Lesson page: Markdown rendering, callouts, solution blocks, code blocks with copy, quiz, table of contents, complete / next / previous | Matches §4.5 |
+| **M7** | Profile page, celebrations, 404 page, final accessibility and performance pass, optional Playwright smoke test | Matches §4.7 and §10 |
+
+After M7, lessons are created section by section from [course-outline.md](course-outline.md) using the lesson-generation prompt.
+
+---
+
+## 12. Open decisions
+
+- [ ] Backend framework for Phase 2: FastAPI or Django
+- [ ] Second language and its code (the spec assumes `uk` as an example)
+- [x] App name: **Python Journey**
+- [x] Hosting: localhost only for now (`npm run dev` / `npm run preview`). Keep the build static so it can be deployed later without changes.

@@ -1,0 +1,29 @@
+.loader {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  min-block-size: 40vh;
+  color: var(--color-text-muted);
+  font-family: var(--font-heading);
+}
+
+.dot {
+  inline-size: 1rem;
+  block-size: 1rem;
+  border-radius: var(--radius-full);
+  background: var(--color-accent);
+  animation: bounce 0.8s var(--ease-bounce) infinite alternate;
+}
+
+@keyframes bounce {
+  to {
+    transform: translateY(-0.5rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dot {
+    animation: none;
+  }
+}

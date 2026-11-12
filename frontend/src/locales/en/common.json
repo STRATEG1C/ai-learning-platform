@@ -1,0 +1,72 @@
+{
+  "app": {
+    "name": "Python Journey",
+    "titleTemplate": "{{page}} · {{app}}"
+  },
+  "a11y": {
+    "skipToContent": "Skip to content",
+    "loading": "Loading…"
+  },
+  "nav": {
+    "label": "Main navigation",
+    "home": "Home",
+    "profile": "Profile",
+    "settings": "Settings"
+  },
+  "language": {
+    "label": "Language"
+  },
+  "theme": {
+    "label": "Theme",
+    "system": "System",
+    "light": "Light",
+    "dark": "Dark"
+  },
+  "footer": {
+    "text": "Python Journey · a game-style Python course"
+  },
+  "pages": {
+    "home": {
+      "title": "Your journey",
+      "placeholder": "Coming soon: the world map"
+    },
+    "profile": {
+      "title": "Profile",
+      "placeholder": "Coming soon: your XP, level and badges"
+    },
+    "settings": {
+      "title": "Settings",
+      "placeholder": "Coming soon: language, theme and progress options"
+    },
+    "section": {
+      "title": "Section",
+      "placeholder": "Coming soon: the lessons of section “{{sectionId}}”"
+    },
+    "lesson": {
+      "title": "Lesson",
+      "placeholder": "Coming soon: lesson “{{lessonSlug}}” of section “{{sectionId}}”"
+    }
+  },
+  "notFound": {
+    "title": "Lost in the wilderness",
+    "text": "This path isn't on the map. Let's head back to the trail.",
+    "home": "Back to the start"
+  },
+  "devPreview": {
+    "title": "Design token preview",
+    "buttons": "Buttons",
+    "primary": "Primary",
+    "secondary": "Secondary",
+    "ghost": "Ghost",
+    "disabled": "Disabled",
+    "biomes": "Biomes",
+    "biome": {
+      "meadow": "Meadow",
+      "mines": "Mines",
+      "forge": "Forge",
+      "village": "Village",
+      "sky": "Sky",
+      "castle": "Castle"
+    }
+  }
+}

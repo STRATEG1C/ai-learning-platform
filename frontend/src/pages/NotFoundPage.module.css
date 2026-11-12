@@ -1,0 +1,25 @@
+.panel {
+  text-align: center;
+}
+
+.code {
+  margin: 0;
+  color: var(--color-accent);
+  font-family: var(--font-heading);
+  font-size: var(--text-3xl);
+  font-weight: 700;
+}
+
+.link {
+  display: inline-block;
+  padding-block: var(--space-2);
+  padding-inline: var(--space-6);
+  background: var(--color-accent);
+  color: var(--color-accent-contrast);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-chunky);
+  font-family: var(--font-heading);
+  font-weight: 600;
+  text-decoration: none;
+  --chunky-color: color-mix(in srgb, var(--color-accent) 55%, black);
+}

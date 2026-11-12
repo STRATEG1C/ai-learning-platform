@@ -1,0 +1,72 @@
+{
+  "app": {
+    "name": "Python Journey",
+    "titleTemplate": "{{page}} · {{app}}"
+  },
+  "a11y": {
+    "skipToContent": "Перейти до вмісту",
+    "loading": "Завантаження…"
+  },
+  "nav": {
+    "label": "Головна навігація",
+    "home": "Головна",
+    "profile": "Профіль",
+    "settings": "Налаштування"
+  },
+  "language": {
+    "label": "Мова"
+  },
+  "theme": {
+    "label": "Тема",
+    "system": "Системна",
+    "light": "Світла",
+    "dark": "Темна"
+  },
+  "footer": {
+    "text": "Python Journey · ігровий курс Python"
+  },
+  "pages": {
+    "home": {
+      "title": "Твоя подорож",
+      "placeholder": "Незабаром: карта світу"
+    },
+    "profile": {
+      "title": "Профіль",
+      "placeholder": "Незабаром: твій досвід, рівень і значки"
+    },
+    "settings": {
+      "title": "Налаштування",
+      "placeholder": "Незабаром: мова, тема та параметри прогресу"
+    },
+    "section": {
+      "title": "Розділ",
+      "placeholder": "Незабаром: уроки розділу «{{sectionId}}»"
+    },
+    "lesson": {
+      "title": "Урок",
+      "placeholder": "Незабаром: урок «{{lessonSlug}}» розділу «{{sectionId}}»"
+    }
+  },
+  "notFound": {
+    "title": "Заблукали в нетрях",
+    "text": "Цього шляху немає на карті. Повернімося на стежку.",
+    "home": "Назад на початок"
+  },
+  "devPreview": {
+    "title": "Перегляд дизайн-токенів",
+    "buttons": "Кнопки",
+    "primary": "Основна",
+    "secondary": "Другорядна",
+    "ghost": "Прозора",
+    "disabled": "Вимкнена",
+    "biomes": "Біоми",
+    "biome": {
+      "meadow": "Луг",
+      "mines": "Шахти",
+      "forge": "Кузня",
+      "village": "Селище",
+      "sky": "Небо",
+      "castle": "Замок"
+    }
+  }
+}

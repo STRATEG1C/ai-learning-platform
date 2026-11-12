@@ -1,0 +1,63 @@
+import { screen } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
+import { renderApp } from '@/test/renderWithProviders';
+
+describe('routing', () => {
+  it('redirects / to a locale', async () => {
+    const { router } = renderApp('/');
+    expect(await screen.findByRole('heading', { level: 1 })).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/en');
+  });
+
+  it('redirects an unsupported language to en, keeping the rest and the query', async () => {
+    const { router } = renderApp('/xx/settings?a=1');
+    expect(await screen.findByRole('heading', { level: 1, name: 'Settings' })).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/en/settings');
+    expect(router.state.location.search).toBe('?a=1');
+  });
+
+  it('renders the profile page, not the section page, for /uk/profile', async () => {
+    renderApp('/uk/profile');
+    expect(await screen.findByRole('heading', { level: 1, name: 'Профіль' })).toBeInTheDocument();
+    expect(screen.queryByText(/«profile»/)).not.toBeInTheDocument();
+  });
+
+  it('keeps the path when the first segment is not a locale code', async () => {
+    const { router } = renderApp('/python-basics');
+    expect(await screen.findByText(/section “python-basics”/)).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/en/python-basics');
+  });
+
+  it('replaces an unsupported locale code', async () => {
+    const { router } = renderApp('/de/settings');
+    expect(await screen.findByRole('heading', { level: 1, name: 'Settings' })).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/en/settings');
+  });
+
+  it('renders the section page for other single segments', async () => {
+    renderApp('/en/python-basics');
+    expect(await screen.findByText(/section “python-basics”/)).toBeInTheDocument();
+  });
+
+  it('renders the lesson page with both params', async () => {
+    renderApp('/en/python-basics/variables');
+    expect(
+      await screen.findByText(/lesson “variables” of section “python-basics”/),
+    ).toBeInTheDocument();
+  });
+
+  it('renders the 404 page for an unknown nested path', async () => {
+    renderApp('/en/a/b/c');
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Lost in the wilderness' }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Back to the start' })).toHaveAttribute('href', '/en');
+  });
+
+  it('sets html lang and the document title', async () => {
+    renderApp('/uk/settings');
+    await screen.findByRole('heading', { level: 1, name: 'Налаштування' });
+    expect(document.documentElement.lang).toBe('uk');
+    expect(document.title).toBe('Налаштування · Python Journey');
+  });
+});
