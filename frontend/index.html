@@ -17,9 +17,207 @@
         /* storage unavailable: fall back to the system theme */
       }
     </script>
+    <style>
+      /* Startup fallback: styled without the app's CSS. React replaces #root's content on mount. */
+      #pj-boot {
+        box-sizing: border-box;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        font:
+          16px/1.5 system-ui,
+          -apple-system,
+          'Segoe UI',
+          sans-serif;
+      }
+      #pj-boot .pj-card {
+        max-width: 34rem;
+        width: 100%;
+        padding: 24px;
+        border-radius: 12px;
+        background: #fffaf0;
+        color: #2b2417;
+        border: 1px solid #d9ccae;
+      }
+      #pj-boot h1 {
+        margin: 0 0 12px;
+        font-size: 1.4rem;
+        line-height: 1.25;
+      }
+      #pj-boot p {
+        margin: 0 0 12px;
+        overflow-wrap: anywhere;
+      }
+      #pj-boot p:last-child {
+        margin-bottom: 0;
+      }
+      #pj-boot code {
+        font-family: ui-monospace, Menlo, Consolas, monospace;
+        font-size: 0.9em;
+      }
+      #pj-boot .pj-uk {
+        display: none;
+        color: #5d5240;
+      }
+      html[lang-uk] #pj-boot .pj-uk {
+        display: block;
+      }
+      #pj-boot .pj-state {
+        display: none;
+      }
+      html[data-pj-boot='file'] #pj-boot [data-state='file'],
+      html[data-pj-boot='error'] #pj-boot [data-state='error'],
+      html[data-pj-boot='slow'] #pj-boot [data-state='slow'] {
+        display: block;
+      }
+      /* Nothing shows until a state is set, so a normal start never flashes. */
+      html:not([data-pj-boot]) #pj-boot {
+        visibility: hidden;
+      }
+      body {
+        margin: 0;
+        background: #f6efdd;
+      }
+      @media (prefers-color-scheme: dark) {
+        html:not([data-theme='light']) body {
+          background: #1c1a17;
+        }
+        html:not([data-theme='light']) #pj-boot .pj-card {
+          background: #26231f;
+          color: #f1eadb;
+          border-color: #4a443b;
+        }
+        html:not([data-theme='light']) #pj-boot .pj-uk {
+          color: #b8ae9a;
+        }
+      }
+      html[data-theme='dark'] body {
+        background: #1c1a17;
+      }
+      html[data-theme='dark'] #pj-boot .pj-card {
+        background: #26231f;
+        color: #f1eadb;
+        border-color: #4a443b;
+      }
+      html[data-theme='dark'] #pj-boot .pj-uk {
+        color: #b8ae9a;
+      }
+    </style>
+    <script>
+      // Startup fallback. Runs before the app bundle, with no dependencies (i18next may be what failed).
+      // It shows one of three states through html[data-pj-boot]: file, error or slow.
+      // main.tsx calls window.__pjBoot.mounted() once React has rendered, which stops all of this.
+      (function () {
+        var SLOW_MS = 8000;
+        var uk = /^uk/i.test(navigator.language || '');
+        var failed = false;
+        var timer = 0;
+        var html = document.documentElement;
+        if (uk) html.setAttribute('lang-uk', '');
+
+        function setState(state) {
+          if (window.__pjMounted) return;
+          html.setAttribute('data-pj-boot', state);
+        }
+
+        // Records the first error only, and only before the app has mounted.
+        // On file:// every script fails, and the "needs a web server" message already says why.
+        function fail(message) {
+          if (window.__pjMounted || failed || location.protocol === 'file:') return;
+          failed = true;
+          var first = String(message || 'Unknown error').split('\n')[0];
+          function write() {
+            var el = document.getElementById('pj-boot-error');
+            if (el) el.textContent = first; // text, never HTML
+          }
+          write();
+          document.addEventListener('DOMContentLoaded', write);
+          setState('error');
+        }
+
+        function onError(event) {
+          var target = event.target;
+          if (target && target !== window && target.tagName) {
+            // A <script> or <link> that failed to load (resource errors don't bubble: capture phase).
+            fail('Could not load ' + (target.src || target.href || target.tagName));
+          } else {
+            fail(event.message || (event.error && event.error.message));
+          }
+        }
+        function onRejection(event) {
+          var reason = event.reason;
+          fail(reason && reason.message ? reason.message : String(reason));
+        }
+
+        window.addEventListener('error', onError, true);
+        window.addEventListener('unhandledrejection', onRejection);
+
+        function stop() {
+          clearTimeout(timer);
+          window.removeEventListener('error', onError, true);
+          window.removeEventListener('unhandledrejection', onRejection);
+        }
+
+        window.__pjBoot = {
+          error: fail,
+          mounted: function () {
+            window.__pjMounted = true;
+            stop();
+          },
+        };
+
+        if (location.protocol === 'file:') {
+          setState('file');
+        } else {
+          timer = setTimeout(function () {
+            if (!failed) setState('slow');
+          }, SLOW_MS);
+        }
+      })();
+    </script>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div id="pj-boot">
+        <div class="pj-card" role="status">
+          <section class="pj-state" data-state="file">
+            <h1>Python Journey needs a web server.</h1>
+            <p>
+              You opened the built file directly. In a terminal, go to the
+              <code>frontend</code> folder and run <code>npm run preview</code>, then open the
+              address it prints (usually <code>http://localhost:4173</code>).
+            </p>
+            <p class="pj-uk" lang="uk">
+              Python Journey потрібен вебсервер. Ви відкрили зібраний файл напряму. У терміналі
+              перейдіть у теку <code>frontend</code>, виконайте <code>npm run preview</code> і
+              відкрийте адресу, яку він виведе (зазвичай <code>http://localhost:4173</code>).
+            </p>
+          </section>
+          <section class="pj-state" data-state="error">
+            <h1>Python Journey couldn't start.</h1>
+            <p><code id="pj-boot-error"></code></p>
+            <p>
+              Try reloading the page. If it keeps happening, run <code>npm run dev</code> and check
+              the terminal and the browser console.
+            </p>
+            <p class="pj-uk" lang="uk">
+              Python Journey не вдалося запустити. Спробуйте перезавантажити сторінку. Якщо це
+              повторюється, виконайте <code>npm run dev</code> і перегляньте термінал та консоль
+              браузера.
+            </p>
+          </section>
+          <section class="pj-state" data-state="slow">
+            <h1>Still loading…</h1>
+            <p>If this doesn't change, reload the page.</p>
+            <p class="pj-uk" lang="uk">
+              Ще завантажується… Якщо нічого не змінюється, перезавантажте сторінку.
+            </p>
+          </section>
+        </div>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
