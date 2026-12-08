@@ -157,6 +157,7 @@
 
 .optionText code {
   font-family: var(--font-code);
+  font-variant-ligatures: none;
   font-size: 0.9em;
 }
 
@@ -190,6 +191,7 @@
 
 .explanation code {
   font-family: var(--font-code);
+  font-variant-ligatures: none;
   font-size: 0.9em;
 }
 

@@ -58,6 +58,7 @@ code,
 pre,
 kbd {
   font-family: var(--font-code);
+  font-variant-ligatures: none;
 }
 
 select,

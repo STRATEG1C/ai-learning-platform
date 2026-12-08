@@ -78,6 +78,7 @@
   border: 1px solid var(--color-border);
   border-radius: var(--radius-sm);
   font-family: var(--font-code);
+  font-variant-ligatures: none;
   font-size: 0.9em;
   overflow-wrap: anywhere;
 }

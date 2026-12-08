@@ -28,6 +28,7 @@
 
 .filename {
   font-family: var(--font-code);
+  font-variant-ligatures: none;
 }
 
 .copy {
@@ -62,6 +63,7 @@
   padding: var(--space-4);
   overflow-x: auto;
   font-family: var(--font-code);
+  font-variant-ligatures: none;
   font-size: var(--text-sm);
   line-height: 1.6;
   white-space: pre;
