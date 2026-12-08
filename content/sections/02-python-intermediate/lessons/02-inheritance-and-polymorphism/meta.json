@@ -1,0 +1,9 @@
+{
+  "id": "2.02",
+  "slug": "inheritance-and-polymorphism",
+  "order": 2,
+  "type": "lesson",
+  "xp": 60,
+  "durationMin": 50,
+  "status": "draft"
+}
