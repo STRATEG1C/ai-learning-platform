@@ -9,4 +9,4 @@ Step by step you learn the building blocks of the language: variables and types,
 
 After this section you will be able to read and write everyday Python code, find and fix your mistakes, organise a program into functions and modules, and keep its data in files. These are the skills that the rest of the course builds on.
 
-Each lesson has hands-on exercises and ends with a short quiz. The section's final challenge is a boss level: a command-line to-do and expense tracker that saves its data to a JSON file, and brings together everything you have learned.
+Each lesson has hands-on exercises and ends with a short quiz. The section's final challenge is a boss level: a command-line travel expense tracker that saves its data to a JSON file, and brings together everything you have learned.

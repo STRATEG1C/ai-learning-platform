@@ -1,0 +1,9 @@
+{
+  "id": "1.B",
+  "slug": "expense-tracker",
+  "order": 99,
+  "type": "boss",
+  "xp": 220,
+  "durationMin": 120,
+  "status": "draft"
+}
