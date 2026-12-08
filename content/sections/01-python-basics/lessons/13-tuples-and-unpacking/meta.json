@@ -1,0 +1,9 @@
+{
+  "id": "1.13",
+  "slug": "tuples-and-unpacking",
+  "order": 13,
+  "type": "lesson",
+  "xp": 50,
+  "durationMin": 40,
+  "status": "draft"
+}
