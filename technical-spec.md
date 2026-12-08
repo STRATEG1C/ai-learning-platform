@@ -101,7 +101,7 @@ Rules:
 |---|---|---|
 | `id` | string | kebab-case, unique |
 | `number` | int | 1..n, unique, must match the folder prefix |
-| `biome` | enum | `meadow` \| `mines` \| `forge` \| `village` \| `sky` \| `castle` (see §7.3) |
+| `biome` | enum | `meadow` \| `forest` \| `mines` \| `forge` \| `village` \| `sky` \| `castle` (see §7.3) |
 | `mapHeight` | int | Height of this section's map area in map units. Width is always 1000. |
 
 ### 3.3 Lesson `meta.json`
@@ -499,11 +499,12 @@ A friendly adventure-game look: a hand-drawn map with soft shadows, rounded "chu
 | # | Section | Biome | Mood |
 |---|---|---|---|
 | 1 | Python Basics | `meadow` | green fields, a winding path, trees |
-| 2 | MySQL Basics | `mines` | caves, crystals, mine carts (tables = cart rows) |
-| 3 | Python Framework | `forge` | mountains, an anvil, smoke |
-| 4 | Developing Application | `village` | houses, a workshop, scaffolding |
-| 5 | Learn React | `sky` | floating islands, clouds, ⚛ shaped stars |
-| 6 | Full Stack | `castle` | the final castle, banners, the end goal |
+| 2 | Python Intermediate | `forest` | a dense old forest: tall pines, mushrooms, ferns, a stream |
+| 3 | MySQL Basics | `mines` | caves, crystals, mine carts (tables = cart rows) |
+| 4 | Python Framework | `forge` | mountains, an anvil, smoke |
+| 5 | Developing Application | `village` | houses, a workshop, scaffolding |
+| 6 | Learn React | `sky` | floating islands, clouds, ⚛ shaped stars |
+| 7 | Full Stack | `castle` | the final castle, banners, the end goal |
 
 Biome art is built from **inline SVG shapes made in code** (no image files are needed for Phase 1), so it scales cleanly and supports both themes. Each biome is one component: `<Biome name="meadow" width={1000} height={mapHeight} />`.
 
