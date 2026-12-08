@@ -278,13 +278,6 @@ Boss levels use the same headings **except ❓ Quiz**, which is left out (a boss
 - **Try it** is the build itself, split into 4–7 steps, each with a hint and its own `:::solution`
 - it ends with "Stretch goals" (2–3 optional extras, no solutions)
 
-### Side quests
-
-A side quest (`technical-spec.md` §3.7) is an optional lesson that goes deeper into one topic. It uses the **same structure as a regular lesson**, including the quiz. In addition:
-- It may use everything taught up to and including its **parent** lesson, and nothing later.
-- The 🎯 Goal says in one sentence that it's an optional side quest and which lesson it builds on.
-- Don't repeat the parent lesson: link back to it in one sentence and start where it stopped.
-
 ## 6. Quiz rules
 
 Exactly **5 questions**, in one `quiz` block.
@@ -341,9 +334,7 @@ For each lesson folder `content/sections/<NN-section>/lessons/<NN-slug>/`:
 
 The section's own `en.md` (the intro) has frontmatter too, plus 2–4 short paragraphs: what the learner will be able to do after the section, and how the boss level ties it together.
 
-**Side quests** go in `content/sections/<NN-section>/side-quests/<NN-slug>/`. Their `meta.json` has `"type": "side"`, `"id": "<n>.S<order>"` and `"parent": "<lesson id>"`; `xp` 30–80.
-
-**`section.json` `mapHeight`:** `220 + (number of map rows − 1) × 150 + 160`, rounded up to a multiple of 100. Every lesson, the boss and every side quest is one row.
+**`section.json` `mapHeight`:** `220 + (number of lessons including the boss − 1) × 150 + 160`, rounded up to a multiple of 100.
 
 ## 8. Verify everything (required)
 
