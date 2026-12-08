@@ -43,7 +43,7 @@ Also read:
 - **The REPL (`>>>`):** only in the lesson that introduces it, and in places where showing the interactive prompt really helps. The Copy button copies everything, so a `>>>` prompt makes copied code fail.
 - **Errors:** show tracebacks in a `text` block, shortened to the last 2–4 lines, introduced with "You'll see an error like this:".
 - **Shell commands** go in `bash` blocks. Show the macOS/Linux command first; when Windows differs, add the Windows variant on its own line and label it.
-- **Type hints** are introduced in Section 2 (type hints & dataclasses). Don't use them in Section 1. After that lesson, use them in function signatures.
+- **Type hints:** don't use them in Section 1. Lesson 2.05 (dataclasses) introduces annotations for dataclass fields only, and 2.11 (type hints) teaches them fully. From 2.11 on, use them in function signatures.
 
 ## 5. Lesson structure (exact headings, in this order)
 
