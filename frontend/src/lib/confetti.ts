@@ -17,6 +17,7 @@ const COLOR_TOKENS = [
   '--biome-sky-accent',
   '--biome-castle-accent',
   '--biome-mines-accent',
+  '--biome-forest-accent',
 ];
 /** The longest frame we simulate in one step (a slow tab shouldn't make particles jump). */
 const MAX_DT = 0.05;

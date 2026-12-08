@@ -4,7 +4,7 @@ import * as z from 'zod/mini';
 
 const kebab = z.string().check(z.regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, 'must be kebab-case'));
 
-export const BIOMES = ['meadow', 'mines', 'forge', 'village', 'sky', 'castle'] as const;
+export const BIOMES = ['meadow', 'forest', 'mines', 'forge', 'village', 'sky', 'castle'] as const;
 
 export const sectionMetaSchema = z.strictObject({
   id: kebab,

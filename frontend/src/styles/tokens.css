@@ -29,6 +29,9 @@
   --biome-meadow-bg: #dff0c8;
   --biome-meadow-fg: #1f3d17;
   --biome-meadow-accent: #4c9a2a;
+  --biome-forest-bg: #c8e2dc;
+  --biome-forest-fg: #0d3330;
+  --biome-forest-accent: #17705f;
   --biome-mines-bg: #d9d4e6;
   --biome-mines-fg: #2a2340;
   --biome-mines-accent: #7a4fc4;
@@ -144,6 +147,9 @@
     --biome-meadow-bg: #22331a;
     --biome-meadow-fg: #d3ecbf;
     --biome-meadow-accent: #7cc65a;
+    --biome-forest-bg: #122e2c;
+    --biome-forest-fg: #d2ece6;
+    --biome-forest-accent: #47b8a0;
     --biome-mines-bg: #2a2540;
     --biome-mines-fg: #ddd6f2;
     --biome-mines-accent: #a98af0;
@@ -218,6 +224,9 @@
   --biome-meadow-bg: #22331a;
   --biome-meadow-fg: #d3ecbf;
   --biome-meadow-accent: #7cc65a;
+  --biome-forest-bg: #122e2c;
+  --biome-forest-fg: #d2ece6;
+  --biome-forest-accent: #47b8a0;
   --biome-mines-bg: #2a2540;
   --biome-mines-fg: #ddd6f2;
   --biome-mines-accent: #a98af0;

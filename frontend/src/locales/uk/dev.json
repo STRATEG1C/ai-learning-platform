@@ -10,6 +10,7 @@
     "biomes": "Біоми",
     "biome": {
       "meadow": "Луг",
+      "forest": "Ліс",
       "mines": "Шахти",
       "forge": "Кузня",
       "village": "Селище",

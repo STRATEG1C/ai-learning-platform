@@ -2,6 +2,7 @@ import type { CSSProperties, ReactNode } from 'react';
 import type { Biome } from '@/domain/types';
 import type { Decoration } from '../geometry/decorations';
 import { CASTLE_ART } from './CastleArt';
+import { FOREST_ART } from './ForestArt';
 import { FORGE_ART } from './ForgeArt';
 import { MEADOW_ART } from './MeadowArt';
 import { MINES_ART } from './MinesArt';
@@ -10,6 +11,7 @@ import { VILLAGE_ART } from './VillageArt';
 
 const ART: Record<Biome, Record<string, () => ReactNode>> = {
   meadow: MEADOW_ART,
+  forest: FOREST_ART,
   mines: MINES_ART,
   forge: FORGE_ART,
   village: VILLAGE_ART,

@@ -1,0 +1,9 @@
+{
+  "id": "1.07",
+  "slug": "strings-and-f-strings",
+  "order": 7,
+  "type": "lesson",
+  "xp": 50,
+  "durationMin": 40,
+  "status": "draft"
+}

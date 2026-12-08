@@ -1,0 +1,9 @@
+{
+  "id": "2.10",
+  "slug": "iterators-generators-decorators",
+  "order": 10,
+  "type": "lesson",
+  "xp": 75,
+  "durationMin": 55,
+  "status": "draft"
+}

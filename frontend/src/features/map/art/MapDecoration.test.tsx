@@ -41,6 +41,20 @@ describe('MapDecoration', () => {
     expect(Number(group?.getAttribute('opacity'))).toBeLessThanOrEqual(0.6);
   });
 
+  it('draws a forest decoration in the forest colors', () => {
+    const { container } = render(
+      <svg>
+        <MapDecoration
+          biome="forest"
+          decoration={{ kind: 'pine', px: 0, py: 0, scale: 1, flip: false }}
+        />
+      </svg>,
+    );
+    const group = container.querySelector('g');
+    expect(group?.getAttribute('style')).toContain('--biome-forest-accent');
+    expect(group?.children.length).toBeGreaterThan(0);
+  });
+
   it('ignores a kind it does not know', () => {
     const { container } = render(
       <svg>

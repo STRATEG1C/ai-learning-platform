@@ -1,0 +1,10 @@
+{
+  "id": "3.02",
+  "slug": "tables-and-types",
+  "order": 2,
+  "type": "lesson",
+  "xp": 50,
+  "durationMin": 40,
+  "map": { "x": 700, "y": 400 },
+  "status": "draft"
+}

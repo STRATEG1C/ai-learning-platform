@@ -1,0 +1,10 @@
+{
+  "id": "3.03",
+  "slug": "crud",
+  "order": 3,
+  "type": "lesson",
+  "xp": 60,
+  "durationMin": 45,
+  "map": { "x": 300, "y": 650 },
+  "status": "draft"
+}

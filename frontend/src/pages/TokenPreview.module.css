@@ -34,6 +34,12 @@
   border-color: var(--biome-meadow-accent);
 }
 
+.swatch[data-biome='forest'] {
+  background: var(--biome-forest-bg);
+  color: var(--biome-forest-fg);
+  border-color: var(--biome-forest-accent);
+}
+
 .swatch[data-biome='mines'] {
   background: var(--biome-mines-bg);
   color: var(--biome-mines-fg);
