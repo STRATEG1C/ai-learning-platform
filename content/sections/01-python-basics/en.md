@@ -5,7 +5,7 @@ summary: Learn the core of Python, from installing it and writing your first scr
 
 Welcome to the meadow. This is where every journey starts: you install Python, set up VS Code and a virtual environment, and write your first programs.
 
-Step by step you learn the building blocks of the language: variables and types, numbers, strings, input, conditions, loops, lists, tuples, dictionaries, sets and comprehensions. Then you move on to functions, scope, error handling, modules and imports, and finally to reading and writing files and JSON.
+Step by step you learn the building blocks of the language: variables and types, numbers, strings, input, conditions, loops, lists, tuples, dictionaries, sets and comprehensions. Then you move on to functions, scope, error handling, modules and imports, the built-in modules (math and statistics, random numbers, dates and times, command-line tools), and finally to reading and writing files and JSON.
 
 After this section you will be able to read and write everyday Python code, find and fix your mistakes, organise a program into functions and modules, and keep its data in files. These are the skills that the rest of the course builds on.
 

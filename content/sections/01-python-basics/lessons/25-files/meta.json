@@ -1,0 +1,9 @@
+{
+  "id": "1.25",
+  "slug": "files",
+  "order": 25,
+  "type": "lesson",
+  "xp": 55,
+  "durationMin": 50,
+  "status": "draft"
+}

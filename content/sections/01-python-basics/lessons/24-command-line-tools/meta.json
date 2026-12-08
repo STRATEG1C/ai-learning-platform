@@ -1,7 +1,7 @@
 {
-  "id": "1.22",
-  "slug": "json-and-csv",
-  "order": 22,
+  "id": "1.24",
+  "slug": "command-line-tools",
+  "order": 24,
   "type": "lesson",
   "xp": 60,
   "durationMin": 55,

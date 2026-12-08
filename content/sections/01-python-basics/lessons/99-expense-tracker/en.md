@@ -116,7 +116,7 @@ Create a folder `travel-expenses`, open it in VS Code, and create a virtual envi
 When you are ready, run `python3 -c "import storage; print(storage.load_expenses())"`. Expected output: `[]`
 
 :::tip
-Hint: lesson 1.22 has the pattern for loading with a missing or broken file, and lesson 1.21 shows `Path(__file__).parent`.
+Hint: lesson 1.26 has the pattern for loading with a missing or broken file, and lesson 1.25 shows `Path(__file__).parent`.
 :::
 
 :::solution
@@ -488,7 +488,7 @@ Add `export_csv(expenses)` to `storage.py`. It writes `expenses.csv` next to the
 Run the program, add one more expense, type `export` and open `expenses.csv`.
 
 :::tip
-Hint: `csv.DictWriter` writes a list of dictionaries (lesson 1.22). Open the file with `newline=""`.
+Hint: `csv.DictWriter` writes a list of dictionaries (lesson 1.26). Open the file with `newline=""`.
 :::
 
 :::solution

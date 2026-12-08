@@ -163,7 +163,7 @@ You already met many of these in earlier lessons. Here is the list with the usua
 | `IndexError` | A list position that doesn't exist: `cities[10]` |
 | `ZeroDivisionError` | Dividing by zero: `5 / 0` or `5 % 0` |
 | `NameError` | A variable that doesn't exist, often a typo: `print(citty)` |
-| `FileNotFoundError` | Opening a file that isn't there (files come in lesson 1.21) |
+| `FileNotFoundError` | Opening a file that isn't there (files come in lesson 1.25) |
 
 A useful fact: exceptions form a family. `KeyError` and `IndexError` are both kinds of `LookupError`, and `except Exception` catches almost all of them. It is better to name the **specific** type you expect, which the next part shows.
 

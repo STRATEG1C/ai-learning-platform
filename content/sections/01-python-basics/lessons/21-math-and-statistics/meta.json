@@ -1,9 +1,9 @@
 {
   "id": "1.21",
-  "slug": "files",
+  "slug": "math-and-statistics",
   "order": 21,
   "type": "lesson",
-  "xp": 55,
+  "xp": 60,
   "durationMin": 50,
   "status": "draft"
 }
