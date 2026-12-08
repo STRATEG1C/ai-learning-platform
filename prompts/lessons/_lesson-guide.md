@@ -17,7 +17,6 @@ Also read:
 ## 2. Quality comes first
 
 **The most important rule:** each lesson must give a **complete, clear, understandable explanation** of its topic. A learner who reads it carefully should be able to use the concept on their own, without searching elsewhere.
-- Prefer **depth and clarity over brevity.** If a concept needs more words, more examples or another subsection, add them. There's no maximum length.
 - Explain **why**, not only **how**: why the feature exists, when to use it, and when not to.
 - Build each concept up step by step: the simplest case first, then variations, then a realistic example that combines them.
 - Anticipate questions a beginner would ask ("What happens if…?", "Why not just…?") and answer them in the text.
@@ -44,49 +43,268 @@ Also read:
 - **The REPL (`>>>`):** only in the lesson that introduces it, and in places where showing the interactive prompt really helps. The Copy button copies everything, so a `>>>` prompt makes copied code fail.
 - **Errors:** show tracebacks in a `text` block, shortened to the last 2–4 lines, introduced with "You'll see an error like this:".
 - **Shell commands** go in `bash` blocks. Show the macOS/Linux command first; when Windows differs, add the Windows variant on its own line and label it.
-- **Type hints** are introduced in lesson 1.15. Before that, don't use them. After it, use them in function signatures.
+- **Type hints** are introduced in Section 2 (type hints & dataclasses). Don't use them in Section 1. After that lesson, use them in function signatures.
 
 ## 5. Lesson structure (exact headings, in this order)
 
+| # | Part | Heading |
+|---|---|---|
+| 1 | Title | frontmatter `title` (the app shows it as the page title) |
+| 2 | Goal | `## 🎯 Goal` |
+| 3 | Explanation | `## 📖 Explanation` |
+| 4 | Try it | `## 🛠 Try it` |
+| 5 | Recap | `## 🧾 Recap` |
+| 6 | Common mistakes | `## ⚠️ Common mistakes` |
+| 7 | Quiz | `## ❓ Quiz` |
+
+### 5.1 Title
+
+- Set in the frontmatter, together with a one-sentence `summary` (≤ 200 characters, shown in lists and tooltips).
+- Short and concrete: name the topic, not a slogan. ≤ 80 characters.
+  - Good: `Lists`, `Reading and writing files`, `Virtual environments and pip`
+  - Avoid: `Let's dive into the magical world of lists!`
+
+### 5.2 🎯 Goal
+
+A short preview, so the learner knows what is coming and why it matters.
+
+- **1–2 sentences** of motivation: what problem this topic solves, and where you meet it in real programs.
+- Then **"In this lesson you will learn:"** followed by **3–5 bullets**. Each bullet starts with a verb and names one skill.
+
 ```markdown
 ## 🎯 Goal
-## 📖 Explanation
-## 🛠 Try it
-## ⚠️ Common mistakes
-## ❓ Quiz
-## 🧾 Recap
+
+Almost every program works with groups of things: users, products, lines
+of a file. A list lets you keep them together in one variable, in order.
+
+In this lesson you will learn:
+
+- create lists and read items by their position
+- add, change and remove items
+- take a part of a list with slicing
+- find out whether a list contains a value
 ```
 
-| Part | Content |
-|---|---|
-| **🎯 Goal** | 1 sentence of motivation, then "After this lesson you will be able to:" with 2–4 bullet points, each starting with a verb. |
-| **📖 Explanation** | As many `###` subsections as the topic needs (usually 4–8), each with at least one code example and a plain-language explanation of what happens line by line where it isn't obvious. End with a realistic example that combines the lesson's ideas. Use callouts (`:::tip`, `:::warning`, `:::note`) where they genuinely help, typically 2–5 per lesson. |
-| **🛠 Try it** | 4–6 exercises in a numbered list, from easy to harder, so the learner practices every main idea of the lesson. Each says what to do and what the **expected output** is. After the list, one `:::solution` block with a complete solution for every exercise (clearly labelled with comments: `# 1.`, `# 2.`, …). |
-| **⚠️ Common mistakes** | 3–5 bullets. Each names the mistake, shows the wrong code or the error message, and the fix. Use real errors beginners make. |
-| **❓ Quiz** | Exactly one `quiz` block (see §6). |
-| **🧾 Recap** | 4–6 bullets with the key takeaways, in the words used in the lesson. |
+### 5.3 📖 Explanation
 
-**Boss levels** use the same headings **except ❓ Quiz**, which is left out (a boss has no quiz). Instead:
+The main part of the lesson. It must cover **everything the outline lists for this topic**, so a learner can use the concept on their own after reading it.
+
+**Structure**
+- Split it into `###` subsections, one idea each (usually 4–7).
+- Order: the simplest case first, then variations, then a **realistic example** that combines the lesson's ideas (the last subsection).
+
+**Each subsection**
+- **Show, then explain:** a short code example, then what it does in plain words. Explain line by line when it isn't obvious.
+- Say **why** and **when**: why the feature exists, when to use it, and when something else fits better.
+- Answer the questions a beginner would ask: "What happens if…?", "Why not just…?"
+- Show the output: short output in a comment (`print(len(items))  # 3`), longer output in a `text` block after "Output:".
+
+**Language**
+- Plain, friendly English, second person ("you"). Short paragraphs (1–3 sentences).
+- Explain every new term the first time it appears.
+- Use only concepts from earlier lessons and this one.
+
+**Callouts** (2–5 per lesson, only where they help):
+- `:::tip`: a better or shorter way to do something
+- `:::warning`: a trap that causes bugs
+- `:::note`: background or a side detail
+
+```markdown
+## 📖 Explanation
+
+### Creating a list
+
+​```python
+fruits = ["apple", "banana", "cherry"]
+print(fruits)  # ['apple', 'banana', 'cherry']
+​```
+
+A list is written in square brackets, with items separated by commas.
+The order is kept: the items stay where you put them.
+
+### Reading items by index
+...
+
+### Putting it together
+...
+```
+
+### 5.4 🛠 Try it
+
+Practice, so the learner uses every main idea of the lesson at least once.
+
+- **3–5 exercises** in a numbered list, from easy to harder.
+- Each says **what to do** and the **expected output**, so the learner can check the result without the solution.
+- Use only what the lesson explained.
+- After the list, one `:::solution` block with complete code for every exercise, labelled with comments `# 1.`, `# 2.`, …
+
+```markdown
+## 🛠 Try it
+
+1. Create a list `colors` with three colors and print the first one.
+   Expected output: `red`
+2. Add `"green"` to the end of `colors` and print the list.
+   Expected output: `['red', 'blue', 'yellow', 'green']`
+3. Print the last two colors using slicing.
+   Expected output: `['yellow', 'green']`
+
+:::solution
+​```python
+# 1.
+colors = ["red", "blue", "yellow"]
+print(colors[0])
+
+# 2.
+colors.append("green")
+print(colors)
+
+# 3.
+print(colors[-2:])
+​```
+:::
+```
+
+### 5.5 🧾 Recap
+
+A brief repeat of what the lesson covered, so the learner can check what they remember.
+
+- **4–6 bullets**, one per main idea, in the same order as the Explanation.
+- Each bullet is one sentence and may include a tiny code fragment.
+- Use the same words as the lesson. Add nothing new.
+
+```markdown
+## 🧾 Recap
+
+- A list stores items in order: `["a", "b", "c"]`.
+- Indexes start at `0`; `items[-1]` is the last item.
+- `append()` adds to the end, `remove()` deletes by value, `pop()` by index.
+- Slicing `items[1:3]` returns a new list with part of the items.
+- `in` checks whether a value is in the list: `"a" in items`.
+```
+
+### 5.6 ⚠️ Common mistakes
+
+The mistakes beginners really make with this topic, and how to fix them.
+
+- **3–5 mistakes.** For each one:
+  1. a bold one-line name of the mistake
+  2. the wrong code, and the error message or wrong output it gives
+  3. the fixed code and one sentence on why it works
+- Show error messages shortened to the last 2–4 lines, in a `text` block.
+
+```markdown
+## ⚠️ Common mistakes
+
+**Using an index that doesn't exist.**
+
+​```python
+fruits = ["apple", "banana"]
+print(fruits[2])
+​```
+
+You'll see an error like this:
+
+​```text
+IndexError: list index out of range
+​```
+
+A list of 2 items has the indexes `0` and `1`. Use `fruits[-1]` to get
+the last item, or check `len(fruits)` first.
+```
+
+### 5.7 ❓ Quiz
+
+See §6.
+
+### 5.8 Full skeleton
+
+```markdown
+---
+title: Lists
+summary: Store several values in order in one variable, and add, change, remove and slice them.
+---
+
+## 🎯 Goal
+
+<1–2 sentences of motivation>
+
+In this lesson you will learn:
+
+- <skill>
+- <skill>
+- <skill>
+
+## 📖 Explanation
+
+### <Simplest case>
+### <Variation>
+### <Variation>
+### Putting it together
+
+## 🛠 Try it
+
+1. <exercise> Expected output: <...>
+2. <exercise> Expected output: <...>
+3. <exercise> Expected output: <...>
+
+:::solution
+<code for every exercise>
+:::
+
+## 🧾 Recap
+
+- <key idea>
+- <key idea>
+- <key idea>
+- <key idea>
+
+## ⚠️ Common mistakes
+
+**<Mistake 1>**
+**<Mistake 2>**
+**<Mistake 3>**
+
+## ❓ Quiz
+
+​```quiz
+<5 questions>
+​```
+```
+
+### Boss levels
+
+Boss levels use the same headings **except ❓ Quiz**, which is left out (a boss has no quiz). Instead:
 - the **Explanation** describes the program to build, with a sample terminal session (a `text` block) and a requirements checklist (`- [ ]` items)
 - **Try it** is the build itself, split into 4–7 steps, each with a hint and its own `:::solution`
 - it ends with "Stretch goals" (2–3 optional extras, no solutions)
 
 ## 6. Quiz rules
 
-- **5–6 questions** per lesson, covering the lesson's main ideas, not only the first section.
-- Test **understanding**, not memory of trivia:
+Exactly **5 questions**, in one `quiz` block.
+
+- Cover the **whole lesson**, not only the first subsections.
+- Test understanding, not memory of trivia:
   - "What does this code print?"
   - "Which line fixes the error?"
   - "Why does X happen?"
-- **Options:**
-  - 3–4 per question, all plausible
-  - similar in length
-  - no "all of the above" or "none of the above"
-  - no joke answers
-- **Answer positions:** vary `answer` across 0, 1, 2 (and 3). Not every question may use the same position (`content:check` warns), and no position should dominate.
-- Every question has an `explanation`, 1–2 sentences long, that teaches: it says **why** the right answer is right.
-- **Inline code** in questions and options uses backticks. Quote YAML strings that contain `:` or start with a special character, or `content:check` will fail.
-- **Every quiz must be passable from the lesson alone.** Don't ask about anything the lesson didn't explain.
+- **3–4 options** per question. All plausible, similar in length. No "all of the above", "none of the above" or joke answers.
+- Vary the position of the right answer (`answer` is 0-based). Don't use the same position for every question.
+- Every question has an `explanation` (1–2 sentences) that says **why** the right answer is right.
+- Ask only about what the lesson explained: every quiz must be passable from the lesson alone.
+- `content:check` warns if every question uses the same `answer` position.
+- Inline code in questions and options uses backticks. Quote YAML strings that contain `:` or start with a special character, or `content:check` will fail.
+
+````markdown
+## ❓ Quiz
+
+```quiz
+- question: "What does `print(["a", "b", "c"][1])` print?"
+  options: ["a", "b", "c"]
+  answer: 1
+  explanation: "Indexes start at 0, so index 1 is the second item, `b`."
+- question: ...
+```
+````
 
 ## 7. Files
 
@@ -116,7 +334,7 @@ For each lesson folder `content/sections/<NN-section>/lessons/<NN-slug>/`:
 
 The section's own `en.md` (the intro) has frontmatter too, plus 2–4 short paragraphs: what the learner will be able to do after the section, and how the boss level ties it together.
 
-**`section.json` `mapHeight`:** `220 + (number of lessons including the boss − 1) × 150 + 80`, rounded up to a multiple of 100.
+**`section.json` `mapHeight`:** `220 + (number of lessons including the boss − 1) × 150 + 160`, rounded up to a multiple of 100.
 
 ## 8. Verify everything (required)
 
