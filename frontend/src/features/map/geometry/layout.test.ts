@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { computeLayout } from './layout';
+import { AUTO_BOTTOM_MARGIN, computeLayout } from './layout';
+import { MIN_SCALE_Y } from './projection';
 import { makeLesson, makeSection } from './testData';
 
 const a = makeSection('a', 1000, 1);
@@ -80,12 +81,17 @@ describe('computeLayout: automatic zigzag', () => {
     }
   });
 
-  it('spreads y evenly from 220 to mapHeight - 80 inside the region', () => {
+  it('spreads y evenly from 220 to mapHeight - AUTO_BOTTOM_MARGIN inside the region', () => {
     const ys = points.map((p) => (p?.y ?? 0) - 1000);
     expect(ys[0]).toBe(220);
-    expect(ys[5]).toBe(1320);
+    expect(ys[5]).toBe(1400 - AUTO_BOTTOM_MARGIN);
     const steps = ys.slice(1).map((y, i) => y - (ys[i] ?? 0));
-    for (const step of steps) expect(step).toBeCloseTo(1100 / 5, 6);
+    for (const step of steps) expect(step).toBeCloseTo((1400 - AUTO_BOTTOM_MARGIN - 220) / 5, 6);
+  });
+
+  it('leaves room for a two-line caption under the last node, above the next banner', () => {
+    // On a phone (vertical scale 0.55) a boss caption ends about 78px below the node's center.
+    expect(AUTO_BOTTOM_MARGIN * MIN_SCALE_Y).toBeGreaterThanOrEqual(78);
   });
 
   it('is the same every time', () => {
@@ -111,10 +117,11 @@ describe('computeLayout: automatic zigzag', () => {
     ];
     const { positions: p } = computeLayout([a], mixed);
     expect(p.get('a.2')).toEqual({ x: 800, y: 500 });
-    // y slots are shared over all four lessons: 220, 453.33, 686.67, 920.
+    // y slots are shared over all four lessons, from 220 to 1000 - AUTO_BOTTOM_MARGIN.
+    const last = 1000 - AUTO_BOTTOM_MARGIN;
     expect(p.get('a.1')?.y).toBe(220);
-    expect(p.get('a.3')?.y).toBeCloseTo(220 + (2 * 700) / 3, 6);
-    expect(p.get('a.4')?.y).toBe(920);
+    expect(p.get('a.3')?.y).toBeCloseTo(220 + (2 * (last - 220)) / 3, 6);
+    expect(p.get('a.4')?.y).toBe(last);
     // The lesson after the one on the right goes to the left side.
     expect(p.get('a.3')?.x).toBeLessThan(500);
   });

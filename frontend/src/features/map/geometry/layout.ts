@@ -23,6 +23,12 @@ export interface MapLayout {
 
 const LEFT_X = 250;
 const RIGHT_X = 750;
+/**
+ * Free space below the last automatic node, in map units. More than `MAP_BOTTOM_MARGIN`: the
+ * node's caption (up to two lines of title) must end above the next section's banner, also on a
+ * phone, where 160 units are about 88px.
+ */
+export const AUTO_BOTTOM_MARGIN = 160;
 /** How far (in map units) the hash may move an automatic node away from its side. */
 const JITTER = 60;
 
@@ -37,7 +43,7 @@ function jitterFor(id: LessonId): number {
  * Places every lesson on the map (spec §4.3.4).
  * - A lesson with `map` keeps it, moved into the allowed area.
  * - Any other lesson snakes left and right (the side farther from the lesson before it) and
- *   gets an even share of the section's height. The same input always gives the same output.
+ *   gets an even share of the section's height, ending `AUTO_BOTTOM_MARGIN` above its bottom. The same input always gives the same output.
  */
 export function computeLayout(sections: Section[], lessons: LessonMeta[]): MapLayout {
   const positions = new Map<LessonId, MapPoint>();
@@ -48,6 +54,7 @@ export function computeLayout(sections: Section[], lessons: LessonMeta[]): MapLa
     const inSection = lessons.filter((lesson) => lesson.sectionId === section.id);
     const minY = MAP_MIN_Y;
     const maxY = Math.max(minY, section.mapHeight - MAP_BOTTOM_MARGIN);
+    const autoMaxY = Math.max(minY, section.mapHeight - AUTO_BOTTOM_MARGIN);
     const count = inSection.length;
     let previousX: number | null = null;
 
@@ -61,7 +68,7 @@ export function computeLayout(sections: Section[], lessons: LessonMeta[]): MapLa
         const farLeft =
           previousX === null || Math.abs(previousX - LEFT_X) >= Math.abs(previousX - RIGHT_X);
         x = clamp((farLeft ? LEFT_X : RIGHT_X) + jitterFor(lesson.id), MAP_MIN_X, MAP_MAX_X);
-        y = count > 1 ? minY + (index * (maxY - minY)) / (count - 1) : minY;
+        y = count > 1 ? minY + (index * (autoMaxY - minY)) / (count - 1) : minY;
       }
       previousX = x;
       positions.set(lesson.id, { x, y: top + y });

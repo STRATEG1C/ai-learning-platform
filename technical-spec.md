@@ -274,13 +274,15 @@ A lesson has at most one `quiz` block. Translators translate `question`, `option
 
 Every node is clickable; nothing is locked.
 
+- **Caption:** under every node, a small label with the lesson **title** (in the content locale), at most two lines; longer titles end with "…". The full title is in the tooltip or card. The caption always stays inside the map's width: near the left or right edge it shifts inward instead of being cut off.
+
 - **Devices with a mouse** (`(hover: hover)`): each node is an HTML `<a>` with an accessible name (e.g. "Lesson 1.03: Strings & f-strings, in progress, 2 of 3, 33 of 50 XP") and a visible focus style. On hover or focus, a **tooltip card** shows the title, summary, duration, XP and status. Clicking or pressing Enter opens the lesson.
 - **Touch devices** (`(hover: none)`): each node is a `<button aria-expanded>`. Tapping it opens a small **lesson card** next to the node (a non-modal popover) with the same details and an "Open lesson" link. It closes on outside tap, on Escape, or when another node is tapped.
 - When the map opens, it scrolls the current node into view (centered; smooth unless reduced motion is set) without moving focus. If the node is already visible, it doesn't scroll.
 - A floating **"You are here"** button appears when the current node is scrolled out of view, and scrolls back to it.
 
 #### 4.3.4 Automatic layout
-If a lesson has no `map` field, place it with a zigzag: x alternates between 250 and 750 with small deterministic variations (seeded by the lesson ID, so the map never jumps between renders), and y is spread evenly between `220` and `mapHeight − 80`. Lessons that **do** have a `map` field keep their position, clamped to the allowed area. The content check warns when `map.y < 220`, `map.y > mapHeight − 80`, or `map.x` is outside 80–920. This lives in a pure function, `computeLayout(sections, lessons) → Map<lessonId, {x, y}>` (absolute coordinates), and has unit tests.
+If a lesson has no `map` field, place it with a zigzag: x alternates between 250 and 750 with small deterministic variations (seeded by the lesson ID, so the map never jumps between renders), and y is spread evenly between `220` and `mapHeight − 160` (the extra room keeps the last node's two-line caption clear of the next section's banner). Lessons that **do** have a `map` field keep their position, clamped to the allowed area. The content check warns when `map.y < 220`, `map.y > mapHeight − 80`, or `map.x` is outside 80–920. This lives in a pure function, `computeLayout(sections, lessons) → Map<lessonId, {x, y}>` (absolute coordinates), and has unit tests.
 
 ### 4.4 List view
 - Sections are collapsible groups. The header shows the number, title, biome icon, and a progress bar with "x / y lessons".

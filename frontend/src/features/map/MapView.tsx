@@ -135,6 +135,7 @@ export function MapView() {
                         biome={region.section.biome}
                         px={px}
                         py={py - region.top}
+                        mapWidth={width}
                         isCurrent={lesson.id === currentId}
                         touch={touch}
                         expanded={touch && popover.activeId === lesson.id}

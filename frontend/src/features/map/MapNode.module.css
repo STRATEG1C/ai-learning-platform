@@ -2,6 +2,7 @@
 .item {
   --node-size: 52px;
   --ring-gap: 8px;
+  --caption-max: 160px;
   position: absolute;
   inline-size: 0;
   block-size: 0;
@@ -16,6 +17,7 @@
 @media (max-width: 639px) {
   .item {
     --node-size: 48px;
+    --caption-max: 120px;
   }
 
   .item[data-boss='true'] {
@@ -136,22 +138,32 @@
   pointer-events: none;
 }
 
+/* The lesson title, at most two lines. Shifted sideways (`--caption-shift`) to stay on the map. */
 .caption {
   position: absolute;
   inset-block-start: calc(var(--node-size) / 2 + var(--ring-gap) + 4px);
   inset-inline-start: 0;
-  translate: -50% 0;
+  translate: calc(-50% + var(--caption-shift, 0px)) 0;
+  box-sizing: border-box;
+  inline-size: max-content;
+  max-inline-size: var(--caption-max);
   padding-block: 1px;
   padding-inline: var(--space-2);
   background: var(--color-surface);
-  border-radius: var(--radius-full);
+  border-radius: var(--radius-md);
   box-shadow: var(--shadow-sm);
   color: var(--color-text);
   font-family: var(--font-heading);
   font-size: var(--text-xs);
-  font-weight: 800;
+  font-weight: 700;
   line-height: 1.4;
-  white-space: nowrap;
+  text-align: center;
+  text-wrap: balance;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
   pointer-events: none;
 }
 

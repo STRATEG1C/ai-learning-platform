@@ -1,5 +1,5 @@
 import { Castle, Check, Star } from 'lucide-react';
-import { memo, type CSSProperties } from 'react';
+import { memo, useRef, type CSSProperties } from 'react';
 import { Link } from 'react-router';
 import { useContentLocale } from '@/data/hooks';
 import type { Biome, LessonMeta } from '@/domain/types';
@@ -8,6 +8,7 @@ import { useLessonProgress } from '@/features/progress/hooks';
 import { useLessonLabel } from '@/features/progress/lessonLabel';
 import styles from './MapNode.module.css';
 import { NodeMarker } from './NodeMarker';
+import { useCaptionShift } from './useCaptionShift';
 
 export const TOOLTIP_ID = 'map-tooltip';
 export const CARD_ID = 'map-card';
@@ -18,6 +19,8 @@ interface MapNodeProps {
   /** Pixels from the top-left corner of the lesson's region. */
   px: number;
   py: number;
+  /** Pixel width of the whole map, so the caption can stay inside it. */
+  mapWidth: number;
   isCurrent: boolean;
   /** Touch devices get a button that opens a card; devices with a mouse get a link. */
   touch: boolean;
@@ -30,12 +33,13 @@ interface MapNodeProps {
   onToggle(id: string): void;
 }
 
-/** One lesson on the map: a round, chunky button with its status, and a caption with the id. */
+/** One lesson on the map: a round, chunky button with its status, and a caption with the title. */
 export const MapNode = memo(function MapNode({
   lesson,
   biome,
   px,
   py,
+  mapWidth,
   isCurrent,
   touch,
   expanded,
@@ -50,6 +54,8 @@ export const MapNode = memo(function MapNode({
   const isBoss = lesson.type === 'boss';
   const { status } = progress;
   const fraction = progress.quiz ? progress.quiz.correct / progress.quiz.total : 0;
+  const captionRef = useRef<HTMLSpanElement>(null);
+  const captionShift = useCaptionShift(captionRef, px, mapWidth);
 
   const face = (
     <>
@@ -118,8 +124,14 @@ export const MapNode = memo(function MapNode({
           {face}
         </Link>
       )}
-      <span className={styles.caption} aria-hidden="true">
-        {lesson.id}
+      {/* Hidden: the accessible name already starts with the same title (WCAG 2.5.3). */}
+      <span
+        ref={captionRef}
+        className={styles.caption}
+        style={{ '--caption-shift': `${captionShift}px` } as CSSProperties}
+        aria-hidden="true"
+      >
+        {lesson.title}
       </span>
     </li>
   );

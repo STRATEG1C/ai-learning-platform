@@ -106,10 +106,22 @@ describe('MapView structure', () => {
     expect(names[1]).toContain('02');
   });
 
-  it('shows the lesson id under each node, not the title', async () => {
+  it('shows the lesson title under each node, not the id', async () => {
     await openMap();
-    expect(within(mapRegion()).getByText('1.01')).toBeInTheDocument();
-    expect(within(mapRegion()).queryByText('Setup')).not.toBeInTheDocument();
+    for (const title of ['Setup', 'Variables', 'Intro', 'Schema boss']) {
+      expect(within(mapRegion()).getByText(title)).toBeInTheDocument();
+    }
+    expect(within(mapRegion()).queryByText('1.01')).not.toBeInTheDocument();
+    expect(within(mapRegion()).queryByText('2.B')).not.toBeInTheDocument();
+  });
+
+  it('shows the English title for a lesson with no translation', async () => {
+    renderApp('/uk?view=map', repository());
+    await screen.findByRole('heading', { level: 3, name: 'Основи Python' });
+    const map = screen.getByRole('region', { name: 'Карта курсу' });
+    // 1.01 has a Ukrainian translation; 1.02 does not.
+    expect(within(map).getByText('Налаштування')).toBeInTheDocument();
+    expect(within(map).getByText('Variables')).toBeInTheDocument();
   });
 });
 
