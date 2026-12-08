@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 
-const LESSON = '/en/python-basics/strings-and-f-strings';
+const LESSON = '/en/python-basics/strings';
 
 async function openLesson(page: Page, width: number) {
   await page.setViewportSize({ width, height: 800 });

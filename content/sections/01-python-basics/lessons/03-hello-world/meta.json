@@ -1,0 +1,9 @@
+{
+  "id": "1.03",
+  "slug": "hello-world",
+  "order": 3,
+  "type": "lesson",
+  "xp": 40,
+  "durationMin": 40,
+  "status": "draft"
+}

@@ -1,0 +1,9 @@
+{
+  "id": "1.02",
+  "slug": "venv-and-pip",
+  "order": 2,
+  "type": "lesson",
+  "xp": 35,
+  "durationMin": 40,
+  "status": "draft"
+}

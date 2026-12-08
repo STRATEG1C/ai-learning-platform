@@ -7,10 +7,10 @@ const ROUTES: Array<{ name: string; path: string }> = [
   { name: 'map', path: '/en?view=map' },
   { name: 'list view', path: '/en?view=list' },
   { name: 'section page', path: '/en/python-basics' },
-  { name: 'lesson page', path: '/en/python-basics/strings-and-f-strings' },
+  { name: 'lesson page', path: '/en/python-basics/strings' },
   { name: 'settings', path: '/en/settings' },
   { name: 'profile', path: '/en/profile' },
-  { name: 'lesson page in Ukrainian', path: '/uk/python-basics/setup' },
+  { name: 'lesson page in Ukrainian', path: '/uk/python-basics/installing-python' },
   { name: '404', path: '/en/this/path/does/not/exist' },
 ];
 

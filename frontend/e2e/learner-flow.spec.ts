@@ -6,7 +6,7 @@ import { extractQuizBlocks, parseQuiz } from '../src/data/quiz.ts';
 // The test learns the right answers from the lesson file. Options are shuffled in the app, so it
 // clicks the option whose text matches instead of relying on a position.
 const LESSON_FILE = fileURLToPath(
-  new URL('../../content/sections/01-python-basics/lessons/03-strings/en.md', import.meta.url),
+  new URL('../../content/sections/01-python-basics/lessons/06-strings/en.md', import.meta.url),
 );
 const [block] = extractQuizBlocks(readFileSync(LESSON_FILE, 'utf8'));
 const QUESTIONS = parseQuiz(block?.source ?? '');
@@ -34,11 +34,11 @@ test('a learner opens a lesson, passes its quiz and keeps the progress', async (
   await page.goto('/en');
   await expect(page.getByRole('link', { name: 'Start the journey' })).toBeVisible();
 
-  // 2. Lesson 1.03, from the list view.
+  // 2. Lesson 1.06, from the list view.
   await expect(page.getByRole('radio', { name: 'List' })).toBeChecked(); // the default view
-  // In the list the name is the visible text ("1.03 Strings ..."), with hidden context before it.
+  // In the list the name is the visible text ("1.06 Strings ..."), with hidden context before it.
   await page
-    .getByRole('link', { name: /1\.03\s*Strings/ })
+    .getByRole('link', { name: /1\.06\s*Strings/ })
     .first()
     .click();
   await expect(page.getByRole('heading', { level: 1, name: /Strings/ })).toBeVisible();
@@ -47,10 +47,10 @@ test('a learner opens a lesson, passes its quiz and keeps the progress', async (
   await takeQuiz(page);
 
   // 4. Completed, with the full XP.
-  await expect(page.getByText(/Lesson completed! \+50 XP/)).toBeVisible();
+  await expect(page.getByText(/Lesson completed! \+55 XP/)).toBeVisible();
   const completion = page.getByRole('region', { name: 'Lesson completion' });
   await expect(completion).toContainText('Completed on');
-  await expect(page.getByRole('link', { name: /^50 XP Lv 1/ })).toContainText('50 XP');
+  await expect(page.getByRole('link', { name: /^55 XP Lv 1/ })).toContainText('55 XP');
 
   // 5. Retry with one wrong answer: the result is replaced and the lesson is in progress again.
   await page.getByRole('button', { name: 'Try again' }).click();
@@ -65,10 +65,10 @@ test('a learner opens a lesson, passes its quiz and keeps the progress', async (
     `${QUESTIONS.length - 1} of ${QUESTIONS.length}`,
   );
 
-  // 7. On the map, 1.03 is in progress. The "You are here" marker follows the spec (§4.6): it is
-  // on the first lesson that is not completed, which is 1.01 here, not on 1.03.
+  // 7. On the map, 1.06 is in progress. The "You are here" marker follows the spec (§4.6): it is
+  // on the first lesson that is not completed, which is 1.01 here, not on 1.06.
   await page.goto('/en?view=map');
-  await expect(page.getByRole('link', { name: /Lesson 1\.03/ })).toHaveAccessibleName(
+  await expect(page.getByRole('link', { name: /Lesson 1\.06/ })).toHaveAccessibleName(
     /in progress/i,
   );
   await expect(page.getByRole('link', { name: /Lesson 1\.01/ })).toHaveAttribute(

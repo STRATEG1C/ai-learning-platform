@@ -38,6 +38,6 @@ export async function seedProgress(page: Page, { quiz = {}, bosses = [] }: SeedP
 
 /** Progress that touches every state: completed, in progress and new lessons, and a boss. */
 export const SOME_PROGRESS: SeedProgress = {
-  quiz: { '1.01': { correct: 3, total: 3 }, '1.02': { correct: 1, total: 3 } },
+  quiz: { '1.01': { correct: 5, total: 5 }, '1.02': { correct: 2, total: 5 } },
   bosses: [],
 };

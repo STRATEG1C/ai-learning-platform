@@ -1,0 +1,9 @@
+{
+  "id": "1.05",
+  "slug": "numbers",
+  "order": 5,
+  "type": "lesson",
+  "xp": 50,
+  "durationMin": 45,
+  "status": "draft"
+}

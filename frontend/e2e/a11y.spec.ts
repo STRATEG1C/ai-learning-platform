@@ -5,7 +5,7 @@ import { seedProgress, SOME_PROGRESS } from './helpers';
 const PAGES = [
   { name: 'map', path: '/en?view=map' },
   { name: 'list view', path: '/en?view=list' },
-  { name: 'lesson page', path: '/en/python-basics/strings-and-f-strings' },
+  { name: 'lesson page', path: '/en/python-basics/strings' },
   { name: 'settings', path: '/en/settings' },
   { name: 'profile', path: '/en/profile' },
 ];
