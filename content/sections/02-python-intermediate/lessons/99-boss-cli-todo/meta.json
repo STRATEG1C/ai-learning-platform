@@ -1,9 +1,0 @@
-{
-  "id": "2.B",
-  "slug": "boss-cli-todo",
-  "order": 99,
-  "type": "boss",
-  "xp": 250,
-  "durationMin": 150,
-  "status": "draft"
-}

@@ -1,13 +1,13 @@
 # Python Full-Stack Course — Outline
 
 > Single source of truth for the course structure. Every content-generation prompt should reference this file.
-> Status: draft v2 (2026-12-08): core Python split into Sections 1–2; later sections renumbered
+> Status: draft v4 (2026-12-08): Sections 1–2 rewritten from scratch as Python Basics and Python Advanced; earlier lesson drafts are not reused
 
 ## Conventions
 
 - **Lesson language:** English (`en`) is the source language. Translations are added later.
 - **Lesson ID format:** `<section-number>.<lesson-number>` (e.g. `1.03`), slug in kebab-case.
-- **Planned vs. published ids:** the ids in the section tables below are the **planned** positions in the finished course. In `content/`, the lessons that exist are numbered without gaps (1.01, 1.02, …), so a lesson's published id can be lower than its planned id until every lesson before it is written. Match the two by slug (the "Draft" column). After adding lessons, re-run `prompts/M8.1-contiguous-ids.md`.
+- **Planned vs. published ids:** the ids in the section tables below are the **planned** positions in the finished course. In `content/`, the lessons that exist are numbered without gaps (1.01, 1.02, …), so a lesson's published id can be lower than its planned id until every lesson before it is written. Match the two by slug. After adding lessons, re-run `prompts/M8.1-contiguous-ids.md`.
 - **Lesson length:** 30–45 minutes of reading + practice.
 - **Boss level:** a mini-project at the end of a section, combining its lessons.
 
@@ -40,66 +40,69 @@ Two separate layers:
 
 ## Lesson template (every lesson follows this structure)
 
-1. **Goal**: what you'll be able to do after this lesson (1–3 bullets)
-2. **Explanation**: concepts with short code examples
-3. **Try it**: 2–4 hands-on exercises with expected output
-4. **Common mistakes**: pitfalls and how to recognize them
-5. **Quiz**: 3–5 questions
-6. **Recap**: key takeaways + link to next lesson
+Goal → Explanation → Try it → Recap → Common mistakes → Quiz (5 questions). Full rules and examples: [prompts/lessons/_lesson-guide.md](prompts/lessons/_lesson-guide.md) §5–6.
 
 ---
 
 ## Section 1: Python Basics
 
-> "Draft" column: the existing lesson folder under `content/sections/01-python-basics/lessons/` that covers it (— = to be written).
+| ID | Lesson |
+|---|---|
+| **Setup & first steps** | |
+| 1.01 | Installing Python: versions, python.org / Homebrew / pyenv, the REPL, VS Code |
+| 1.02 | Virtual environments & pip: `venv`, activate / deactivate, `pip install`, `requirements.txt` |
+| 1.03 | Hello World: a `.py` file, running it, `print()`, comments, your first error message |
+| **Core data & logic** | |
+| 1.04 | Variables & types: assignment, naming, dynamic typing, `type()`, `None` |
+| 1.05 | Numbers: `int` / `float`, operators (`//`, `%`, `**`), rounding, `math` |
+| 1.06 | Strings: indexing, slicing, methods, f-strings, escape characters |
+| 1.07 | Input & type conversion: `input()`, `int()` / `float()` / `str()`, failed conversions |
+| 1.08 | Booleans & comparisons: `and` / `or` / `not`, truthy and falsy values |
+| 1.09 | Conditionals: `if` / `elif` / `else`, nesting, the ternary expression |
+| 1.10 | While loops: `break`, `continue`, avoiding infinite loops |
+| **Collections** | |
+| 1.11 | Lists: indexing, slicing, methods, mutability |
+| 1.12 | For loops: `range`, `enumerate`, `zip`, looping over collections |
+| 1.13 | Tuples & unpacking: immutability, multiple assignment, swapping |
+| 1.14 | Dictionaries: keys and values, `.get()`, `.items()`, nested dicts |
+| 1.15 | Sets: uniqueness, set operations, set vs list |
+| 1.16 | Comprehensions: list, dict and set comprehensions, with conditions |
+| **Functions & structure** | |
+| 1.17 | Functions: `def`, parameters, `return`, default and keyword arguments, docstrings |
+| 1.18 | Scope & flexible arguments: local vs global, `*args` / `**kwargs`, `lambda` |
+| 1.19 | Errors & exceptions: `try` / `except` / `else` / `finally`, `raise`, common exception types |
+| 1.20 | Modules & imports: your own modules, `if __name__ == "__main__"`, stdlib tour (`random`, `datetime`) |
+| **Working with data** | |
+| 1.21 | Files: `open()` with `with`, reading and writing text, `pathlib` |
+| 1.22 | JSON & CSV: `json.load` / `json.dump`, the `csv` module |
+| 1.B | 🏆 Boss: CLI to-do / expense tracker that saves its data to JSON |
 
-| ID | Lesson | Draft |
-|---|---|---|
-| 1.01 | What Python is & how code runs | — |
-| 1.02 | Install Python & your first program (REPL, VS Code) | `01-setup` |
-| 1.03 | Terminal basics: paths, `cd`, running scripts | — |
-| 1.04 | Input, output & comments (`print`, `input`, PEP 8 naming) | — |
-| 1.05 | Reading errors & debugging (tracebacks, `help()`, VS Code debugger) | — |
-| 1.06 | Variables & core types | `02-variables` |
-| 1.07 | Strings, slicing & f-strings | `03-strings` (expand: methods, formatting specs) |
-| 1.08 | Numbers & operators | `04-numbers` |
-| 1.09 | Booleans, comparisons & truthiness | — |
-| 1.10 | Lists & tuples (unpacking, sorting with `key=`) | `05-lists-tuples` |
-| 1.11 | Dicts & sets | `06-dicts-sets` |
-| 1.12 | Mutability, references & copying | — |
-| 1.13 | Conditionals & `match` | `07-conditionals` |
-| 1.14 | Loops: `for`, `while`, `range`, `enumerate`, `zip` | `08-loops` |
-| 1.15 | Functions: args, defaults, `*args` / `**kwargs` | `09-functions` |
-| 1.16 | Scope, `lambda` & functions as values | — |
-| 1.17 | Recursion | — |
-| 1.18 | Comprehensions | `10-comprehensions` |
-| 1.19 | Modules & packages | `11-modules-packages` |
-| 1.20 | Virtual environments & dependencies (venv, pip, uv, `pyproject.toml`) | — (pieces in `01-setup`, `11-modules-packages`) |
-| 1.B | 🏆 Boss: command-line quiz game | — |
+## Section 2: Python Advanced
 
-## Section 2: Python Intermediate
-
-| ID | Lesson | Draft |
-|---|---|---|
-| 2.01 | Standard library tour (`pathlib`, `datetime`, `collections`, `itertools`, `argparse`) | — |
-| 2.02 | Files, JSON & CSV | `12-files-json` |
-| 2.03 | Exceptions | `13-exceptions` |
-| 2.04 | Logging | — |
-| 2.05 | Classes & objects | `14-classes` |
-| 2.06 | Inheritance, composition & protocols | — |
-| 2.07 | Special methods, `@property`, class & static methods | — |
-| 2.08 | Type hints | `15-type-hints-dataclasses` (split) |
-| 2.09 | Dataclasses & enums | `15-type-hints-dataclasses` (split) |
-| 2.10 | Iterators & generators | `16-iterators-decorators` (split) |
-| 2.11 | Decorators | `16-iterators-decorators` (split) |
-| 2.12 | Context managers | `16-iterators-decorators` (split) |
-| 2.13 | Regular expressions | — |
-| 2.14 | Code quality: Ruff, type checking, pre-commit | — |
-| 2.15 | Testing with pytest | `18-testing-pytest` |
-| 2.16 | Git & GitHub basics | — |
-| 2.B | 🏆 Boss: command-line to-do app | `99-boss-cli-todo` |
-
-> `17-async-basics` moves to Section 4 (lesson 4.02), where it's taught right before FastAPI. Until Section 4 has content, the draft is parked in `drafts/`.
+| ID | Lesson |
+|---|---|
+| **Object-oriented programming** | |
+| 2.01 | Classes & objects: `class`, `__init__`, `self`, attributes, methods |
+| 2.02 | Inheritance & polymorphism: subclasses, `super()`, overriding |
+| 2.03 | Encapsulation: `_private` naming, `@property`, `@classmethod` / `@staticmethod` |
+| 2.04 | Dunder methods: `__str__` / `__repr__`, `__eq__`, `__len__`, operator overloading |
+| 2.05 | Dataclasses & enums: `@dataclass`, `Enum` |
+| 2.06 | Custom exceptions: an exception hierarchy for your app |
+| **Language deep dive** | |
+| 2.07 | Iterators & generators: the iteration protocol, `yield`, lazy evaluation |
+| 2.08 | Closures & decorators: functions as objects, writing decorators, `functools.wraps` |
+| 2.09 | Context managers: how `with` works, `__enter__` / `__exit__`, `contextlib` |
+| 2.10 | Pattern matching: `match` / `case`, structural patterns |
+| 2.11 | Type hints: annotations, `list[int]`, optional values, generics basics, `mypy` |
+| 2.12 | Standard library power tools: `collections`, `itertools`, `functools` |
+| 2.13 | Regular expressions: the `re` module, common patterns |
+| **Real-world Python** | |
+| 2.14 | Packages & project structure: `__init__.py`, `pyproject.toml`, `uv` / `poetry` |
+| 2.15 | Testing with pytest: asserts, fixtures, parametrize |
+| 2.16 | Logging & debugging: `logging`, `breakpoint()`, the VS Code debugger |
+| 2.17 | Concurrency intro: threads vs processes, `asyncio` / `async` / `await` basics |
+| 2.18 | Working with the web: HTTP basics with `requests` / `httpx`, calling a JSON API |
+| 2.B | 🏆 Boss: refactor the Section 1 tracker with OOP, tests, type hints and a package layout |
 
 ## Section 3: MySQL Basics
 
@@ -120,14 +123,14 @@ Two separate layers:
 | 3.13 | Migrations with Alembic |
 | 3.B | 🏆 Boss: design the course app's database schema |
 
-## Section 4: Python Framework
+## Section 4: Python Framework (FastAPI)
 
-> ⚠️ Framework choice pending (FastAPI vs Django). The list below assumes FastAPI.
+> 4.01–4.02 go deeper than 2.17–2.18 and focus on what FastAPI needs: REST design, and `async` endpoints.
 
 | ID | Lesson |
 |---|---|
-| 4.01 | HTTP & REST fundamentals |
-| 4.02 | async / await basics (moved from Section 1) |
+| 4.01 | HTTP & REST fundamentals (builds on 2.18) |
+| 4.02 | async / await in depth (builds on 2.17) |
 | 4.03 | Hello FastAPI, running with uvicorn |
 | 4.04 | Path & query parameters |
 | 4.05 | Pydantic models & validation |
@@ -199,8 +202,9 @@ Two separate layers:
 
 ## Open decisions
 
-- [ ] Migrate `content/sections/` to the new numbering: split `01-python-basics` into Sections 1–2, rename `02-mysql-basics` → `03-…`, add Section 2 (`python-intermediate`, biome `forest`)
-
-- [ ] Python framework: FastAPI or Django
+- [x] Migrate `content/sections/` to the new numbering: split `01-python-basics` into Sections 1–2, rename `02-mysql-basics` → `03-…`, add Section 2 (`python-intermediate`, biome `forest`)
+- [x] Rewrite Sections 1–2 content from scratch to match the v4 lists above (old lesson folders are replaced, not reused)
+- [x] Overlaps with Section 4: keep 4.01 (HTTP & REST) and 4.02 (async / await) as deeper, FastAPI-focused versions of 2.17–2.18
+- [x] Python framework: FastAPI
 - [ ] Second language(s) for translation
 - [x] Styling approach for the course app: CSS Modules + design tokens (see technical-spec.md §2)

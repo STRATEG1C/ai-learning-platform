@@ -14,7 +14,7 @@ A web app for following a Python full-stack course. Lessons are shown as a **gam
 | Phase | Scope | Backend |
 |---|---|---|
 | **Phase 1 (this spec)** | Frontend only. Lesson content is Markdown in the repo, progress is saved in the browser. | None |
-| **Phase 2** | The learner builds the backend during the course. Users, progress sync and an API replace localStorage. | FastAPI or Django (not decided yet) + MySQL |
+| **Phase 2** | The learner builds the backend during the course. Users, progress sync and an API replace localStorage. | FastAPI + MySQL |
 | **Phase 3 (ideas)** | Run Python in the browser (Pyodide), achievements, sounds, a contributor translation tool. | — |
 
 Phase 1 must be designed so that Phase 2 only replaces the **data-access layer** (see §5.3). UI components must not change.
@@ -549,7 +549,7 @@ It runs in CI and as a pre-commit check (optional: `lint-staged`).
 
 ## 9. Phase 2 preview (backend contract)
 
-This doesn't depend on the framework choice. It will be detailed after the FastAPI / Django decision.
+This doesn't depend on the framework choice. It will be detailed when Phase 2 starts (FastAPI).
 
 ### 9.1 API (REST, JSON, `/api/v1`)
 
@@ -603,7 +603,7 @@ After M7, lessons are created section by section from [course-outline.md](course
 
 ## 12. Open decisions
 
-- [ ] Backend framework for Phase 2: FastAPI or Django
+- [x] Backend framework for Phase 2: FastAPI
 - [ ] Second language and its code (the spec assumes `uk` as an example)
 - [x] App name: **Python Journey**
 - [x] Hosting: localhost only for now (`npm run dev` / `npm run preview`). Keep the build static so it can be deployed later without changes.
