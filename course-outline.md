@@ -75,7 +75,7 @@ Goal → Explanation → Try it → Recap → Common mistakes → Quiz (5 questi
 | **Working with data** | |
 | 1.21 | Files: `open()` with `with`, reading and writing text, `pathlib` |
 | 1.22 | JSON & CSV: `json.load` / `json.dump`, the `csv` module |
-| 1.B | 🏆 Boss: CLI to-do / expense tracker that saves its data to JSON |
+| 1.B | 🏆 Boss: CLI travel expense tracker that saves its data to JSON |
 
 ## Section 2: Python Intermediate
 
