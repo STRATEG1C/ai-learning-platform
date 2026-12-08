@@ -1,7 +1,7 @@
 # Python Full-Stack Course — Outline
 
 > Single source of truth for the course structure. Every content-generation prompt should reference this file.
-> Status: draft v4 (2026-12-08): Sections 1–2 rewritten from scratch as Python Basics and Python Advanced; earlier lesson drafts are not reused
+> Status: draft v4 (2026-12-08): Sections 1–2 rewritten from scratch as Python Basics and Python Intermediate; earlier lesson drafts are not reused
 
 ## Conventions
 
@@ -77,7 +77,7 @@ Goal → Explanation → Try it → Recap → Common mistakes → Quiz (5 questi
 | 1.22 | JSON & CSV: `json.load` / `json.dump`, the `csv` module |
 | 1.B | 🏆 Boss: CLI to-do / expense tracker that saves its data to JSON |
 
-## Section 2: Python Advanced
+## Section 2: Python Intermediate
 
 | ID | Lesson |
 |---|---|
