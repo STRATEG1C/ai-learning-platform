@@ -76,12 +76,16 @@ content/
         99-boss-cli-todo/
           meta.json
           en.md
+      side-quests/          # optional lessons that branch off the main path (§3.7)
+        01-dates-and-times/
+          meta.json
+          en.md
     02-mysql-basics/
       ...
 ```
 
 Rules:
-- Folder names start with a two-digit order number so they sort in the file system. Boss levels use the prefix `99-`.
+- Folder names start with a two-digit order number so they sort in the file system. Boss levels use the prefix `99-`. Side quests live in their own `side-quests/` folder and are numbered from `01-` there (§3.7).
 - The **language-independent** data (`section.json`, `meta.json`) is never duplicated per language.
 - Locale files are named `<locale>.md`, where `<locale>` is a supported locale code (§6).
 - `en.md` is **required** for every section and every lesson.
@@ -120,11 +124,12 @@ Rules:
 
 | Field | Type | Rule |
 |---|---|---|
-| `id` | string | `<section number>.<two-digit order>`, or `<n>.B` for a boss level |
+| `id` | string | `<section number>.<two-digit order>`, `<n>.B` for a boss level, or `<n>.S<order>` for a side quest (`1.S1`, §3.7) |
 | `slug` | string | kebab-case, unique within the section, used in URLs |
-| `order` | int | Must match the folder prefix. Boss = 99. |
-| `type` | enum | `lesson` \| `boss` |
-| `xp` | int | lesson: 30–80, boss: 150–300 |
+| `order` | int | Must match the folder prefix. Boss = 99. Side quests count separately, inside `side-quests/`. |
+| `type` | enum | `lesson` \| `boss` \| `side` |
+| `parent` | string (side quests only) | The `id` of the regular lesson in the same section that the side quest branches off. Required for `side`, not allowed otherwise. |
+| `xp` | int | lesson and side quest: 30–80, boss: 150–300 |
 | `durationMin` | int | Estimated minutes |
 | `map` | `{x, y}` (optional) | Position inside the section's map area: x 0–1000, y 0–`mapHeight`. If it's missing, a zigzag layout is generated automatically (§4.3.4). |
 | `status` | enum (optional) | `draft` \| `ready`, default `ready`. `draft` marks placeholder content; the content check lists drafts. Not shown to learners. |
@@ -211,6 +216,46 @@ A lesson has at most one `quiz` block. Translators translate `question`, `option
 
 **Code blocks:** fenced, with a language (`python`, `sql`, `bash`, `tsx`, `ts`, `json`, ...). Each has a copy button. A first-line comment like `# file: main.py` is shown as a filename label and removed from the displayed code.
 
+### 3.7 Side quests
+
+A **side quest** is an optional lesson that branches off the main path. It goes deeper into one topic (for example a built-in module such as `datetime`) without making the main path longer. Learners can skip side quests and still finish the course.
+
+**Content**
+- Folder: `content/sections/<NN-section>/side-quests/<NN-slug>/`, with `meta.json` and `<locale>.md` like a regular lesson.
+- `meta.json`: `"type": "side"`, `"id": "<n>.S<order>"` (for example `1.S1`), `order` matching the folder prefix, and `"parent"`: the id of a **regular lesson** in the same section. The side quest may use everything taught up to and including its parent.
+- The body has the same structure as a regular lesson (§3.5), including exactly **one quiz**.
+- Slugs share one namespace with the section's lessons (URLs are `/:lang/:sectionId/:slug` for both).
+- A parent may have more than one side quest. They are shown in `order`.
+
+**Progress (§4.6)**
+- A side quest has the same statuses as a regular lesson and is completed the same way (a perfect latest quiz attempt).
+- Its XP counts toward the learner's **total XP and level**.
+- It does **not** count toward section or course progress: "x / y lessons", the progress bars, the percentage and "Course completed" use main-path lessons (lessons and bosses) only.
+- It is never the **current lesson** ("you are here", the Continue button), even when it isn't completed.
+
+**Map (§4.3)**
+- Each side quest gets its **own row** in the zigzag, right after its parent (after the previous side quest when a parent has several), on the **same side** as the parent. The next main-path lesson continues the zigzag from the other side. So side quests add rows to the section's `mapHeight`.
+- The main route skips side quests: it joins main-path nodes only, as before.
+- A short **spur** joins the parent to its side quest: dotted while the side quest isn't completed, solid in the accent color when it is.
+- The node is **smaller** than a lesson node (40px; the touch target is still at least 44px on phones) and uses a compass icon instead of the number. It has the same states, caption, tooltip and touch card as a lesson node. The tooltip and card say "Side quest".
+- Accessible name: "Side quest 1.S1: Dates & times, new, 45 XP" (same pattern as lessons). In the DOM order, a side quest follows its parent.
+
+**List view (§4.4) and section page**
+- A side quest is a row right after its parent (and its earlier side quests), indented, with a "Side quest" badge.
+- The "Not completed" filter treats it like a lesson. "All done in this section" depends on main-path lessons only; side quests that are not completed are still listed under that line.
+
+**Lesson page (§4.5)**
+- The header shows a "Side quest" badge next to the facts, and the breadcrumbs are the same as for a lesson.
+- The completion card works as for a lesson.
+- **Previous / Next** stay on the main path: a regular lesson's Previous / Next never point to a side quest. A side quest's Previous is its parent, and its Next is the main-path lesson after its parent.
+- A regular lesson with side quests shows a **"Side quests" card** just before Previous / Next, with a link to each of them (title, duration, XP, status).
+
+**Profile (§4.7)**
+- Stats add "Side quests completed / total". "Lessons completed", "quizzes passed" and the average quiz score stay main-path only. Per-section cards keep counting main-path lessons; their "XP earned / XP available" includes side quests.
+
+**Content check (§8)**
+- Errors: a side quest without `parent`, a `parent` that isn't a regular lesson of the same section, `parent` on a lesson or boss, an id that doesn't match `<n>.S<order>`, a side quest without exactly one quiz.
+
 ---
 
 ## 4. Features
@@ -271,6 +316,7 @@ A lesson has at most one `quiz` block. Translators translate `question`, `option
 | `completed` | Filled, check icon, small star |
 | current (any state except `completed`) | + pulsing ring + player avatar marker ("you are here") |
 | boss (any state) | Larger, castle/flag icon |
+| side quest (any state) | Smaller, compass icon, on a spur beside its parent (§3.7) |
 
 Every node is clickable; nothing is locked.
 
@@ -286,7 +332,7 @@ If a lesson has no `map` field, place it with a zigzag: x alternates between 250
 
 ### 4.4 List view
 - Sections are collapsible groups. The header shows the number, title, biome icon, and a progress bar with "x / y lessons".
-- Each row shows the status icon, ID, title, duration and XP, plus a "Boss" badge where needed. Every row is a link. In-progress rows show the latest quiz score (e.g. "2 / 3").
+- Each row shows the status icon, ID, title, duration and XP, plus a "Boss" or "Side quest" badge where needed (side quests: §3.7). Every row is a link. In-progress rows show the latest quiz score (e.g. "2 / 3").
 - A filter shows All / Not completed. Inside a section where everything is completed, the lesson list is replaced by a single "All done in this section" line.
 - The filter and the expanded sections are saved in the settings store, so they survive reloads.
 - By default, the section containing the current lesson is expanded and the others are collapsed. The expanded state is saved.
@@ -305,7 +351,7 @@ If a lesson has no `map` field, place it with a zigzag: x alternates between 250
   - Options are shown in a shuffled order, which stays the same during one attempt. The stored `answer` index refers to the original order.
   - After the user picks an answer, show whether it's correct and the explanation.
   - The quiz can be retaken as often as the learner likes. Every finished attempt replaces the saved result (§4.6), and the results card says what changed (XP up or down, completed or not).
-- **Footer:** a completion card (see §4.6: lessons are completed by passing their quiz; boss levels have a "Complete" button), then Previous / Next links. Previous / Next are always links.
+- **Footer:** a completion card (see §4.6: lessons are completed by passing their quiz; boss levels have a "Complete" button), then Previous / Next links. Previous / Next are always links. Side quests: see §3.7 for the "Side quests" card and how Previous / Next skip them.
 - Code blocks have a copy button with an "Copied!" confirmation for screen readers.
 
 ### 4.6 Progress and XP
@@ -326,13 +372,13 @@ interface ProgressState {
 - **Lesson status** (`new` | `in-progress` | `completed`):
   - regular lesson: `new` with no attempt, `in-progress` when the latest attempt isn't perfect, `completed` when it is. A worse retry can turn a completed lesson back into `in-progress`.
   - boss level: `completed` once its "Complete" button was pressed (no undo), otherwise `new`.
-- **Current lesson** ("you are here"): the first lesson in course order that isn't `completed`. When everything is done, there's none.
+- **Current lesson** ("you are here"): the first lesson in course order that isn't `completed`. When everything is done, there's none. Side quests are never the current lesson (§3.7).
 - **XP follows the latest result:**
   - regular lesson: `round(meta.xp × correct / total)` of the latest attempt, so a perfect quiz gives the full `meta.xp` and partial scores give partial XP. XP **can go down** after a worse retry.
   - boss level: `meta.xp` when completed.
   - Records for lesson IDs that no longer exist in the content give no XP.
 - **Quiz size changes:** the content index stores each lesson's number of quiz questions (`quizSize`). A saved result whose `total` differs from the current `quizSize` (a question was added or removed since) counts as `in-progress`, never `completed`, and the results card / completion card say "This quiz has changed since your last attempt". XP still uses `correct / total` of the saved result.
-- **Course progress (100%)** = completed lessons ÷ all lessons. So every quiz must be passed and every boss completed.
+- **Course progress (100%)** = completed lessons ÷ all lessons. So every quiz must be passed and every boss completed. Side quests are not part of this (§3.7).
 - **Level:** `level = floor(sqrt(xp / 100)) + 1`. Level *n* starts at `100 × (n−1)²` XP. Progress to the next level is shown as a bar. Because XP can go down, the level can too. That happens without any announcement.
 - **Content rule:** every regular lesson has exactly one quiz, and boss levels have none (enforced by `content:check`).
 - **Reset progress** (settings) asks for confirmation first and clears progress only, not settings.
@@ -341,7 +387,7 @@ interface ProgressState {
 
 ### 4.7 Profile page
 - **Level card:** a large level badge (a shield shape with the level number), total XP, and a progress bar to the next level ("50 XP to level 4").
-- **Stats:** lessons completed / total, quizzes passed / total, average latest quiz score (percentage, over lessons with at least one attempt; "—" when there are none), boss levels completed / total.
+- **Stats:** lessons completed / total, quizzes passed / total, average latest quiz score (percentage, over lessons with at least one attempt; "—" when there are none), boss levels completed / total, side quests completed / total (§3.7).
 - **Sections:** one card per section in its biome colors: number, icon, title, completed / total, XP earned / XP available, and a link to the section.
 - **Boss badges:** one badge per boss level. Earned badges are in full color with the completion date. Unearned ones are a muted silhouette with the boss title and "Not yet".
 - **Empty state:** with no progress at all, a friendly message and a "Start the journey" button instead of the stats.
@@ -401,19 +447,21 @@ scripts/
 
 ```ts
 type Locale = 'en' | 'uk';          // extend as translations are added
-type LessonId = string;             // "1.03", "1.B"
+type LessonId = string;             // "1.03", "1.B", "1.S1"
 type LessonStatus = 'new' | 'in-progress' | 'completed';   // "current" is a separate flag (§4.6)
 
 interface Section {
   id: string; number: number; biome: Biome; mapHeight: number;
   title: string; summary: string;      // resolved for the active locale
-  lessonIds: LessonId[];               // in order
+  lessonIds: LessonId[];               // main path, in order
+  sideQuestIds: LessonId[];            // side quests, in order (§3.7)
   isFallback: boolean;                 // true if English shown instead of the active locale
 }
 
 interface LessonMeta {
   id: LessonId; slug: string; sectionId: string; order: number;
-  type: 'lesson' | 'boss'; xp: number; durationMin: number;
+  type: 'lesson' | 'boss' | 'side'; xp: number; durationMin: number;
+  parent?: LessonId;                   // side quests only (§3.7)
   map?: { x: number; y: number };
   title: string; summary: string; isFallback: boolean;
 }
@@ -533,6 +581,7 @@ A Node script (run with `tsx`) that reuses the zod schemas from `src/data/schema
 - the folder prefix doesn't match `number` / `order`
 - an invalid `quiz` block (YAML or schema), or more than one quiz block
 - a regular lesson without a quiz block, or a boss level with one
+- a side-quest rule is broken (§3.7)
 - a `map` coordinate outside the section bounds
 - a locale file with an unsupported locale code
 
@@ -596,6 +645,7 @@ The Markdown files stay the source of truth. An import command loads them into t
 | **M5** | List view + view toggle (URL + saved setting) + Continue button | Matches §4.2 and §4.4 |
 | **M6** | Map view: layout function, biomes, route segments, nodes, tooltips, auto-scroll, keyboard access | Matches §4.3; it works on phone width |
 | **M7** | Profile page, celebrations, 404 page, final accessibility and performance pass, optional Playwright smoke test | Matches §4.7 and §10 |
+| **M10** | Side quests (§3.7): content schema and check, progress rules, map spur and node, list rows, lesson page card and Previous / Next, profile stat | Matches §3.7; unit tests cover the progress and layout rules; an e2e test covers a side quest once real side-quest content exists |
 
 After M7, lessons are created section by section from [course-outline.md](course-outline.md) using the lesson-generation prompt.
 

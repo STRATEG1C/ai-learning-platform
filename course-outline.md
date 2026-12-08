@@ -10,6 +10,7 @@
 - **Planned vs. published ids:** the ids in the section tables below are the **planned** positions in the finished course. In `content/`, the lessons that exist are numbered without gaps (1.01, 1.02, …), so a lesson's published id can be lower than its planned id until every lesson before it is written. Match the two by slug. After adding lessons, re-run `prompts/M8.1-contiguous-ids.md`.
 - **Lesson length:** 30–45 minutes of reading + practice.
 - **Boss level:** a mini-project at the end of a section, combining its lessons.
+- **Side quest:** an optional lesson that branches off a main-path lesson (its parent) and goes deeper into one topic, such as a popular built-in module. It gives XP but doesn't count toward section or course progress. IDs are `<n>.S<k>` (e.g. `1.S1`). Details: [technical-spec.md](technical-spec.md) §3.7.
 
 ## Multi-language strategy
 
@@ -76,6 +77,15 @@ Goal → Explanation → Try it → Recap → Common mistakes → Quiz (5 questi
 | 1.21 | Files: `open()` with `with`, reading and writing text, `pathlib` |
 | 1.22 | JSON & CSV: `json.load` / `json.dump`, the `csv` module |
 | 1.B | 🏆 Boss: CLI travel expense tracker that saves its data to JSON |
+
+**Side quests** (optional, built-in modules)
+
+| ID | Parent | Topic |
+|---|---|---|
+| 1.S1 | 1.18 | 🧭 Math & statistics: more of `math` (`isclose`, `gcd`, `log`, trigonometry basics), `statistics` (`mean`, `median`, `mode`, `stdev`), exact numbers with `decimal` and `fractions` |
+| 1.S2 | 1.20 | 🧭 Random: `randint`, `choice`, `choices` with weights, `sample`, `shuffle`, seeds; a small dice or quiz game |
+| 1.S3 | 1.21 | 🧭 Command-line tools: `sys.argv`, `sys.exit` and exit codes, `os.environ`, `os` vs `pathlib`, `argparse`; a small CLI tool |
+| 1.S4 | 1.22 | 🧭 Dates & times: `datetime`, `date`, `time`, `timedelta`, parsing and formatting, comparing and sorting dates, time zones basics (`zoneinfo`), the `time` module (`sleep`, measuring time) |
 
 ## Section 2: Python Intermediate
 
