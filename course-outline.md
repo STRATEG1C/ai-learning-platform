@@ -7,6 +7,7 @@
 
 - **Lesson language:** English (`en`) is the source language. Translations are added later.
 - **Lesson ID format:** `<section-number>.<lesson-number>` (e.g. `1.03`), slug in kebab-case.
+- **Planned vs. published ids:** the ids in the section tables below are the **planned** positions in the finished course. In `content/`, the lessons that exist are numbered without gaps (1.01, 1.02, …), so a lesson's published id can be lower than its planned id until every lesson before it is written. Match the two by slug (the "Draft" column). After adding lessons, re-run `prompts/M8.1-contiguous-ids.md`.
 - **Lesson length:** 30–45 minutes of reading + practice.
 - **Boss level:** a mini-project at the end of a section, combining its lessons.
 
