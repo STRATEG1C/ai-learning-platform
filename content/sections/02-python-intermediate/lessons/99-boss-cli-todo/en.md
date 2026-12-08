@@ -118,7 +118,7 @@ Do the steps in order. After each one, run the code and check it. Every step has
 
 Create `models.py`. Define a dataclass `Task` with the fields `id: int`, `title: str` and `done: bool` (default `False`). Also define a custom exception `TodoError`.
 
-Hint: a custom exception is a class that inherits from `Exception` (lesson 2.03). Remember the `@dataclass` decorator (lesson 2.08).
+Hint: a custom exception is a class that inherits from `Exception` (lesson 2.02). Remember the `@dataclass` decorator (lesson 2.04).
 
 :::solution
 ```python

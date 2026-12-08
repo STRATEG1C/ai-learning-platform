@@ -1,0 +1,9 @@
+{
+  "id": "2.04",
+  "slug": "type-hints-and-dataclasses",
+  "order": 4,
+  "type": "lesson",
+  "xp": 70,
+  "durationMin": 45,
+  "status": "draft"
+}
