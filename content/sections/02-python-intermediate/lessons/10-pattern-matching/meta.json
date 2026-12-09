@@ -1,0 +1,9 @@
+{
+  "id": "2.10",
+  "slug": "pattern-matching",
+  "order": 10,
+  "type": "lesson",
+  "xp": 60,
+  "durationMin": 50,
+  "status": "draft"
+}
