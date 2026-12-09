@@ -1,0 +1,9 @@
+{
+  "id": "2.B",
+  "slug": "expense-tracker-refactor",
+  "order": 99,
+  "type": "boss",
+  "xp": 280,
+  "durationMin": 180,
+  "status": "draft"
+}
