@@ -1,0 +1,9 @@
+{
+  "id": "2.15",
+  "slug": "testing-with-pytest",
+  "order": 15,
+  "type": "lesson",
+  "xp": 70,
+  "durationMin": 55,
+  "status": "draft"
+}
