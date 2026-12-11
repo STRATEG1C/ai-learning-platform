@@ -126,6 +126,18 @@ Goal → Explanation → Try it → Recap → Common mistakes → Quiz (5 questi
 | 3.11 | Python + PyMySQL, preventing SQL injection |
 | 3.12 | SQLAlchemy ORM |
 | 3.13 | Migrations with Alembic |
+| | **PostgreSQL** (builds on 3.01–3.13: what PostgreSQL does differently or adds; later sections keep MySQL) |
+| 3.14 | PostgreSQL: first steps (Docker, `psql`, schemas and roles, types, the travel journal schema) |
+| 3.15 | Writing & reading data the PostgreSQL way: `RETURNING`, sequences, upserts, case-sensitive text, dates and intervals, `FILTER` |
+| 3.16 | CTEs, recursive queries, `generate_series`, `DISTINCT ON` |
+| 3.17 | Window functions |
+| 3.18 | JSONB and arrays |
+| 3.19 | Your own types and constraints: enums, domains, generated columns, ranges and exclusion constraints |
+| 3.20 | Indexes in PostgreSQL & `EXPLAIN ANALYZE`: B-tree, GIN, partial and expression indexes |
+| 3.21 | Transactions & MVCC: isolation levels, `VACUUM`, transactional DDL |
+| 3.22 | Views, materialized views, functions and triggers |
+| 3.23 | Full-text search |
+| 3.24 | Python + psycopg 3; SQLAlchemy and Alembic on PostgreSQL |
 | 3.B | 🏆 Boss: design the course app's database schema |
 
 ## Section 4: Python Framework (FastAPI)
