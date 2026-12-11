@@ -1,0 +1,9 @@
+{
+  "id": "3.21",
+  "slug": "transactions-and-mvcc",
+  "order": 21,
+  "type": "lesson",
+  "xp": 70,
+  "durationMin": 85,
+  "status": "draft"
+}

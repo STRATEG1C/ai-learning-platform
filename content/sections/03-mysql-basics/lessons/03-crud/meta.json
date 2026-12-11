@@ -1,0 +1,9 @@
+{
+  "id": "3.03",
+  "slug": "crud",
+  "order": 3,
+  "type": "lesson",
+  "xp": 65,
+  "durationMin": 60,
+  "status": "draft"
+}

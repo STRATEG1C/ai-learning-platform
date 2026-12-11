@@ -1,0 +1,9 @@
+{
+  "id": "3.12",
+  "slug": "sqlalchemy-orm",
+  "order": 12,
+  "type": "lesson",
+  "xp": 75,
+  "durationMin": 85,
+  "status": "draft"
+}

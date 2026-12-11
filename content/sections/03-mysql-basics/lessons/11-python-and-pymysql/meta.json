@@ -1,0 +1,9 @@
+{
+  "id": "3.11",
+  "slug": "python-and-pymysql",
+  "order": 11,
+  "type": "lesson",
+  "xp": 70,
+  "durationMin": 80,
+  "status": "draft"
+}

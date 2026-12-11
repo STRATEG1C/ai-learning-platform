@@ -1,0 +1,9 @@
+{
+  "id": "3.B",
+  "slug": "course-app-database",
+  "order": 99,
+  "type": "boss",
+  "xp": 290,
+  "durationMin": 180,
+  "status": "draft"
+}

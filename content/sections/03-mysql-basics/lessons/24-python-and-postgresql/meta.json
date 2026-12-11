@@ -1,0 +1,9 @@
+{
+  "id": "3.24",
+  "slug": "python-and-postgresql",
+  "order": 24,
+  "type": "lesson",
+  "xp": 75,
+  "durationMin": 110,
+  "status": "draft"
+}

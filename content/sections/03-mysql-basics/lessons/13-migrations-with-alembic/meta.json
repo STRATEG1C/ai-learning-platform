@@ -1,0 +1,9 @@
+{
+  "id": "3.13",
+  "slug": "migrations-with-alembic",
+  "order": 13,
+  "type": "lesson",
+  "xp": 65,
+  "durationMin": 75,
+  "status": "draft"
+}

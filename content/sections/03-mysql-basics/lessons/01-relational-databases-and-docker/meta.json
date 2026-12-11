@@ -1,0 +1,9 @@
+{
+  "id": "3.01",
+  "slug": "relational-databases-and-docker",
+  "order": 1,
+  "type": "lesson",
+  "xp": 50,
+  "durationMin": 50,
+  "status": "draft"
+}

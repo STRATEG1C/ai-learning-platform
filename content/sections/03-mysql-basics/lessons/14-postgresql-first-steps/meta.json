@@ -1,0 +1,9 @@
+{
+  "id": "3.14",
+  "slug": "postgresql-first-steps",
+  "order": 14,
+  "type": "lesson",
+  "xp": 60,
+  "durationMin": 60,
+  "status": "draft"
+}

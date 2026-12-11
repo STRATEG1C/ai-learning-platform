@@ -1,0 +1,9 @@
+{
+  "id": "3.10",
+  "slug": "normalization-and-schema-design",
+  "order": 10,
+  "type": "lesson",
+  "xp": 60,
+  "durationMin": 65,
+  "status": "draft"
+}
