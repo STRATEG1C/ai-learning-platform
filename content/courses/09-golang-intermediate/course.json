@@ -1,0 +1,9 @@
+{
+  "id": "golang-intermediate",
+  "number": 9,
+  "biome": "prairie",
+  "mapHeight": 1000,
+  "status": "planned",
+  "requires": ["golang-basics"],
+  "world": { "x": 700, "y": 260, "r": 220 }
+}

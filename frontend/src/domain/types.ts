@@ -1,4 +1,5 @@
-export type Biome = 'meadow' | 'forest' | 'mines' | 'forge' | 'village' | 'sky' | 'castle';
+export type Biome =
+  'meadow' | 'forest' | 'mines' | 'forge' | 'village' | 'sky' | 'castle' | 'prairie';
 export type LessonId = string; // "1.03", "1.B"
 export type LessonStatus = 'new' | 'in-progress' | 'completed';
 

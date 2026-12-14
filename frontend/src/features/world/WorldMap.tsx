@@ -255,7 +255,9 @@ function ZoneLink({
         <span className={styles.labelTitle}>
           {course.number}. {course.title}
         </span>
-        <span className={styles.labelMeta}>{t('sidebar.progress', { completed, total })}</span>
+        <span className={styles.labelMeta}>
+          {t('sidebar.progress', { completed, count: total })}
+        </span>
       </span>
     </Link>
   );

@@ -3,6 +3,7 @@ import { toString } from 'hast-util-to-string';
 import bash from 'highlight.js/lib/languages/bash';
 import css from 'highlight.js/lib/languages/css';
 import dockerfile from 'highlight.js/lib/languages/dockerfile';
+import go from 'highlight.js/lib/languages/go';
 import ini from 'highlight.js/lib/languages/ini';
 import javascript from 'highlight.js/lib/languages/javascript';
 import json from 'highlight.js/lib/languages/json';
@@ -32,6 +33,7 @@ const lowlight = createLowlight({
   yaml,
   dockerfile,
   ini,
+  go,
 });
 lowlight.registerAlias({
   typescript: ['tsx'],
@@ -39,6 +41,7 @@ lowlight.registerAlias({
   xml: ['html'],
   ini: ['toml', 'env'],
   bash: ['sh', 'shell', 'zsh'],
+  go: ['golang'],
 });
 
 /** Blocks in these languages are plain text on purpose. */

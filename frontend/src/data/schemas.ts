@@ -5,7 +5,16 @@ import { GROUP_ICON_NAMES } from '../domain/types.ts';
 
 const kebab = z.string().check(z.regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, 'must be kebab-case'));
 
-export const BIOMES = ['meadow', 'forest', 'mines', 'forge', 'village', 'sky', 'castle'] as const;
+export const BIOMES = [
+  'meadow',
+  'forest',
+  'mines',
+  'forge',
+  'village',
+  'sky',
+  'castle',
+  'prairie',
+] as const;
 
 /** The world map is a fixed box of these units; zones are placed in it by hand. */
 export const WORLD_WIDTH = 2400;

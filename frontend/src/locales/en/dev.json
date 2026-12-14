@@ -15,7 +15,8 @@
       "forge": "Forge",
       "village": "Village",
       "sky": "Sky",
-      "castle": "Castle"
+      "castle": "Castle",
+      "prairie": "Prairie"
     }
   },
   "inspector": "Content inspector",

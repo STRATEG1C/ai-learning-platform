@@ -215,6 +215,18 @@ Goal → Explanation → Try it → Recap → Common mistakes → Quiz (5 questi
 | 7.09 | Deploying |
 | 7.B | 🏆 Final project: the course app, full stack |
 
+## Course 8: Golang Basics
+
+Biome `prairie`. Doesn't require another course. Only the first lesson is planned so far; the rest of the list comes later.
+
+| ID | Lesson |
+|---|---|
+| 8.01 | Installing Go (Go 1.26+, `go version`, PATH, first module and `go run .`, VS Code Go extension) |
+
+## Course 9: Golang Intermediate
+
+Biome `prairie`, like Course 8. Requires Golang Basics. Planned: shown as "Coming soon" on the world map; no lessons yet.
+
 ---
 
 ## Open decisions

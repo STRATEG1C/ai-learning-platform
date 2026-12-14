@@ -49,6 +49,9 @@
   --biome-castle-bg: #e2d6d6;
   --biome-castle-fg: #3d1d2a;
   --biome-castle-accent: #9b2c4a;
+  --biome-prairie-bg: #f3e7bf;
+  --biome-prairie-fg: #3b3213;
+  --biome-prairie-accent: #0a7391;
 
   /* Code */
   --code-bg: #f3ebd8;
@@ -167,6 +170,9 @@
     --biome-castle-bg: #36232b;
     --biome-castle-fg: #efd9de;
     --biome-castle-accent: #e0708f;
+    --biome-prairie-bg: #302a12;
+    --biome-prairie-fg: #f3e7bf;
+    --biome-prairie-accent: #4cc9e8;
 
     /* Map */
     --map-path-bed: rgb(0 0 0 / 0.3);
@@ -245,6 +251,9 @@
   --biome-castle-bg: #36232b;
   --biome-castle-fg: #efd9de;
   --biome-castle-accent: #e0708f;
+  --biome-prairie-bg: #302a12;
+  --biome-prairie-fg: #f3e7bf;
+  --biome-prairie-accent: #4cc9e8;
 
   /* Map */
   --map-path-bed: rgb(0 0 0 / 0.3);

@@ -57,7 +57,9 @@ function CourseLink({ course }: { course: Course }) {
         <span className={styles.courseTitle}>
           {course.number}. {course.title}
         </span>
-        <span className={styles.courseMeta}>{t('sidebar.progress', { completed, total })}</span>
+        <span className={styles.courseMeta}>
+          {t('sidebar.progress', { completed, count: total })}
+        </span>
         <ProgressBar value={completed} max={total} label="" decorative />
       </span>
     </NavLink>

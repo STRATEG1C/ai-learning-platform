@@ -246,7 +246,8 @@
   "sidebar": {
     "label": "Courses",
     "courses": "Courses",
-    "progress": "{{completed}} / {{total}} lessons",
+    "progress_one": "{{completed}} / {{count}} lesson",
+    "progress_other": "{{completed}} / {{count}} lessons",
     "comingSoon": "Coming soon",
     "allCourses": "All courses",
     "map": "Course map",

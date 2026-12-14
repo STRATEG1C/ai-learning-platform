@@ -105,7 +105,7 @@ Rules:
 |---|---|---|
 | `id` | string | kebab-case, unique |
 | `number` | int | 1..n, unique, must match the folder prefix |
-| `biome` | enum | `meadow` \| `forest` \| `mines` \| `forge` \| `village` \| `sky` \| `castle` (see §7.3) |
+| `biome` | enum | `meadow` \| `forest` \| `mines` \| `forge` \| `village` \| `sky` \| `castle` \| `prairie` (see §7.3) |
 | `mapHeight` | int | Height of this course's map area in map units. Width is always 1000. |
 | `status` | enum, optional | `available` (default) or `planned`. A planned course has no lessons yet: it shows as a locked "Coming soon" zone and its URL is a 404. |
 | `requires` | array, optional | Ids of **earlier** courses (lower `number`) that must be completed first (every lesson, boss included). Until then the course is **locked** (§4.2.1). Default `[]`. Use it only where one course is the next level of the same subject (Python Intermediate requires Python Basics); the journey is otherwise free, so MySQL Basics can start without Python. |
@@ -535,7 +535,7 @@ A friendly adventure-game look: a hand-drawn map with soft shadows, rounded "chu
 - Spacing scale (4px base), radius scale, shadow scale (including the "chunky" bottom shadow for buttons).
 - Contrast: body text meets WCAG AA in both themes.
 
-### 7.3 Biomes (one per course)
+### 7.3 Biomes (one per course; the Go courses share one)
 
 | # | Course | Biome | Mood |
 |---|---|---|---|
@@ -546,6 +546,8 @@ A friendly adventure-game look: a hand-drawn map with soft shadows, rounded "chu
 | 5 | Developing Application | `village` | houses, a workshop, scaffolding |
 | 6 | Learn React | `sky` | floating islands, clouds, ⚛ shaped stars |
 | 7 | Full Stack | `castle` | the final castle, banners, the end goal |
+| 8 | Golang Basics | `prairie` | the gopher's home (Go's mascot): golden grass, burrows, cacti and mesas of North and Central America; the accent is Go's cyan |
+| 9 | Golang Intermediate | `prairie` | shares the gopher's prairie with Golang Basics (planned) |
 
 Biome art is built from **inline SVG shapes made in code** (no image files are needed for Phase 1), so it scales cleanly and supports both themes. Each biome is one component: `<Biome name="meadow" width={1000} height={mapHeight} />`.
 

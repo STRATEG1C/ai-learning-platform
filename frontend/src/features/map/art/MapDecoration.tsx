@@ -6,6 +6,7 @@ import { FOREST_ART } from './ForestArt';
 import { FORGE_ART } from './ForgeArt';
 import { MEADOW_ART } from './MeadowArt';
 import { MINES_ART } from './MinesArt';
+import { PRAIRIE_ART } from './PrairieArt';
 import { SKY_ART } from './SkyArt';
 import { VILLAGE_ART } from './VillageArt';
 
@@ -17,6 +18,7 @@ const ART: Record<Biome, Record<string, () => ReactNode>> = {
   village: VILLAGE_ART,
   sky: SKY_ART,
   castle: CASTLE_ART,
+  prairie: PRAIRIE_ART,
 };
 
 /** Decorations stay quiet behind the route and the nodes. */

@@ -30,6 +30,13 @@ describe('rehypeHighlightLite', () => {
     expect(code.properties.className).toContain('hljs');
   });
 
+  it('highlights Go, also written as golang', () => {
+    for (const lang of ['go', 'golang']) {
+      const { html } = run(lang, 'package main\n\nfunc main() {}\n');
+      expect(html).toContain('hljs-keyword');
+    }
+  });
+
   it('understands aliases', () => {
     const { html } = run('sh', 'if true; then echo hi; fi');
     expect(html).toContain('hljs-keyword');

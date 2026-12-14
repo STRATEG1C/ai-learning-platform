@@ -1,0 +1,9 @@
+{
+  "id": "8.01",
+  "slug": "installing-go",
+  "order": 1,
+  "type": "lesson",
+  "xp": 30,
+  "durationMin": 40,
+  "status": "draft"
+}

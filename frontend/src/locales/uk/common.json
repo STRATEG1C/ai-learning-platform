@@ -256,7 +256,10 @@
   "sidebar": {
     "label": "Курси",
     "courses": "Курси",
-    "progress": "{{completed}} / {{total}} уроків",
+    "progress_one": "{{completed}} / {{count}} урок",
+    "progress_few": "{{completed}} / {{count}} уроки",
+    "progress_many": "{{completed}} / {{count}} уроків",
+    "progress_other": "{{completed}} / {{count}} уроку",
     "comingSoon": "Незабаром",
     "allCourses": "Усі курси",
     "map": "Карта курсу",
