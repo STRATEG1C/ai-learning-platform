@@ -14,7 +14,6 @@ import { useLockNote } from '@/features/progress/useLockNote';
 import type { View } from './geometry/view';
 import {
   mistClearings,
-  roadPaths,
   wildDecorations,
   zoneDecorations,
   zonePaths,
@@ -35,7 +34,8 @@ const FAR = { x: -6000, y: -6000, width: WORLD_WIDTH + 12000, height: WORLD_HEIG
 /**
  * One land with a zone per course. Everything outside the open courses lies under mist; planned
  * courses show through it. Zones are links; the map pans and zooms. An open zone lights up while
- * the pointer is over it or its label, and a click on it opens the course too.
+ * the pointer is over it or its label. A click on any zone opens its course; a locked or planned
+ * one says there what to complete first.
  */
 export function WorldMap() {
   const { t } = useTranslation();
@@ -87,7 +87,7 @@ export function WorldMap() {
               data-hovered={hovered === course.id || undefined}
               onPointerEnter={open ? () => setHovered(course.id) : undefined}
               onPointerLeave={open ? () => setHovered(null) : undefined}
-              onClick={open ? () => navigate(`/${locale}/${course.id}`) : undefined}
+              onClick={() => navigate(`/${locale}/${course.id}`)}
             >
               <path d={outlines[i]} className={styles.zone} />
               {zoneDecorations(zone, course.biome).map((decoration, j) => (
@@ -96,9 +96,6 @@ export function WorldMap() {
             </g>
           );
         })}
-        {roadPaths(zones).map((d, i) => (
-          <path key={`road-${i}`} d={d} className={styles.road} />
-        ))}
       </>
     ),
     [courses, zones, outlines, locks, hovered, locale, navigate],
@@ -194,7 +191,11 @@ export function WorldMap() {
                 onPointerLeave={isLocked(course) ? undefined : () => setHovered(null)}
               >
                 {isLocked(course) ? (
-                  <LockedZone course={course} missing={locks.get(course.id) ?? []} />
+                  <LockedZone
+                    course={course}
+                    missing={locks.get(course.id) ?? []}
+                    onFocus={() => reveal(zone.x, zone.y)}
+                  />
                 ) : (
                   <ZoneLink
                     course={course}
@@ -252,9 +253,7 @@ function ZoneLink({
         <Icon size={20} aria-hidden="true" />
       </span>
       <span className={styles.labelText}>
-        <span className={styles.labelTitle}>
-          {course.number}. {course.title}
-        </span>
+        <span className={styles.labelTitle}>{course.title}</span>
         <span className={styles.labelMeta}>
           {t('sidebar.progress', { completed, count: total })}
         </span>
@@ -263,22 +262,35 @@ function ZoneLink({
   );
 }
 
-function LockedZone({ course, missing }: { course: Course; missing: Course[] }) {
+function LockedZone({
+  course,
+  missing,
+  onFocus,
+}: {
+  course: Course;
+  missing: Course[][];
+  onFocus: () => void;
+}) {
   const { t } = useTranslation();
+  const locale = useContentLocale();
   const lockNote = useLockNote(missing);
   return (
-    <span className={styles.label} data-locked="" aria-disabled="true">
+    <Link
+      to={`/${locale}/${course.id}`}
+      className={styles.label}
+      data-locked=""
+      onFocus={onFocus}
+      draggable={false}
+    >
       <span className={styles.ring}>
         <Lock size={18} aria-hidden="true" />
       </span>
       <span className={styles.labelText}>
-        <span className={styles.labelTitle}>
-          {course.number}. {course.title}
-        </span>
+        <span className={styles.labelTitle}>{course.title}</span>
         <span className={styles.labelMeta}>
           {course.status === 'planned' ? t('sidebar.comingSoon') : lockNote}
         </span>
       </span>
-    </span>
+    </Link>
   );
 }

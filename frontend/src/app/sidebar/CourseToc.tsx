@@ -61,9 +61,7 @@ export function CourseToc({ course }: { course: Course }) {
         <span className={styles.courseIcon} aria-hidden="true">
           <Icon size={18} />
         </span>
-        <span>
-          {course.number}. {course.title}
-        </span>
+        <span>{course.title}</span>
       </h2>
       <NavLink end to={`/${lang}/${course.id}`} className={styles.item}>
         <MapIcon size={16} aria-hidden="true" className={styles.itemIcon} />

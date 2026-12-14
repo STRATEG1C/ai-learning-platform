@@ -84,6 +84,8 @@ Goal → Explanation → Try it → Recap → Common mistakes → Quiz (5 questi
 
 ## Course 2: Python Intermediate
 
+Requires Python Basics.
+
 | ID | Lesson |
 |---|---|
 | **Object-oriented programming** | |
@@ -110,6 +112,8 @@ Goal → Explanation → Try it → Recap → Common mistakes → Quiz (5 questi
 | 2.B | 🏆 Boss: refactor the Course 1 tracker with OOP, tests, type hints and a package layout |
 
 ## Course 3: MySQL Basics
+
+No requirements.
 
 | ID | Lesson |
 |---|---|
@@ -142,6 +146,8 @@ Goal → Explanation → Try it → Recap → Common mistakes → Quiz (5 questi
 
 ## Course 4: Python Framework (FastAPI)
 
+Requires Python Intermediate and MySQL Basics.
+
 > 4.01–4.02 go deeper than 2.17–2.18 and focus on what FastAPI needs: REST design, and `async` endpoints.
 
 | ID | Lesson |
@@ -164,6 +170,8 @@ Goal → Explanation → Try it → Recap → Common mistakes → Quiz (5 questi
 
 ## Course 5: Developing Application (course backend)
 
+Requires Python Intermediate and MySQL Basics.
+
 | ID | Lesson |
 |---|---|
 | 5.01 | Requirements & API design |
@@ -179,6 +187,8 @@ Goal → Explanation → Try it → Recap → Common mistakes → Quiz (5 questi
 | 5.B | 🏆 Boss: complete, tested, deployed course API |
 
 ## Course 6: Learn React
+
+No requirements.
 
 | ID | Lesson |
 |---|---|
@@ -201,6 +211,8 @@ Goal → Explanation → Try it → Recap → Common mistakes → Quiz (5 questi
 | 6.B | 🏆 Boss: lesson browser UI with mocked data |
 
 ## Course 7: Full Stack Application
+
+Requires Python Intermediate or Golang Intermediate, MySQL Basics and Course Backend.
 
 | ID | Lesson |
 |---|---|

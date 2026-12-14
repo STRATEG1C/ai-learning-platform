@@ -4,5 +4,10 @@
   "biome": "castle",
   "mapHeight": 1000,
   "status": "planned",
+  "requires": [
+    ["python-intermediate", "golang-intermediate"],
+    "mysql-basics",
+    "course-backend"
+  ],
   "world": { "x": 1380, "y": 380, "r": 240 }
 }

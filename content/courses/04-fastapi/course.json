@@ -4,5 +4,6 @@
   "biome": "forge",
   "mapHeight": 1000,
   "status": "planned",
+  "requires": ["python-intermediate", "mysql-basics"],
   "world": { "x": 1680, "y": 820, "r": 230 }
 }

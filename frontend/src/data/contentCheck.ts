@@ -323,8 +323,8 @@ export function checkContent(
   };
 
   const sortedCourses = [...courses.values()].sort((a, b) => a.dir.localeCompare(b.dir));
-  const numberById = new Map(
-    sortedCourses.flatMap((c) => (c.meta ? [[c.meta.id, c.meta.number] as const] : [])),
+  const requiresById = new Map(
+    sortedCourses.flatMap((c) => (c.meta ? [[c.meta.id, c.meta.requires.flat()] as const] : [])),
   );
   for (const course of sortedCourses) {
     const base = `courses/${course.dir}`;
@@ -343,17 +343,15 @@ export function checkContent(
       if (dupNumber)
         error(metaPath, `Duplicate course number ${meta.number} (also in ${dupNumber})`);
       else seenCourseNumbers.set(meta.number, course.dir);
-      // Only earlier courses, so the requirements can't form a cycle.
-      for (const id of new Set(meta.requires)) {
-        const required = numberById.get(id);
-        if (required === undefined) error(metaPath, `Requires unknown course "${id}"`);
-        else if (required >= meta.number) {
-          error(metaPath, `Requires "${id}", which does not come before this course`);
-        }
+      const required = meta.requires.flat();
+      for (const id of new Set(required)) {
+        if (!requiresById.has(id)) error(metaPath, `Requires unknown course "${id}"`);
       }
-      if (new Set(meta.requires).size < meta.requires.length) {
+      if (new Set(required).size < required.length) {
         error(metaPath, 'Requires the same course twice');
       }
+      const cycle = requirementCycle(meta.id, requiresById);
+      if (cycle) error(metaPath, `Requirements form a cycle: ${cycle.join(' → ')}`);
     }
 
     // Course locale files.
@@ -445,4 +443,20 @@ export function checkContent(
   }
 
   return { errors, warnings, coverage, drafts };
+}
+
+/** A path of requirements that leads from `start` back to itself, or null. */
+function requirementCycle(start: string, requiresById: Map<string, string[]>): string[] | null {
+  const seen = new Set<string>();
+  const walk = (id: string, path: string[]): string[] | null => {
+    for (const next of requiresById.get(id) ?? []) {
+      if (next === start) return [...path, next];
+      if (seen.has(next)) continue;
+      seen.add(next);
+      const found = walk(next, [...path, next]);
+      if (found) return found;
+    }
+    return null;
+  };
+  return walk(start, [start]);
 }

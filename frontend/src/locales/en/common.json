@@ -262,7 +262,13 @@
   "course": {
     "locked": {
       "title": "This course is locked",
-      "text": "Complete {{courses}} to unlock it.",
+      "text": "To open it, complete:",
+      "plannedTitle": "Coming soon",
+      "plannedText": "This course has no lessons yet.",
+      "plannedRequires": "This course has no lessons yet. Once it is ready, it opens after you complete:",
+      "or": "or",
+      "met": "completed",
+      "notMet": "not completed yet",
       "goTo": "Go to {{course}}"
     },
     "moreDetails": "More details",

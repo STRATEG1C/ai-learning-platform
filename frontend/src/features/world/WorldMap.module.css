@@ -88,7 +88,7 @@
   transition: opacity 350ms ease;
 }
 
-.zoneGroup[data-open] {
+.zoneGroup {
   cursor: pointer;
 }
 
@@ -113,15 +113,6 @@
   .zoneGroup > :not(.zone) {
     transition: none;
   }
-}
-
-.road {
-  pointer-events: none;
-  fill: none;
-  stroke: var(--color-text-muted);
-  stroke-width: 6;
-  stroke-dasharray: 2 14;
-  stroke-linecap: round;
 }
 
 .mist {
@@ -181,7 +172,11 @@ a.label:hover,
 .label[data-locked] {
   color: var(--color-text-muted);
   box-shadow: none;
-  cursor: not-allowed;
+}
+
+a.label[data-locked]:hover {
+  background: var(--color-surface-raised);
+  color: var(--color-text);
 }
 
 .ring {

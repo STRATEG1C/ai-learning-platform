@@ -39,3 +39,38 @@
 .action {
   margin-block-start: var(--space-1);
 }
+
+.requirements {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.requirement {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.mark {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  border: 2px solid var(--color-border);
+  border-radius: 50%;
+}
+
+.requirement[data-met] .mark {
+  border-color: var(--color-success);
+  background: var(--color-success);
+  color: var(--color-surface);
+}
+
+.link {
+  font-weight: 600;
+}

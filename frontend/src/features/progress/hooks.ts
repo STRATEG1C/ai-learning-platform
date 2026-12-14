@@ -11,7 +11,9 @@ import {
   lessonLocks,
   lessonXp,
   courseProgress,
+  courseRequirements,
   missingRequirements,
+  type Requirement,
   totalXp,
   type LevelInfo,
   type QuizRecord,
@@ -118,8 +120,8 @@ export function useLessonLock(id: LessonId): LessonMeta | null {
   return useLessonLocks().get(id) ?? null;
 }
 
-/** For each course, the required courses still to complete. A course with any is locked. */
-export function useCourseLocks(): Map<string, Course[]> {
+/** For each course, the requirements not met yet (courses to choose from). A course with any is locked. */
+export function useCourseLocks(): Map<string, Course[][]> {
   const { courses, lessons } = useCatalog();
   const progress = useProgressStore((state) => state.progress);
   return useMemo(
@@ -128,12 +130,22 @@ export function useCourseLocks(): Map<string, Course[]> {
   );
 }
 
-/** The required courses still to complete before `courseId` opens; empty when it is open. */
-export function useCourseLock(courseId: string): Course[] {
-  return useCourseLocks().get(courseId) ?? NO_COURSES;
+/** The requirements not met yet before `courseId` opens; empty when it is open. */
+export function useCourseLock(courseId: string): Course[][] {
+  return useCourseLocks().get(courseId) ?? NO_REQUIREMENTS;
 }
 
-const NO_COURSES: Course[] = [];
+/** Every requirement of `courseId`, met or not. */
+export function useCourseRequirements(courseId: string): Requirement[] {
+  const { courses, lessons } = useCatalog();
+  const progress = useProgressStore((state) => state.progress);
+  return useMemo(() => {
+    const course = courses.find((c) => c.id === courseId);
+    return course ? courseRequirements(course, courses, lessons, progress) : [];
+  }, [courses, lessons, progress, courseId]);
+}
+
+const NO_REQUIREMENTS: Course[][] = [];
 
 /** Counts changes made in this tab. Lets the XP chip tell a real gain from a reload or reset. */
 export function useLocalChangeCount(): number {

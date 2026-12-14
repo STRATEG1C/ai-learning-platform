@@ -107,8 +107,8 @@ Rules:
 | `number` | int | 1..n, unique, must match the folder prefix |
 | `biome` | enum | `meadow` \| `forest` \| `mines` \| `forge` \| `village` \| `sky` \| `castle` \| `prairie` (see §7.3) |
 | `mapHeight` | int | Height of this course's map area in map units. Width is always 1000. |
-| `status` | enum, optional | `available` (default) or `planned`. A planned course has no lessons yet: it shows as a locked "Coming soon" zone and its URL is a 404. |
-| `requires` | array, optional | Ids of **earlier** courses (lower `number`) that must be completed first (every lesson, boss included). Until then the course is **locked** (§4.2.1). Default `[]`. Use it only where one course is the next level of the same subject (Python Intermediate requires Python Basics); the journey is otherwise free, so MySQL Basics can start without Python. |
+| `status` | enum, optional | `available` (default) or `planned`. A planned course has no lessons yet: it shows as a locked "Coming soon" zone, and its page says what it will require (§4.2.1). |
+| `requires` | array, optional | Courses that must be completed first (every lesson, boss included). Each entry is a course id, or a list of ids of which **any one** is enough: `[["python-intermediate", "golang-intermediate"], "mysql-basics"]`. Until every entry is met the course is **locked** (§4.2.1). Default `[]`. Requirements may point to later courses but must not form a cycle. Courses without them are free to start (MySQL Basics, Learn React). |
 | `world` | object | The course's zone on the world map (§4.2): centre `x` (0–2400), `y` (0–1600) and radius `r` (80–600), in world units. Placed by hand. |
 | `groups` | array, optional | Headings of the course's table of contents (§4.4) and its zones on the course map (§4.3.5): `id` (kebab-case), `icon` (optional, one of `book` (default), `blocks`, `boxes`, `braces`, `code`, `database`, `file`, `globe`, `layers`, `microscope`, `package`, `rocket`, `server`, `wrench`) and `lessons` (lesson **slugs**, which stay stable when ids are renumbered). Every regular lesson is in exactly one group; the boss is in none (it is always listed last). |
 
@@ -247,16 +247,16 @@ A lesson has at most one `quiz` block. Translators translate `question`, `option
   - A **"Continue" button** always goes to the current lesson (§4.6): the first one that isn't completed. It sits in a **Continue card**, one thin row: course, lesson ID and title, and its status, with the button at the end (it wraps on narrow screens). Labels: "Start the journey" (no progress yet), "Continue" (some progress), and when every lesson is completed, a "You completed every course!" message instead of the button.
   - The **world map**.
 - **World map:**
-  - One solid land with no sea; each course is a **zone** in its biome (§7.3), placed by hand with `world` in `course.json` (§3.2) inside a fixed box of 2400 × 1600 world units. Zones have no gaps between them: each point goes to the nearest zone (power distance, measured through a few overlapping waves so borders meander instead of running straight), so neighbours share one border, while the outer edges stay wavy. Open zones are slightly muted and light up, with a soft transition, while the pointer is over the zone or its label; a click on an open zone opens the course too. Around the zones the land goes on: hills, woods and rocks laid out on a fixed grid of the world (never from the course list), under **mist**. The mist lifts around available courses and between neighbouring ones; planned courses show faintly through it. So a new course, planned or available, clears mist off land that was already there instead of appearing from nowhere. A dotted road joins the zones in course order. Shapes and decorations are seeded by the course id, so they never jump between renders. All of this is pure geometry in `features/world/geometry/`, with unit tests.
-  - Each available zone has a label that is a **link** to the course: biome icon in a progress ring, "1. Python Basics" and "x / y lessons". The zone of the course the learner worked in **last** (the latest quiz attempt or completed boss level, by its saved date) shows a "You are here" pin; with no progress yet, the zone of the current lesson does. **Planned** courses lie under the mist with a muted "Coming soon" label, and are not links (`aria-disabled`). **Locked** courses are greyed out (outside the mist), with "Complete Python Basics first".
+  - One solid land with no sea; each course is a **zone** in its biome (§7.3), placed by hand with `world` in `course.json` (§3.2) inside a fixed box of 2400 × 1600 world units. Zones have no gaps between them: each point goes to the nearest zone (power distance, measured through a few overlapping waves so borders meander instead of running straight), so neighbours share one border, while the outer edges stay wavy. Open zones are slightly muted and light up, with a soft transition, while the pointer is over the zone or its label; a click on any zone opens its course too. Around the zones the land goes on: hills, woods and rocks laid out on a fixed grid of the world (never from the course list), under **mist**. The mist lifts around available courses and between neighbouring ones; planned courses show faintly through it. So a new course, planned or available, clears mist off land that was already there instead of appearing from nowhere. There is no road between zones: the journey is not a fixed order. Shapes and decorations are seeded by the course id, so they never jump between renders. All of this is pure geometry in `features/world/geometry/`, with unit tests.
+  - Each available zone has a label that is a **link** to the course: biome icon in a progress ring, "Python Basics" and "x / y lessons". Course numbers are never shown; `number` only orders the courses. The zone of the course the learner worked in **last** (the latest quiz attempt or completed boss level, by its saved date) shows a "You are here" pin; with no progress yet, the zone of the current lesson does. **Planned** courses lie under the mist with a muted "Coming soon" label. **Locked** courses are greyed out (outside the mist), with "Complete Python Basics first" (a choice reads "Complete Python Intermediate or Golang Intermediate, MySQL Basics and Course Backend first"). Both labels are links to the course page, which says what to complete (§4.2.1).
   - **Pan and zoom:** drag to move, the wheel zooms around the cursor, two fingers pinch. Buttons zoom in, zoom out and show the whole map; with the map focused, `+`, `−` and `0` do the same. The zoom stays between 0.75× and 5× of "fit everything", and the centre of the screen can't leave the land. A click at the end of a drag doesn't open a zone. Focusing a zone by keyboard brings it into view. The first view fits the whole land.
   - DOM: a visually hidden `h2` "World map", then an `<ol>` of zone labels in course order, positioned over an `aria-hidden` SVG.
 
 #### 4.2.1 Locked courses
-- A course with `requires` (§3.2) is locked while any required course isn't completed. A required course without lessons (planned) never counts as completed.
-- Locked courses are not links in the course list or on the world map, and show what to complete first.
-- Its URL still works: the course page shows the progress row, the header (with "More details") and a "This course is locked" notice with a link to the first course to complete, but no map. A lesson URL shows the lesson header and the same notice instead of the lesson. The sidebar shows the course list, not its table of contents.
-- Progress is never blocked by a lock: the current lesson is always in an open course, because courses only require earlier ones.
+- A course with `requires` (§3.2) is locked while any requirement isn't met; a choice is met by completing any one of its courses. A required course without lessons (planned) never counts as completed.
+- Locked and planned courses are links in the course list and on the world map, with a lock and what to complete first (or "Coming soon").
+- The course page of a locked course shows the progress row, the header (with "More details") and a "This course is locked" notice: "To open it, complete:", then every requirement with a check mark when met (alternatives joined by "or", each course a link), and a button to the first course still to complete, but no map. A planned course shows the header without progress or "More details", and a "Coming soon" notice with the same list when it has requirements. A lesson URL shows the lesson header and the same notice instead of the lesson. The sidebar shows the course list, not its table of contents.
+- The current lesson is the first required lesson that isn't completed, in course order. While every available course only requires earlier ones it is always in an open course; otherwise Continue leads to the lock notice, which says what to finish.
 
 ### 4.3 Course map
 
@@ -311,7 +311,7 @@ When a course has `groups` (§3.2), its map is split into one zone per group:
 ### 4.4 Sidebar
 
 - **What it shows follows the URL:** under `/:lang/:courseId/*` (an available course that is not locked) it is that course's **table of contents**; on every other page (home, profile, settings, 404) it is the **course list**. Nothing about it is stored except the collapsed state.
-- **Course list:** every course in order: biome icon, "1. Python Basics", "x / y lessons" and a small progress bar. Planned and locked courses are muted, with a lock and "Coming soon" or "Complete … first", and are not links.
+- **Course list:** every course in order: biome icon, "Python Basics", "x / y lessons" and a small progress bar. Planned and locked courses are muted, with a lock and "Coming soon" or "Complete … first"; they link to the course page (§4.2.1).
 - **Table of contents:** "← All courses" (to `/:lang`), the course title (`h2`), a "Course map" item (to `/:lang/:courseId`), then the group headings (`h3`, not links, in the text colour, each after its icon in a small square in the biome colours, like the course title) with their lessons, and the boss last. Without `groups`, the lessons are one flat list. Each lesson item shows the title (no ID) and, under it, the duration and XP ("45 min · 50 XP", with an "Optional" tag for optional lessons), and a status icon (the status is read out). A locked lesson is not a link: it shows a lock icon (read out as "Locked"); the open page has `aria-current="page"`, and the sidebar scrolls itself (never the page) to keep it in view.
 - **From 1024px:** a column on the left, sticky under the header and scrolling on its own. A button collapses it to a thin rail and back; the choice is saved in the settings store (`sidebarCollapsed`).
 - **Below 1024px:** a modal drawer (native `<dialog>`) from the left, opened by a button in the header. It closes with its close button, Escape, a click on the backdrop, or by navigating.
@@ -408,7 +408,7 @@ src/
   pages/                # route components (WorldPage, CoursePage, LessonPage, Profile, Settings, NotFound)
   features/
     map/                # MapView, MapNode, MapRoute, layout.ts, biomes
-    world/              # WorldMap, usePanZoom, geometry/ (land, zones, road, view math)
+    world/              # WorldMap, usePanZoom, geometry/ (land, zones, mist, view math)
     lesson/             # LessonContent, markdown components, Quiz, Callout, CodeBlock, Toc
     progress/           # store, hooks, XpChip, LevelBar
     settings/
@@ -438,6 +438,7 @@ type LessonStatus = 'new' | 'in-progress' | 'completed';   // "current" is a sep
 interface Course {
   id: string; number: number; biome: Biome; mapHeight: number;
   status: 'available' | 'planned';     // planned: no lessons yet, a locked zone
+  requires: string[][];                // each entry: complete any one of these course ids
   world: { x: number; y: number; r: number };   // zone on the world map (§4.2)
   title: string; summary: string;      // resolved for the active locale
   lessonIds: LessonId[];               // in order
@@ -576,7 +577,7 @@ A Node script (run with `tsx`) that reuses the zod schemas from `src/data/schema
 - a regular lesson without a quiz block, or a boss level with one
 - an `optional` boss level
 - a locale file with an unsupported locale code
-- `requires` (§3.2): an unknown course, a course that doesn't come before this one, or the same course twice
+- `requires` (§3.2): an unknown course, the same course twice, or requirements that form a cycle
 - groups (§3.2): a regular lesson in no group or in two, an unknown lesson slug, the boss in a group, a duplicate group id, a group without an English title, a title for an unknown group, or group titles without `groups` in `course.json`
 - a planned course that has lessons
 

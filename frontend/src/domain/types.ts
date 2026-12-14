@@ -34,10 +34,10 @@ export interface Course {
   number: number;
   biome: Biome;
   mapHeight: number;
-  /** A planned course has no lessons yet and can't be opened. */
+  /** A planned course has no lessons yet: its page says "Coming soon". */
   status: 'available' | 'planned';
-  /** Ids of earlier courses that must be completed before this one opens. */
-  requires: string[];
+  /** Requirements to meet before this course opens; each is met by completing any one of its course ids. */
+  requires: string[][];
   /** The zone's centre and radius on the world map, in world units. */
   world: { x: number; y: number; r: number };
   title: string;

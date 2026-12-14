@@ -18,7 +18,6 @@ export function CourseCards({ courses }: { courses: ProfileSummary['courses'] })
         return (
           <li key={course.id} className={styles.card} style={biomeStyle(course.biome)}>
             <h3 className={styles.title}>
-              <span className={styles.number}>{course.number}</span>
               <Icon className={styles.icon} size={20} aria-hidden="true" />
               {course.title}
             </h3>

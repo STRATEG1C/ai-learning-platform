@@ -91,6 +91,7 @@ export function makeFixtureSources({
               biome: 'forge',
               mapHeight: 1000,
               status: 'planned',
+              requires: [['mysql-basics', 'python-basics']],
               world: { x: 1400, y: 1100, r: 220 },
             },
           }

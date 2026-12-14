@@ -173,27 +173,43 @@ export function courseProgress(course: Course, lessons: LessonMeta[], progress: 
   );
 }
 
+/** One requirement of a course: complete any one of `courses`. */
+export interface Requirement {
+  courses: Course[];
+  met: boolean;
+}
+
 /**
- * The required courses that aren't completed yet; the course is locked while any are left. A
- * course counts as completed when its required lessons are; one without lessons (a planned one)
- * never does.
+ * Every requirement of a course and whether it is met. A course counts as completed when its
+ * required lessons are; one without lessons (a planned one) never does.
  */
+export function courseRequirements(
+  course: Course,
+  courses: Course[],
+  lessons: LessonMeta[],
+  progress: ProgressState,
+): Requirement[] {
+  const required = lessons.filter((lesson) => !lesson.optional);
+  const isCompleted = (c: Course) => {
+    const { completed, total } = courseProgress(c, required, progress);
+    return total > 0 && completed === total;
+  };
+  return course.requires.flatMap((ids) => {
+    const options = ids.flatMap((id) => courses.filter((c) => c.id === id));
+    return options.length > 0 ? [{ courses: options, met: options.some(isCompleted) }] : [];
+  });
+}
+
+/** The requirements not met yet, each as the courses to choose from; the course is locked while any are left. */
 export function missingRequirements(
   course: Course,
   courses: Course[],
   lessons: LessonMeta[],
   progress: ProgressState,
-): Course[] {
-  return course.requires.flatMap((id) => {
-    const required = courses.find((c) => c.id === id);
-    if (!required) return [];
-    const { completed, total } = courseProgress(
-      required,
-      lessons.filter((lesson) => !lesson.optional),
-      progress,
-    );
-    return total > 0 && completed === total ? [] : [required];
-  });
+): Course[][] {
+  return courseRequirements(course, courses, lessons, progress)
+    .filter((r) => !r.met)
+    .map((r) => r.courses);
 }
 
 // ---- profile statistics (spec §4.7) ----

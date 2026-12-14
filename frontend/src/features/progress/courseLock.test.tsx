@@ -19,12 +19,11 @@ describe('a course that requires another one', () => {
     seedProgress({ quiz: { '1.01': perfect } });
     await open('/en', 'Your journey');
     const worldMap = within(main().getByRole('region', { name: 'World map' }));
-    expect(worldMap.getAllByRole('link').map((a) => a.getAttribute('href'))).toEqual([
-      '/en/python-basics',
-    ]);
-    const zone = worldMap.getByText('2. MySQL Basics').closest('[aria-disabled="true"]');
+    const zone = worldMap.getByRole('link', { name: /MySQL Basics/ });
+    expect(zone).toHaveAttribute('data-locked');
     expect(zone).toHaveTextContent('Complete Python Basics first');
-    const item = (await sidebar().findByText('2. MySQL Basics')).closest('[aria-disabled]');
+    const item = await sidebar().findByRole('link', { name: /MySQL Basics/ });
+    expect(item).toHaveAttribute('data-locked');
     expect(item).toHaveTextContent('Complete Python Basics first');
   });
 
@@ -32,16 +31,16 @@ describe('a course that requires another one', () => {
     seedProgress({ quiz: { '1.01': perfect, '1.02': perfect } });
     await open('/en', 'Your journey');
     const worldMap = within(main().getByRole('region', { name: 'World map' }));
-    expect(worldMap.getAllByRole('link').map((a) => a.getAttribute('href'))).toEqual([
-      '/en/python-basics',
-      '/en/mysql-basics',
-    ]);
+    const zone = worldMap.getByRole('link', { name: /MySQL Basics/ });
+    expect(zone).not.toHaveAttribute('data-locked');
+    expect(zone).toHaveTextContent('0 / 1 lesson');
   });
 
   it('shows what to complete on its page, without the map', async () => {
     await open('/en/mysql-basics', 'MySQL Basics');
     const notice = within(main().getByRole('region', { name: 'This course is locked' }));
-    expect(notice.getByText('Complete Python Basics to unlock it.')).toBeVisible();
+    expect(notice.getByText('To open it, complete:')).toBeVisible();
+    expect(notice.getByRole('listitem')).toHaveTextContent('Python Basics (not completed yet)');
     expect(notice.getByRole('link', { name: 'Go to Python Basics' })).toHaveAttribute(
       'href',
       '/en/python-basics',

@@ -427,22 +427,31 @@ describe('checkContent: planned courses', () => {
 describe('checkContent: course requirements', () => {
   const S2 = 'courses/02-next';
   const next = { ...courseJson, id: 'next', number: 2, status: 'planned' };
-  const run2 = (basicsRequires: string[], nextRequires: string[]) =>
+  type Requires = (string | string[])[];
+  const run2 = (basicsRequires: Requires, nextRequires: Requires) =>
     run({
       [`${S}/course.json`]: json({ ...courseJson, requires: basicsRequires }),
       [`${S2}/course.json`]: json({ ...next, requires: nextRequires }),
       [`${S2}/en.md`]: md('Soon'),
     });
 
-  it('accepts a course that requires an earlier one', () => {
+  it('accepts a course that requires an earlier or a later one', () => {
     expect(run2([], ['basics']).errors).toEqual([]);
+    expect(run2(['next'], []).errors).toEqual([]);
   });
 
-  it('reports unknown, later and repeated requirements', () => {
-    expect(messages(run2(['next', 'nope'], ['basics', 'basics']).errors)).toEqual([
-      `${S}/course.json: Requires "next", which does not come before this course`,
-      `${S}/course.json: Requires unknown course "nope"`,
+  it('reports repeated requirements and a course that requires itself', () => {
+    expect(messages(run2([], ['basics', ['basics', 'next']]).errors)).toEqual([
       `${S2}/course.json: Requires the same course twice`,
+      `${S2}/course.json: Requirements form a cycle: next → next`,
+    ]);
+  });
+
+  it('reports requirements that form a cycle, and unknown ones inside a choice', () => {
+    expect(messages(run2(['next'], [['basics', 'nope']]).errors)).toEqual([
+      `${S}/course.json: Requirements form a cycle: basics → next → basics`,
+      `${S2}/course.json: Requires unknown course "nope"`,
+      `${S2}/course.json: Requirements form a cycle: next → basics → next`,
     ]);
   });
 });

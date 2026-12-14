@@ -225,7 +225,7 @@ export function createLocalContentRepository(sources: ContentSources): ContentRe
             biome: entry.meta.biome,
             mapHeight: entry.meta.mapHeight,
             status: entry.meta.status,
-            requires: entry.meta.requires,
+            requires: entry.meta.requires.map((r) => (typeof r === 'string' ? [r] : r)),
             world: entry.meta.world,
             title: file.frontmatter.title,
             summary: file.frontmatter.summary,

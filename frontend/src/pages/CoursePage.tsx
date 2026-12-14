@@ -17,13 +17,13 @@ import styles from './CoursePage.module.css';
 
 /**
  * One course: its progress, its header with the short description (the full one behind "More
- * details") and its own map. A locked course shows what to complete first instead of the map.
+ * details") and its own map. A locked or planned course shows what to complete first instead.
  */
 export function CoursePage() {
   const { t } = useTranslation();
   const { courseId = '' } = useParams();
   const catalog = useCatalog();
-  const course = catalog.courses.find((c) => c.id === courseId && c.status === 'available');
+  const course = catalog.courses.find((c) => c.id === courseId);
   const missing = useCourseLock(courseId);
   const { completed, total } = useCourseProgress(courseId);
   const intro = useCourseIntro(courseId);
@@ -31,15 +31,18 @@ export function CoursePage() {
   useDocumentTitleText(course?.title ?? '');
   if (!course) throw new ContentNotFoundError(`Unknown course "${courseId}"`);
   const Icon = BIOME_ICONS[course.biome];
+  const planned = course.status === 'planned';
 
   return (
     <div className={styles.page}>
-      <ProgressLine
-        text={t('progress.courseCompleted', { completed, total })}
-        value={completed}
-        max={total}
-        label={t('progress.courseLabel')}
-      />
+      {!planned && (
+        <ProgressLine
+          text={t('progress.courseCompleted', { completed, total })}
+          value={completed}
+          max={total}
+          label={t('progress.courseLabel')}
+        />
+      )}
       <header className={styles.header} style={biomeStyle(course.biome)}>
         <span className={styles.icon} aria-hidden="true">
           <Icon size={28} />
@@ -48,24 +51,28 @@ export function CoursePage() {
           <h1 className={styles.title}>{course.title}</h1>
           <p className={styles.summary}>{course.summary}</p>
           {course.isFallback && <FallbackNotice />}
-          <button
-            type="button"
-            className={styles.more}
-            aria-expanded={detailsOpen}
-            aria-controls="course-details"
-            onClick={() => setDetailsOpen((open) => !open)}
-          >
-            {t(detailsOpen ? 'course.lessDetails' : 'course.moreDetails')}
-            <ChevronDown size={18} aria-hidden="true" className={styles.chevron} />
-          </button>
-          <div id="course-details" className={styles.details} hidden={!detailsOpen}>
-            {intro.isFallback && <FallbackNotice />}
-            <MarkdownContent body={intro.body} lang={intro.isFallback ? 'en' : undefined} />
-          </div>
+          {!planned && (
+            <>
+              <button
+                type="button"
+                className={styles.more}
+                aria-expanded={detailsOpen}
+                aria-controls="course-details"
+                onClick={() => setDetailsOpen((open) => !open)}
+              >
+                {t(detailsOpen ? 'course.lessDetails' : 'course.moreDetails')}
+                <ChevronDown size={18} aria-hidden="true" className={styles.chevron} />
+              </button>
+              <div id="course-details" className={styles.details} hidden={!detailsOpen}>
+                {intro.isFallback && <FallbackNotice />}
+                <MarkdownContent body={intro.body} lang={intro.isFallback ? 'en' : undefined} />
+              </div>
+            </>
+          )}
         </div>
       </header>
-      {missing.length > 0 ? (
-        <CourseLockNotice missing={missing} />
+      {planned || missing.length > 0 ? (
+        <CourseLockNotice course={course} />
       ) : (
         <MapView courseId={course.id} />
       )}

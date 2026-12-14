@@ -4,5 +4,6 @@
   "biome": "village",
   "mapHeight": 1000,
   "status": "planned",
+  "requires": ["python-intermediate", "mysql-basics"],
   "world": { "x": 2040, "y": 1160, "r": 220 }
 }

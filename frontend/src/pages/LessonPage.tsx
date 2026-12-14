@@ -90,7 +90,7 @@ export function LessonPage() {
           {before && missing.length === 0 ? (
             <LessonLockNotice before={before} />
           ) : (
-            <CourseLockNotice missing={missing} />
+            course && <CourseLockNotice course={course} />
           )}
         </div>
       ) : (

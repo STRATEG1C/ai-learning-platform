@@ -32,8 +32,11 @@ export const courseMetaSchema = z.strictObject({
     y: z.number().check(z.minimum(0), z.maximum(WORLD_HEIGHT)),
     r: z.number().check(z.minimum(80), z.maximum(600)),
   }),
-  /** Ids of earlier courses that must be completed before this one opens. */
-  requires: z._default(z.array(kebab), []),
+  /**
+   * Courses to complete before this one opens. An entry that is a list is met by any one of its
+   * courses: `["mysql-basics", ["python-intermediate", "golang-intermediate"]]`.
+   */
+  requires: z._default(z.array(z.union([kebab, z.array(kebab).check(z.minLength(2))])), []),
   /** Headings in the course's table of contents. Lessons are listed by slug; the boss is never in a group. */
   groups: z.optional(
     z.array(

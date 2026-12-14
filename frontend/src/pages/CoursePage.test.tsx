@@ -53,10 +53,22 @@ describe('CoursePage', () => {
     expect(hrefs).toEqual(['/en/python-basics/setup', '/en/python-basics/variables']);
   });
 
-  it('shows the 404 page for a planned course', async () => {
+  it('shows a planned course as coming soon, with its requirements', async () => {
+    seedProgress({ quiz: { '1.01': perfect, '1.02': perfect } });
     renderApp('/en/fastapi', makeFixtureRepository({ withPlanned: true }));
-    expect(
-      await screen.findByRole('heading', { level: 1, name: 'You wandered off the map' }),
-    ).toBeVisible();
+    await screen.findByRole('heading', { level: 1, name: 'FastAPI' });
+    const notice = within(main().getByRole('region', { name: 'Coming soon' }));
+    expect(notice.getByText(/no lessons yet/)).toBeVisible();
+    expect(notice.getByRole('listitem')).toHaveTextContent(
+      'MySQL Basics or Python Basics (completed)',
+    );
+    expect(notice.getByRole('link', { name: 'Python Basics' })).toHaveAttribute(
+      'href',
+      '/en/python-basics',
+    );
+    expect(notice.queryByRole('link', { name: /Go to/ })).not.toBeInTheDocument();
+    expect(main().queryByRole('region', { name: 'Course map' })).not.toBeInTheDocument();
+    expect(main().queryByRole('progressbar')).not.toBeInTheDocument();
+    expect(main().queryByRole('button', { name: 'More details' })).not.toBeInTheDocument();
   });
 });

@@ -72,15 +72,16 @@ describe('Continue card', () => {
 describe('world map', () => {
   const worldMap = () => within(screen.getByRole('region', { name: 'World map' }));
 
-  it('has a zone link per available course, in course order, with its progress', async () => {
+  it('has a zone link per course, in course order, with its progress', async () => {
     seedProgress({ quiz: { '1.01': perfect } });
     await openHome();
     const links = worldMap().getAllByRole('link');
     expect(links.map((a) => a.getAttribute('href'))).toEqual([
       '/en/python-basics',
       '/en/mysql-basics',
+      '/en/fastapi',
     ]);
-    expect(links[0]).toHaveTextContent('1. Python Basics');
+    expect(links[0]).toHaveTextContent('Python Basics1 / 2 lessons');
     expect(links[0]).toHaveTextContent('1 / 2 lessons');
   });
 
@@ -118,11 +119,11 @@ describe('world map', () => {
     expect(mysql).not.toHaveTextContent('You are here');
   });
 
-  it('shows a planned course as a locked zone that is not a link', async () => {
+  it('shows a planned course as a locked zone that links to its page', async () => {
     await openHome();
-    const planned = worldMap().getByText('3. FastAPI').closest('[aria-disabled]');
+    const planned = worldMap().getByRole('link', { name: /FastAPI/ });
     expect(planned).toHaveTextContent('Coming soon');
-    expect(planned?.closest('a')).toBeNull();
+    expect(planned).toHaveAttribute('href', '/en/fastapi');
   });
 
   it('has zoom controls', async () => {

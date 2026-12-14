@@ -8,7 +8,7 @@ import { biomeStyle } from '@/features/lesson/biomeStyle';
 import { useCourseProgress } from '@/features/progress/hooks';
 import styles from './CourseBanner.module.css';
 
-/** The signboard at the top of a region: number, icon, title, progress and a link to the course. */
+/** The signboard at the top of a region: icon, title, progress and a link to the course. */
 export function CourseBanner({ course }: { course: Course }) {
   const { t } = useTranslation();
   const locale = useContentLocale();
@@ -18,9 +18,6 @@ export function CourseBanner({ course }: { course: Course }) {
 
   return (
     <div className={styles.banner} style={biomeStyle(course.biome)}>
-      <span className={styles.number} aria-hidden="true">
-        {course.number}
-      </span>
       <div className={styles.head}>
         <Icon className={styles.icon} size={22} aria-hidden="true" />
         <h3 id={titleId} className={styles.title}>

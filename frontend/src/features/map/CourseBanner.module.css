@@ -8,7 +8,7 @@
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   grid-template-areas:
-    'number head head'
+    'head head head'
     'meter meter link';
   align-items: center;
   gap: var(--space-1) var(--space-3);
@@ -20,20 +20,6 @@
   box-shadow: 0 3px 0 0 var(--map-node-shadow);
   color: var(--color-text);
   pointer-events: auto;
-}
-
-.number {
-  grid-area: number;
-  display: grid;
-  place-items: center;
-  inline-size: 1.75rem;
-  block-size: 1.75rem;
-  background: var(--biome-accent);
-  border-radius: var(--radius-full);
-  color: var(--map-on-accent);
-  font-family: var(--font-heading);
-  font-size: var(--text-md);
-  font-weight: 800;
 }
 
 .head {
@@ -106,7 +92,7 @@
 @media (min-width: 1024px) {
   .banner {
     grid-template-areas:
-      'number head head'
+      'head head head'
       'summary summary summary'
       'meter meter link';
   }

@@ -27,18 +27,6 @@
   line-height: 1.2;
 }
 
-.number {
-  display: grid;
-  flex: none;
-  place-items: center;
-  inline-size: 1.75rem;
-  block-size: 1.75rem;
-  background: var(--biome-accent);
-  border-radius: var(--radius-full);
-  color: var(--map-on-accent);
-  font-size: var(--text-md);
-}
-
 .icon {
   flex: none;
 }

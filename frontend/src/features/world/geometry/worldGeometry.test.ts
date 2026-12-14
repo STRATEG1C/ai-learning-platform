@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
   mistClearings,
-  roadPaths,
   wildDecorations,
   ZONE_REACH,
   zoneDecorations,
@@ -60,14 +59,7 @@ describe('zonePaths', () => {
   });
 });
 
-describe('road and bounds', () => {
-  it('joins the zones in order with one road piece per pair', () => {
-    const road = roadPaths(zones);
-    expect(road).toHaveLength(2);
-    expect(road[0]?.startsWith('M 400 1000')).toBe(true);
-    expect(road[1]?.startsWith('M 900 700')).toBe(true);
-  });
-
+describe('bounds', () => {
   it('has bounds that hold every zone with some land around it', () => {
     const bounds = zonesBounds(zones);
     for (const zone of zones) {

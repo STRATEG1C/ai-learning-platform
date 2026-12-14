@@ -19,6 +19,7 @@ import {
   quizOutcome,
   recordQuizAttempt,
   courseProgress,
+  courseRequirements,
   missingRequirements,
   totalXp,
   type ProgressState,
@@ -445,12 +446,13 @@ describe('profile statistics', () => {
   });
 });
 
-describe('missingRequirements', () => {
-  const a = { id: 'a', requires: [] as string[] } as Course;
-  const b = { id: 'b', requires: ['a'] } as Course;
-  const planned = { id: 'p', requires: [] as string[] } as Course;
-  const c = { id: 'c', requires: ['b', 'p'] } as Course;
-  const courses = [a, b, planned, c];
+describe('course requirements', () => {
+  const a = { id: 'a', requires: [] as string[][] } as Course;
+  const b = { id: 'b', requires: [['a']] } as Course;
+  const planned = { id: 'p', requires: [] as string[][] } as Course;
+  const c = { id: 'c', requires: [['b'], ['p']] } as Course;
+  const either = { id: 'e', requires: [['p', 'a']] } as Course;
+  const courses = [a, b, planned, c, either];
   const allOfA = completeBoss(
     withQuiz(withQuiz(withQuiz(EMPTY_PROGRESS, '1.01', 3), '1.02', 3), '1.03', 3),
     '1.B',
@@ -463,13 +465,28 @@ describe('missingRequirements', () => {
 
   it('lists a required course until all its lessons are completed', () => {
     expect(missingRequirements(b, courses, LESSONS, withQuiz(EMPTY_PROGRESS, '1.01', 3))).toEqual([
-      a,
+      [a],
     ]);
     expect(missingRequirements(b, courses, LESSONS, allOfA)).toEqual([]);
   });
 
   it('never counts a course without lessons as completed', () => {
     const everything = withQuiz(allOfA, '2.01', 3);
-    expect(missingRequirements(c, courses, LESSONS, everything)).toEqual([planned]);
+    expect(missingRequirements(c, courses, LESSONS, everything)).toEqual([[planned]]);
+  });
+
+  it('meets a choice with any one of its courses', () => {
+    expect(missingRequirements(either, courses, LESSONS, EMPTY_PROGRESS)).toEqual([[planned, a]]);
+    expect(missingRequirements(either, courses, LESSONS, allOfA)).toEqual([]);
+  });
+
+  it('lists every requirement with whether it is met', () => {
+    expect(courseRequirements(c, courses, LESSONS, allOfA)).toEqual([
+      { courses: [b], met: false },
+      { courses: [planned], met: false },
+    ]);
+    expect(courseRequirements(either, courses, LESSONS, allOfA)).toEqual([
+      { courses: [planned, a], met: true },
+    ]);
   });
 });

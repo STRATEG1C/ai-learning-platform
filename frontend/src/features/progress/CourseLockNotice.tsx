@@ -1,55 +1,102 @@
-import { Lock } from 'lucide-react';
+import { Check, Hourglass, Lock } from 'lucide-react';
+import { Fragment, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router';
 import { ButtonLink } from '@/components/ButtonLink';
+import { VisuallyHidden } from '@/components/VisuallyHidden';
 import { useContentLocale } from '@/data/hooks';
 import type { Course, LessonMeta } from '@/domain/types';
-import { formatList } from '@/lib/formatList';
+import { useCourseRequirements } from './hooks';
 import styles from './CourseLockNotice.module.css';
 
 interface LockNoticeProps {
   title: string;
   text: string;
-  to: string;
-  action: string;
+  icon?: ReactNode;
+  children?: ReactNode;
+  action?: { to: string; text: string };
 }
 
-/** A locked course or lesson: what to complete first, with a link to it. */
-function LockNotice({ title, text, to, action }: LockNoticeProps) {
+/** A locked or planned course, or a locked lesson: what to complete first, with a link to it. */
+function LockNotice({ title, text, icon = <Lock size={24} />, children, action }: LockNoticeProps) {
   return (
     <section className={styles.notice} aria-labelledby="lock-title">
       <span className={styles.icon} aria-hidden="true">
-        <Lock size={24} />
+        {icon}
       </span>
       <div className={styles.body}>
         <h2 id="lock-title" className={styles.title}>
           {title}
         </h2>
         <p className={styles.text}>{text}</p>
-        <ButtonLink to={to} className={styles.action}>
-          {action}
-        </ButtonLink>
+        {children}
+        {action && (
+          <ButtonLink to={action.to} className={styles.action}>
+            {action.text}
+          </ButtonLink>
+        )}
       </div>
     </section>
   );
 }
 
-/** Shown in place of a locked course's map and lessons. Links to the first course to finish. */
-export function CourseLockNotice({ missing }: { missing: Course[] }) {
+/**
+ * Shown in place of a locked or planned course's map and lessons: every requirement, met or not,
+ * and a link to the first course still to complete.
+ */
+export function CourseLockNotice({ course }: { course: Course }) {
   const { t } = useTranslation();
   const locale = useContentLocale();
-  const first = missing[0];
-  if (!first) return null;
-  const courses = formatList(
-    missing.map((c) => c.title),
-    locale,
-  );
+  const requirements = useCourseRequirements(course.id);
+  const planned = course.status === 'planned';
+  const next = requirements.find((r) => !r.met)?.courses.find((c) => c.status === 'available');
+  const text = planned
+    ? t(requirements.length > 0 ? 'course.locked.plannedRequires' : 'course.locked.plannedText')
+    : t('course.locked.text');
   return (
     <LockNotice
-      title={t('course.locked.title')}
-      text={t('course.locked.text', { courses })}
-      to={`/${locale}/${first.id}`}
-      action={t('course.locked.goTo', { course: first.title })}
-    />
+      title={t(planned ? 'course.locked.plannedTitle' : 'course.locked.title')}
+      text={text}
+      icon={planned ? <Hourglass size={24} /> : undefined}
+      action={
+        next && {
+          to: `/${locale}/${next.id}`,
+          text: t('course.locked.goTo', { course: next.title }),
+        }
+      }
+    >
+      {requirements.length > 0 && (
+        <ul className={styles.requirements}>
+          {requirements.map((requirement, i) => (
+            <li key={i} className={styles.requirement} data-met={requirement.met || undefined}>
+              <span className={styles.mark} aria-hidden="true">
+                {requirement.met && <Check size={14} strokeWidth={3} />}
+              </span>
+              <span>
+                {requirement.courses.map((c, j) => (
+                  <Fragment key={c.id}>
+                    {j > 0 && ` ${t('course.locked.or')} `}
+                    <RequiredCourse course={c} />
+                  </Fragment>
+                ))}
+                <VisuallyHidden>
+                  {` (${t(requirement.met ? 'course.locked.met' : 'course.locked.notMet')})`}
+                </VisuallyHidden>
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </LockNotice>
+  );
+}
+
+function RequiredCourse({ course }: { course: Course }) {
+  const locale = useContentLocale();
+  return (
+    <Link to={`/${locale}/${course.id}`} className={styles.link}>
+      {course.title}
+    </Link>
   );
 }
 
@@ -62,8 +109,10 @@ export function LessonLockNotice({ before }: { before: LessonMeta }) {
     <LockNotice
       title={t('lesson.locked.title')}
       text={t('lesson.locked.text', { lesson })}
-      to={`/${locale}/${before.courseId}/${before.slug}`}
-      action={t('lesson.locked.goTo', { lesson })}
+      action={{
+        to: `/${locale}/${before.courseId}/${before.slug}`,
+        text: t('lesson.locked.goTo', { lesson }),
+      }}
     />
   );
 }

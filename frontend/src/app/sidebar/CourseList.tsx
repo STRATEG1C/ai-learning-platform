@@ -10,7 +10,7 @@ import { useCourseLock, useCourseProgress } from '@/features/progress/hooks';
 import { useLockNote } from '@/features/progress/useLockNote';
 import styles from './SidebarNav.module.css';
 
-/** Every course in order. Planned and locked courses are shown but can't be opened. */
+/** Every course in order. Planned and locked courses open a page with what to complete first. */
 export function CourseList() {
   const { t } = useTranslation();
   const { courses } = useCatalog();
@@ -54,9 +54,7 @@ function CourseLink({ course }: { course: Course }) {
         <Icon size={18} />
       </span>
       <span className={styles.courseText}>
-        <span className={styles.courseTitle}>
-          {course.number}. {course.title}
-        </span>
+        <span className={styles.courseTitle}>{course.title}</span>
         <span className={styles.courseMeta}>
           {t('sidebar.progress', { completed, count: total })}
         </span>
@@ -66,18 +64,18 @@ function CourseLink({ course }: { course: Course }) {
   );
 }
 
+/** A planned or locked course. It opens a page that says what to complete first. */
 function LockedCourse({ course, note }: { course: Course; note: string }) {
+  const { lang } = useParams();
   return (
-    <span className={styles.course} data-locked="" aria-disabled="true">
+    <NavLink to={`/${lang}/${course.id}`} className={styles.course} data-locked="">
       <span className={styles.courseIcon} aria-hidden="true">
         <Lock size={18} />
       </span>
       <span className={styles.courseText}>
-        <span className={styles.courseTitle}>
-          {course.number}. {course.title}
-        </span>
+        <span className={styles.courseTitle}>{course.title}</span>
         <span className={styles.courseMeta}>{note}</span>
       </span>
-    </span>
+    </NavLink>
   );
 }

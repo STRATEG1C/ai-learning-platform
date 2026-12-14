@@ -2,7 +2,6 @@ import type { Biome } from '@/domain/types';
 import { DECORATION_KINDS } from '@/features/map/geometry/decorationKinds';
 import type { Decoration } from '@/features/map/geometry/decorations';
 import { hashString, mulberry32 } from '@/features/map/geometry/hash';
-import { routeSegments } from '@/features/map/geometry/route';
 
 /** A course's zone on the world map, in world units. */
 export interface Zone {
@@ -140,11 +139,6 @@ export function zonePaths(zones: Zone[]): string[] {
     });
     return `M ${points.join(' L ')} Z`;
   });
-}
-
-/** The road from zone to zone in course order: one path per pair of neighbours. */
-export function roadPaths(zones: Zone[]): string[] {
-  return routeSegments(zones.map((z) => ({ px: z.x, py: z.y })));
 }
 
 /** The box around every zone with some land around it: what "fit" shows and panning keeps. */
