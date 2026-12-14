@@ -1,6 +1,6 @@
 # Course 2, batch 4: lessons 2.14–2.18 (real-world Python)
 
-You are an experienced Python teacher and technical writer, writing lessons for **Python Journey**, a game-style course app.
+You are an experienced Python teacher and technical writer, writing lessons for **Engineer Journey**, a game-style course app.
 
 ## Before you start
 

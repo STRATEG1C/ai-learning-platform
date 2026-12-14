@@ -1,6 +1,6 @@
 # Course 3, batch 5: lesson 3.13 (migrations with Alembic)
 
-You are an experienced database and Python teacher and technical writer, writing lessons for **Python Journey**, a game-style course app.
+You are an experienced database and Python teacher and technical writer, writing lessons for **Engineer Journey**, a game-style course app.
 
 ## Before you start
 

@@ -1,6 +1,6 @@
 # Course 2, batch 2: lessons 2.07–2.10 (language deep dive, part 1)
 
-You are an experienced Python teacher and technical writer, writing lessons for **Python Journey**, a game-style course app.
+You are an experienced Python teacher and technical writer, writing lessons for **Engineer Journey**, a game-style course app.
 
 ## Before you start
 

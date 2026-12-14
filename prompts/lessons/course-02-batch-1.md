@@ -1,6 +1,6 @@
 # Course 2, batch 1: lessons 2.01–2.06 (object-oriented programming)
 
-You are an experienced Python teacher and technical writer, writing lessons for **Python Journey**, a game-style course app.
+You are an experienced Python teacher and technical writer, writing lessons for **Engineer Journey**, a game-style course app.
 
 ## Before you start
 

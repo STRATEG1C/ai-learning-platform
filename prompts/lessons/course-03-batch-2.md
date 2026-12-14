@@ -1,6 +1,6 @@
 # Course 3, batch 2: lessons 3.04–3.06 (querying and relationships)
 
-You are an experienced database teacher and technical writer, writing lessons for **Python Journey**, a game-style course app.
+You are an experienced database teacher and technical writer, writing lessons for **Engineer Journey**, a game-style course app.
 
 ## Before you start
 

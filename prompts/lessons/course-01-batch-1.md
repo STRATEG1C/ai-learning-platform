@@ -1,6 +1,6 @@
 # Course 1, batch 1: lessons 1.01–1.06
 
-You are an experienced Python teacher and technical writer, writing lessons for **Python Journey**, a game-style course app.
+You are an experienced Python teacher and technical writer, writing lessons for **Engineer Journey**, a game-style course app.
 
 ## Before you start
 

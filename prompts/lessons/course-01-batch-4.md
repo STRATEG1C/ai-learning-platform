@@ -1,6 +1,6 @@
 # Course 1, batch 4: lessons 1.19–1.22 and the boss level 1.B
 
-You are an experienced Python teacher and technical writer, writing lessons for **Python Journey**, a game-style course app.
+You are an experienced Python teacher and technical writer, writing lessons for **Engineer Journey**, a game-style course app.
 
 ## Before you start
 

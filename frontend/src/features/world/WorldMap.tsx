@@ -9,7 +9,7 @@ import type { Course } from '@/domain/types';
 import { BIOME_ICONS } from '@/features/lesson/biomeIcons';
 import { biomeStyle } from '@/features/lesson/biomeStyle';
 import { MapDecoration } from '@/features/map/art/MapDecoration';
-import { useCourseLocks, useCourseProgress, useCurrentLesson } from '@/features/progress/hooks';
+import { useCourseLocks, useCourseProgress, useLastCourseId } from '@/features/progress/hooks';
 import { useLockNote } from '@/features/progress/useLockNote';
 import type { View } from './geometry/view';
 import {
@@ -43,7 +43,7 @@ export function WorldMap() {
   const locale = useContentLocale();
   const navigate = useNavigate();
   const [hovered, setHovered] = useState<string | null>(null);
-  const current = useCurrentLesson();
+  const hereId = useLastCourseId();
   const locks = useCourseLocks();
   const isLocked = (course: Course) =>
     course.status === 'planned' || (locks.get(course.id)?.length ?? 0) > 0;
@@ -198,7 +198,7 @@ export function WorldMap() {
                 ) : (
                   <ZoneLink
                     course={course}
-                    isHere={current?.courseId === course.id}
+                    isHere={hereId === course.id}
                     onFocus={() => reveal(zone.x, zone.y)}
                   />
                 )}

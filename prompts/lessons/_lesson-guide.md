@@ -1,6 +1,6 @@
 # Lesson writing guide (all courses)
 
-These rules apply to every lesson in Python Journey. A course prompt (e.g. `course-01-batch-1.md`) tells you **which** lessons to write. This file tells you **how**.
+These rules apply to every lesson in Engineer Journey. A course prompt (e.g. `course-01-batch-1.md`) tells you **which** lessons to write. This file tells you **how**.
 
 Also read:
 - `technical-spec.md`: §3 (content model, Markdown extensions, quiz format) and §4.6 (quizzes complete lessons)

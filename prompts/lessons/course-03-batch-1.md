@@ -1,6 +1,6 @@
 # Course 3, batch 1: lessons 3.01–3.03 (first steps with MySQL)
 
-You are an experienced database teacher and technical writer, writing lessons for **Python Journey**, a game-style course app.
+You are an experienced database teacher and technical writer, writing lessons for **Engineer Journey**, a game-style course app.
 
 ## Before you start
 

@@ -11,6 +11,7 @@ import {
   bossesCompleted,
   courseXp,
   isUntouched,
+  lastCourseId,
   lessonLocks,
   lessonStatuses,
   lessonXp,
@@ -199,6 +200,31 @@ describe('currentLessonId', () => {
     expect(currentLessonId(lessons, withQuiz(EMPTY_PROGRESS, '1.01', 3))).toBe('1.03');
     const done = withQuiz(withQuiz(EMPTY_PROGRESS, '1.01', 3), '1.03', 3);
     expect(currentLessonId(lessons, done)).toBe('1.02');
+  });
+});
+
+describe('lastCourseId', () => {
+  it('is null without progress', () => {
+    expect(lastCourseId(LESSONS, EMPTY_PROGRESS)).toBeNull();
+  });
+
+  it('is the course of the latest quiz attempt or boss level', () => {
+    let p = withQuiz(EMPTY_PROGRESS, '2.01', 1);
+    p = recordQuizAttempt(p, '1.02', { correct: 3, total: 3 }, LATER);
+    expect(lastCourseId(LESSONS, p)).toBe('a');
+    p = completeBoss(withQuiz(EMPTY_PROGRESS, '1.01', 3), '1.B', LATER);
+    p = recordQuizAttempt(p, '2.01', { correct: 1, total: 3 }, new Date('2026-11-14T10:00:00Z'));
+    expect(lastCourseId(LESSONS, p)).toBe('b');
+  });
+
+  it('ignores records of lessons that no longer exist', () => {
+    const p = recordQuizAttempt(
+      withQuiz(EMPTY_PROGRESS, '1.01', 3),
+      '9.99',
+      { correct: 1, total: 3 },
+      LATER,
+    );
+    expect(lastCourseId(LESSONS, p)).toBe('a');
   });
 });
 

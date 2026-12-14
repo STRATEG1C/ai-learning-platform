@@ -261,7 +261,7 @@ Don't be afraid of red text. An error message is Python telling you exactly wher
 
 ## 🛠 Try it
 
-1. Create `hello.py` that prints `Hello, Python Journey!`. Run it with `python hello.py`. Expected output: `Hello, Python Journey!`
+1. Create `hello.py` that prints `Hello, Engineer Journey!`. Run it with `python hello.py`. Expected output: `Hello, Engineer Journey!`
 2. Print the text `Trip to` and the number `3` in one `print()`, so that the output is one line. Expected output: `Trip to 3`
 3. Print the three words `Lisbon`, `Porto` and `Faro` on one line, separated by ` | ` (a space, a bar, a space). Expected output: `Lisbon | Porto | Faro`
 4. Print `Loading` followed by `...` and then `done` on the same line, using two `print()` calls. Add a comment above them that explains why. Expected output: `Loading...done`
@@ -270,7 +270,7 @@ Don't be afraid of red text. An error message is Python telling you exactly wher
 :::solution
 ```python
 # 1.
-print("Hello, Python Journey!")
+print("Hello, Engineer Journey!")
 
 # 2.
 print("Trip to", 3)

@@ -119,6 +119,19 @@ export function lessonLocks(
   return locks;
 }
 
+/**
+ * The course of the lesson with the latest activity (a quiz attempt or a completed boss level).
+ * Null when nothing was done yet in a lesson that still exists.
+ */
+export function lastCourseId(lessons: LessonMeta[], progress: ProgressState): string | null {
+  let latest: { at: string; courseId: string } | null = null;
+  for (const lesson of lessons) {
+    const at = progress.quiz[lesson.id]?.at ?? progress.bosses[lesson.id]?.completedAt;
+    if (at && (!latest || at > latest.at)) latest = { at, courseId: lesson.courseId };
+  }
+  return latest?.courseId ?? null;
+}
+
 export function lessonXp(lesson: LessonMeta, progress: ProgressState): number {
   if (lesson.type === 'boss') return progress.bosses[lesson.id] ? lesson.xp : 0;
   const record = validQuiz(progress, lesson.id);

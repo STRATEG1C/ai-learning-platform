@@ -89,6 +89,6 @@ describe('routing', () => {
     renderApp('/uk/settings');
     await screen.findByRole('heading', { level: 1, name: 'Налаштування' });
     expect(document.documentElement.lang).toBe('uk');
-    expect(document.title).toBe('Налаштування · Python Journey');
+    expect(document.title).toBe('Налаштування · Engineer Journey');
   });
 });

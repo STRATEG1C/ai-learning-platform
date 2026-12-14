@@ -1,4 +1,4 @@
-# Python Journey
+# Engineer Journey
 
 A gamified full-stack Python program as a web app, made of several courses. Learners work through a world map of courses and lessons, take quizzes and boss levels, and earn XP and badges. The app is in English and Ukrainian.
 

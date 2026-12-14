@@ -30,7 +30,7 @@ describe('ProfilePage: empty state', () => {
 
   it('sets the tab title', async () => {
     await openProfile();
-    expect(document.title).toBe('Your profile · Python Journey');
+    expect(document.title).toBe('Your profile · Engineer Journey');
   });
 });
 

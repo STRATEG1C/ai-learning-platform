@@ -205,7 +205,7 @@ The extension adds Python support: colours, hints, error checks and a Run button
 1. Open a terminal and run `echo Hello from the terminal`. Expected output: `Hello from the terminal`.
 2. Check your Python version with `python3 --version` (Windows: `py --version`). Expected output: a line like `Python 3.13.1`, with a version of 3.13 or newer.
 3. Start the REPL and calculate how many minutes are in a week: `7 * 24 * 60`. Expected output: `10080`.
-4. In the REPL, type `"Python" + " Journey"`. Expected output: `'Python Journey'`. Then leave the REPL with `exit()`.
+4. In the REPL, type `"Engineer" + " Journey"`. Expected output: `'Engineer Journey'`. Then leave the REPL with `exit()`.
 5. Open VS Code, and check in the Extensions panel that the Microsoft Python extension is installed. Expected result: the extension has an "Installed" label (or a gear icon) instead of an "Install" button.
 
 :::solution
@@ -221,8 +221,8 @@ python3 --version
 # 3. and 4., typed in the REPL
 >>> 7 * 24 * 60
 10080
->>> "Python" + " Journey"
-'Python Journey'
+>>> "Engineer" + " Journey"
+'Engineer Journey'
 >>> exit()
 ```
 

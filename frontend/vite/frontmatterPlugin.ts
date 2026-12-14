@@ -15,7 +15,7 @@ export function quizSizeOf(body: string): number {
 /** Handles `import x from './file.md?frontmatter'`: returns only the parsed frontmatter as JSON. */
 export function frontmatterPlugin(): Plugin {
   return {
-    name: 'python-journey:frontmatter',
+    name: 'engineer-journey:frontmatter',
     enforce: 'pre',
     load(id) {
       if (!id.endsWith(SUFFIX)) return null;

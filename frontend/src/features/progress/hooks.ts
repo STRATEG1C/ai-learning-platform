@@ -3,6 +3,7 @@ import { useCatalog } from '@/data/hooks';
 import {
   overallProgress,
   currentLessonId,
+  lastCourseId,
   levelInfo,
   lessonStatus,
   quizChanged,
@@ -66,6 +67,19 @@ export function useCurrentLesson(courseId?: string): LessonMeta | null {
     const id = currentLessonId(scope, progress);
     return scope.find((l) => l.id === id) ?? null;
   }, [lessons, progress, courseId]);
+}
+
+/** Where the learner is: the course they worked in last, or the current lesson's course. */
+export function useLastCourseId(): string | null {
+  const { lessons } = useCatalog();
+  const progress = useProgressStore((state) => state.progress);
+  return useMemo(
+    () =>
+      lastCourseId(lessons, progress) ??
+      lessons.find((l) => l.id === currentLessonId(lessons, progress))?.courseId ??
+      null,
+    [lessons, progress],
+  );
 }
 
 export function useXp(): { xp: number } & LevelInfo {

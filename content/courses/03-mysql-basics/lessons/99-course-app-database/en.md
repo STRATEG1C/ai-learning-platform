@@ -1,11 +1,11 @@
 ---
 title: "Boss: Design the course app's database"
-summary: Design, build and test the database behind Python Journey, from a schema and its queries to SQLAlchemy models, an Alembic migration and a tested repository.
+summary: Design, build and test the database behind Engineer Journey, from a schema and its queries to SQLAlchemy models, an Alembic migration and a tested repository.
 ---
 
 ## 🎯 Goal
 
-This is the final challenge of Section 3, and it is about the app you are using right now. Python Journey has to remember its lessons in several languages and what each learner has done. You will design the database for that. In Section 5 you will build the real backend on top of it.
+This is the final challenge of Section 3, and it is about the app you are using right now. Engineer Journey has to remember its lessons in several languages and what each learner has done. You will design the database for that. In Section 5 you will build the real backend on top of it.
 
 In this level you will:
 
@@ -2311,7 +2311,7 @@ LIMIT 1;
 [project]
 name = "course-db"
 version = "0.1.0"
-description = "The database of the Python Journey course app"
+description = "The database of the Engineer Journey course app"
 readme = "README.md"
 authors = [
     { name = "Your Name", email = "you@example.com" }

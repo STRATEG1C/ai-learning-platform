@@ -1,6 +1,6 @@
 # Course 3, batch 8: lessons 3.20–3.22 (PostgreSQL: indexes, MVCC, views and functions)
 
-You are an experienced database teacher and technical writer, writing lessons for **Python Journey**, a game-style course app.
+You are an experienced database teacher and technical writer, writing lessons for **Engineer Journey**, a game-style course app.
 
 ## Before you start
 

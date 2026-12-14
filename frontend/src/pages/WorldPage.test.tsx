@@ -84,12 +84,38 @@ describe('world map', () => {
     expect(links[0]).toHaveTextContent('1 / 2 lessons');
   });
 
-  it('marks the zone of the current lesson', async () => {
-    seedProgress({ quiz: { '1.01': perfect, '1.02': perfect } });
+  it('marks the course worked in last, even when it is done', async () => {
+    seedProgress({
+      quiz: {
+        '2.01': { ...perfect, at: '2026-11-10T10:00:00.000Z' },
+        '1.01': { ...perfect, at: '2026-11-11T10:00:00.000Z' },
+        '1.02': { ...perfect, at: '2026-11-12T10:00:00.000Z' },
+      },
+    });
+    await openHome();
+    const [basics, mysql] = worldMap().getAllByRole('link') as [HTMLElement, HTMLElement];
+    expect(basics).toHaveTextContent('You are here');
+    expect(mysql).not.toHaveTextContent('You are here');
+  });
+
+  it('moves the mark to another course after working there', async () => {
+    seedProgress({
+      quiz: {
+        '1.01': { ...perfect, at: '2026-11-11T10:00:00.000Z' },
+        '2.01': { correct: 1, total: 3, at: '2026-11-12T10:00:00.000Z' },
+      },
+    });
     await openHome();
     const [basics, mysql] = worldMap().getAllByRole('link') as [HTMLElement, HTMLElement];
     expect(mysql).toHaveTextContent('You are here');
     expect(basics).not.toHaveTextContent('You are here');
+  });
+
+  it('marks the course of the first lesson before any progress', async () => {
+    await openHome();
+    const [basics, mysql] = worldMap().getAllByRole('link') as [HTMLElement, HTMLElement];
+    expect(basics).toHaveTextContent('You are here');
+    expect(mysql).not.toHaveTextContent('You are here');
   });
 
   it('shows a planned course as a locked zone that is not a link', async () => {

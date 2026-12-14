@@ -1,6 +1,6 @@
 # Course 1, batch 5: lessons 1.21–1.24 (built-in modules)
 
-You are an experienced Python teacher and technical writer, writing lessons for **Python Journey**, a game-style course app.
+You are an experienced Python teacher and technical writer, writing lessons for **Engineer Journey**, a game-style course app.
 
 ## Before you start
 

@@ -1,4 +1,4 @@
-# Technical Specification: Python Journey
+# Technical Specification: Engineer Journey
 
 > Status: draft v1 (2026-11-12)
 > Related: [course-outline.md](course-outline.md) (course catalog and lesson list)
@@ -244,11 +244,11 @@ A lesson has at most one `quiz` block. Translators translate `question`, `option
 - **App frame:** full screen width, no centred column. The header runs across the top (logo, Profile / Settings, XP / level chip, language and theme) and the footer across the bottom. Between them, the **sidebar** (§4.4) on the left and the **main area** on the right. The main area has only a small padding; pages that are read (lesson, profile, settings) keep a readable maximum width inside it.
 - **Home (`/:lang`):**
   - The overall progress ("12 / 80 lessons · 15%") as one full-width row at the top, the text followed by the bar. The page's `h1` ("Your journey") is for screen readers only.
-  - A **"Continue" button** always goes to the current lesson (§4.6): the first one that isn't completed. It sits in a **Continue card**: course, lesson ID and title, and its status. Labels: "Start the journey" (no progress yet), "Continue" (some progress), and when every lesson is completed, a "You completed every course!" message instead of the button.
+  - A **"Continue" button** always goes to the current lesson (§4.6): the first one that isn't completed. It sits in a **Continue card**, one thin row: course, lesson ID and title, and its status, with the button at the end (it wraps on narrow screens). Labels: "Start the journey" (no progress yet), "Continue" (some progress), and when every lesson is completed, a "You completed every course!" message instead of the button.
   - The **world map**.
 - **World map:**
   - One solid land with no sea; each course is a **zone** in its biome (§7.3), placed by hand with `world` in `course.json` (§3.2) inside a fixed box of 2400 × 1600 world units. Zones have no gaps between them: each point goes to the nearest zone (power distance, measured through a few overlapping waves so borders meander instead of running straight), so neighbours share one border, while the outer edges stay wavy. Open zones are slightly muted and light up, with a soft transition, while the pointer is over the zone or its label; a click on an open zone opens the course too. Around the zones the land goes on: hills, woods and rocks laid out on a fixed grid of the world (never from the course list), under **mist**. The mist lifts around available courses and between neighbouring ones; planned courses show faintly through it. So a new course, planned or available, clears mist off land that was already there instead of appearing from nowhere. A dotted road joins the zones in course order. Shapes and decorations are seeded by the course id, so they never jump between renders. All of this is pure geometry in `features/world/geometry/`, with unit tests.
-  - Each available zone has a label that is a **link** to the course: biome icon in a progress ring, "1. Python Basics" and "x / y lessons". The zone that holds the current lesson shows a "You are here" pin. **Planned** courses lie under the mist with a muted "Coming soon" label, and are not links (`aria-disabled`). **Locked** courses are greyed out (outside the mist), with "Complete Python Basics first".
+  - Each available zone has a label that is a **link** to the course: biome icon in a progress ring, "1. Python Basics" and "x / y lessons". The zone of the course the learner worked in **last** (the latest quiz attempt or completed boss level, by its saved date) shows a "You are here" pin; with no progress yet, the zone of the current lesson does. **Planned** courses lie under the mist with a muted "Coming soon" label, and are not links (`aria-disabled`). **Locked** courses are greyed out (outside the mist), with "Complete Python Basics first".
   - **Pan and zoom:** drag to move, the wheel zooms around the cursor, two fingers pinch. Buttons zoom in, zoom out and show the whole map; with the map focused, `+`, `−` and `0` do the same. The zoom stays between 0.75× and 5× of "fit everything", and the centre of the screen can't leave the land. A click at the end of a drag doesn't open a zone. Focusing a zone by keyboard brings it into view. The first view fits the whole land.
   - DOM: a visually hidden `h2` "World map", then an `<ol>` of zone labels in course order, positioned over an `aria-hidden` SVG.
 
@@ -389,7 +389,7 @@ Language (§6), theme (`system` | `light` | `dark`), reset progress.
 The repository is a monorepo. The backend is added in Phase 2. Lesson content sits at the repository root, so the frontend and (later) the backend importer both read the same files.
 
 ```
-python-journey/                 # repository root (this folder)
+engineer-journey/                 # repository root (this folder)
   course-outline.md
   technical-spec.md
   prompts/                      # Sonnet prompts, one per milestone
@@ -648,5 +648,5 @@ After M7, lessons are created course by course from [course-outline.md](course-o
 
 - [x] Backend framework for Phase 2: FastAPI
 - [ ] Second language and its code (the spec assumes `uk` as an example)
-- [x] App name: **Python Journey**
+- [x] App name: **Engineer Journey**
 - [x] Hosting: localhost only for now (`npm run dev` / `npm run preview`). Keep the build static so it can be deployed later without changes.

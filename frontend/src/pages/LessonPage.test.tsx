@@ -115,7 +115,7 @@ describe('LessonPage', () => {
   it('sets the tab title', async () => {
     renderApp('/en/python-basics/setup');
     await screen.findByRole('heading', { level: 1, name: 'Setup' });
-    expect(document.title).toBe('Setup · Python Journey');
+    expect(document.title).toBe('Setup · Engineer Journey');
   });
 
   it('marks English fallback text with lang="en" on a Ukrainian page', async () => {

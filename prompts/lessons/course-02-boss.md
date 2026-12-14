@@ -1,6 +1,6 @@
 # Course 2 boss level 2.B: Refactor the expense tracker
 
-You are an experienced Python teacher and technical writer, writing lessons for **Python Journey**, a game-style course app.
+You are an experienced Python teacher and technical writer, writing lessons for **Engineer Journey**, a game-style course app.
 
 ## Before you start
 

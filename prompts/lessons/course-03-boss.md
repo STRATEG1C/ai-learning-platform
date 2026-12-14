@@ -1,6 +1,6 @@
 # Course 3 boss level 3.B: Design the course app's database
 
-You are an experienced database and Python teacher and technical writer, writing lessons for **Python Journey**, a game-style course app.
+You are an experienced database and Python teacher and technical writer, writing lessons for **Engineer Journey**, a game-style course app.
 
 ## Before you start
 
@@ -22,7 +22,7 @@ Course folder: `content/courses/03-mysql-basics/`.
 
 ## The goal of the boss
 
-The learner designs and builds the database behind Python Journey: users, the courses and lessons in several languages, and each user's progress, so that every number the app shows (XP, level, lesson status, "you are here", progress per course) can be computed with SQL. It's a **design** task first: the steps go from requirements to a schema, then prove the schema with real queries, then put it under SQLAlchemy and Alembic.
+The learner designs and builds the database behind Engineer Journey: users, the courses and lessons in several languages, and each user's progress, so that every number the app shows (XP, level, lesson status, "you are here", progress per course) can be computed with SQL. It's a **design** task first: the steps go from requirements to a schema, then prove the schema with real queries, then put it under SQLAlchemy and Alembic.
 
 ### Database choice
 

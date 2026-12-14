@@ -17,15 +17,15 @@ test('a normal start shows none of the fallback texts, even after 9 seconds', as
 
 test('opening dist/index.html directly explains that a web server is needed', async ({ page }) => {
   await page.goto(DIST_INDEX);
-  await expect(page.getByText('Python Journey needs a web server.')).toBeVisible();
+  await expect(page.getByText('Engineer Journey needs a web server.')).toBeVisible();
   await expect(page.getByText('npm run preview').first()).toBeVisible();
-  await expect(page.getByText('Python Journey потрібен вебсервер')).toBeHidden();
+  await expect(page.getByText('Engineer Journey потрібен вебсервер')).toBeHidden();
 });
 
 test('a bundle that fails to load shows the "couldn\'t start" message', async ({ page }) => {
   await page.route('**/assets/index-*.js', (route) => route.fulfill({ status: 404, body: '' }));
   await page.goto('/en');
-  await expect(page.getByText("Python Journey couldn't start.")).toBeVisible();
+  await expect(page.getByText("Engineer Journey couldn't start.")).toBeVisible();
   await expect(page.locator('#pj-boot-error')).toContainText('Could not load');
   await expect(page.getByText('npm run dev').first()).toBeVisible();
 });
@@ -35,7 +35,7 @@ test.describe('Ukrainian browser', () => {
 
   test('the file:// message also shows the Ukrainian line', async ({ page }) => {
     await page.goto(DIST_INDEX);
-    await expect(page.getByText('Python Journey needs a web server.')).toBeVisible();
-    await expect(page.getByText('Python Journey потрібен вебсервер')).toBeVisible();
+    await expect(page.getByText('Engineer Journey needs a web server.')).toBeVisible();
+    await expect(page.getByText('Engineer Journey потрібен вебсервер')).toBeVisible();
   });
 });

@@ -1,6 +1,6 @@
 {
   "app": {
-    "name": "Python Journey",
+    "name": "Engineer Journey",
     "titleTemplate": "{{page}} · {{app}}"
   },
   "a11y": {
@@ -26,7 +26,7 @@
     "dark": "Dark"
   },
   "footer": {
-    "text": "Python Journey · a game-style Python course"
+    "text": "Engineer Journey · a game-style Python course"
   },
   "pages": {
     "home": {

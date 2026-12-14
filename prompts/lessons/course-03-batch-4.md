@@ -1,6 +1,6 @@
 # Course 3, batch 4: lessons 3.10–3.12 (schema design, MySQL from Python)
 
-You are an experienced database and Python teacher and technical writer, writing lessons for **Python Journey**, a game-style course app.
+You are an experienced database and Python teacher and technical writer, writing lessons for **Engineer Journey**, a game-style course app.
 
 ## Before you start
 
