@@ -19,6 +19,8 @@
 
   /* Map */
   --map-path-bed: rgb(93 82 64 / 0.22);
+  /* How much black the last lesson group of a course map gets (spec §4.3.5). */
+  --map-zone-shade: 40%;
   --map-node-shadow: rgb(43 36 23 / 0.38);
   --map-halo: #306998;
   --map-on-accent: #ffffff;
@@ -168,6 +170,7 @@
 
     /* Map */
     --map-path-bed: rgb(0 0 0 / 0.3);
+    --map-zone-shade: 65%;
     --map-node-shadow: rgb(0 0 0 / 0.6);
     --map-halo: #ffd166;
     --map-on-accent: #1c1a17;
@@ -245,6 +248,7 @@
 
   /* Map */
   --map-path-bed: rgb(0 0 0 / 0.3);
+  --map-zone-shade: 65%;
   --map-node-shadow: rgb(0 0 0 / 0.6);
   --map-halo: #ffd166;
   --map-on-accent: #1c1a17;

@@ -3,8 +3,9 @@ import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, NavLink, useLocation, useParams } from 'react-router';
 import { useCatalog } from '@/data/hooks';
-import type { Course, LessonMeta } from '@/domain/types';
+import type { Course, GroupIcon, LessonMeta } from '@/domain/types';
 import { BIOME_ICONS } from '@/features/lesson/biomeIcons';
+import { GROUP_ICONS } from '@/features/lesson/groupIcons';
 import { biomeStyle } from '@/features/lesson/biomeStyle';
 import { VisuallyHidden } from '@/components/VisuallyHidden';
 import { useLessonLock, useLessonProgress } from '@/features/progress/hooks';
@@ -30,7 +31,7 @@ export function CourseToc({ course }: { course: Course }) {
           ...g,
           lessons: g.lessonIds.flatMap((id) => byId.get(id) ?? []),
         }))
-      : [{ id: 'all', title: null, lessons: regular }];
+      : [{ id: 'all', title: null, icon: null, lessons: regular }];
 
   // Scrolls the sidebar only: scrollIntoView would also move the page.
   useEffect(() => {
@@ -46,12 +47,17 @@ export function CourseToc({ course }: { course: Course }) {
   }, [pathname]);
 
   return (
-    <nav ref={navRef} aria-labelledby="sidebar-course" className={styles.nav}>
+    <nav
+      ref={navRef}
+      aria-labelledby="sidebar-course"
+      className={styles.nav}
+      style={biomeStyle(course.biome)}
+    >
       <Link to={`/${lang}`} className={styles.back}>
         <ArrowLeft size={16} aria-hidden="true" />
         {t('sidebar.allCourses')}
       </Link>
-      <h2 id="sidebar-course" className={styles.tocTitle} style={biomeStyle(course.biome)}>
+      <h2 id="sidebar-course" className={styles.tocTitle}>
         <span className={styles.courseIcon} aria-hidden="true">
           <Icon size={18} />
         </span>
@@ -65,7 +71,7 @@ export function CourseToc({ course }: { course: Course }) {
       </NavLink>
       {groups.map((group) => (
         <div key={group.id} className={styles.group}>
-          {group.title && <h3 className={styles.groupTitle}>{group.title}</h3>}
+          {group.title && <GroupTitle title={group.title} icon={group.icon} />}
           <ol className={styles.list}>
             {group.lessons.map((lesson) => (
               <li key={lesson.id}>
@@ -86,7 +92,19 @@ export function CourseToc({ course }: { course: Course }) {
   );
 }
 
-/** A lesson in the table of contents: ID, title, time and XP, and its status (or a lock). */
+function GroupTitle({ title, icon }: { title: string; icon: GroupIcon | null }) {
+  const Icon = GROUP_ICONS[icon ?? 'book'];
+  return (
+    <h3 className={styles.groupTitle}>
+      <span className={styles.groupIcon} aria-hidden="true">
+        <Icon size={16} />
+      </span>
+      {title}
+    </h3>
+  );
+}
+
+/** A lesson in the table of contents: title, time and XP, and its status (or a lock). */
 function LessonItem({ lesson }: { lesson: LessonMeta }) {
   const { t } = useTranslation();
   const { lang } = useParams();
@@ -95,7 +113,6 @@ function LessonItem({ lesson }: { lesson: LessonMeta }) {
   const isBoss = lesson.type === 'boss';
   const body = (
     <>
-      <span className={styles.itemId}>{isBoss ? t('lesson.boss') : lesson.id}</span>
       <span className={styles.itemText}>
         <span className={styles.itemTitle}>
           {isBoss && <Castle size={14} aria-hidden="true" className={styles.bossIcon} />}

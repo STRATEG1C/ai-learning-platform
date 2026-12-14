@@ -18,8 +18,8 @@ describe('computeLayout: regions', () => {
   it('stacks the courses and adds up the height', () => {
     const { regions, totalHeight } = computeLayout([a, b], []);
     expect(regions).toEqual([
-      { courseId: 'a', top: 0, height: 1000 },
-      { courseId: 'b', top: 1000, height: 1400 },
+      { courseId: 'a', top: 0, height: 1000, dividers: [], zones: [] },
+      { courseId: 'b', top: 1000, height: 1400, dividers: [], zones: [] },
     ]);
     expect(totalHeight).toBe(2400);
   });

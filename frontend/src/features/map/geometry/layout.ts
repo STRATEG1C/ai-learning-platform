@@ -1,5 +1,6 @@
 import { MAP_MIN_Y, MAP_MIN_Y_BARE } from '@/domain/mapBounds';
 import type { LessonId, LessonMeta, Course } from '@/domain/types';
+import { groupZones } from './groupZones';
 import { hashString, mulberry32 } from './hash';
 
 /** A point in map units. `y` is absolute: the courses are stacked on top of each other. */
@@ -13,6 +14,13 @@ export interface MapRegion {
   /** Map units from the top of the whole map. */
   top: number;
   height: number;
+  /** Dashed lines between the course's lesson groups, as dense points (absolute). */
+  dividers: MapPoint[][];
+  /**
+   * The area of each group after the first, in group order, as closed outlines (absolute).
+   * Painted in order, each over the one before, they give every group its own area.
+   */
+  zones: MapPoint[][];
 }
 
 export interface MapLayout {
@@ -62,8 +70,10 @@ export function computeLayout(
 
   for (const course of courses) {
     const inCourse = lessons.filter((lesson) => lesson.courseId === course.id);
-    const road = courseRoad(course, inCourse.length, minY).map((p) => ({ x: p.x, y: p.y + top }));
-    const { points, cuts } = placeAlong(road, inCourse.length);
+    const road = courseRoad(course, inCourse.length, minY);
+    const placed = placeAlong(road.points, road.tags, inCourse.length);
+    const { cuts } = placed;
+    const points = placed.points.map((p) => ({ x: p.x, y: p.y + top }));
     inCourse.forEach((lesson, index) => {
       const point = points[cuts[index] ?? 0];
       if (!point) return;
@@ -72,25 +82,68 @@ export function computeLayout(
       positions.set(lesson.id, point);
       previous = point;
     });
-    regions.push({ courseId: course.id, top, height: course.mapHeight });
+    // Below a region that isn't the last, the next one's wavy top edge dips into it.
+    const bleed = course === courses[courses.length - 1] ? 0 : 60;
+    const zones = groupZones({
+      course,
+      lessons: inCourse,
+      road,
+      points: placed.points,
+      tags: placed.tags,
+      cuts,
+      height: course.mapHeight + bleed,
+    });
+    const shift = (line: MapPoint[]) => line.map((p) => ({ x: p.x, y: p.y + top }));
+    regions.push({
+      courseId: course.id,
+      top,
+      height: course.mapHeight,
+      dividers: zones.dividers.map(shift),
+      zones: zones.zones.map(shift),
+    });
     top += course.mapHeight;
   }
 
   return { positions, regions, totalHeight: top, legs };
 }
 
+/** A course's road, in region units, and where its runs are. */
+export interface Road {
+  points: MapPoint[];
+  /** Per point: `k` on run `k`, `k + 0.5` in the turn from run `k` to run `k + 1`. */
+  tags: number[];
+  /** The y of each run (without its bow). Run `k` goes right when `k` is even. */
+  runYs: number[];
+  gap: number;
+  radius: number;
+}
+
 /** The road of one course, from its first lesson to its last, in region units. */
-export function courseRoad(course: Course, count: number, minY = MAP_MIN_Y): MapPoint[] {
+export function courseRoad(course: Course, count: number, minY = MAP_MIN_Y): Road {
   const maxY = Math.max(minY, course.mapHeight - AUTO_BOTTOM_MARGIN);
-  if (count <= 1) return [{ x: (ROAD_LEFT + ROAD_RIGHT) / 2, y: minY }];
+  if (count <= 1) {
+    return {
+      points: [{ x: (ROAD_LEFT + ROAD_RIGHT) / 2, y: minY }],
+      tags: [0],
+      runYs: [minY],
+      gap: 0,
+      radius: 0,
+    };
+  }
   const runs = Math.max(2, Math.ceil(count / LESSONS_PER_RUN));
   const gap = (maxY - minY) / (runs - 1);
   const radius = Math.min(gap / 2, TURN_RADIUS, (ROAD_RIGHT - ROAD_LEFT) / 4);
   const random = mulberry32(hashString(`road:${course.id}`));
   const points: MapPoint[] = [];
+  const tags: number[] = [];
+  const runYs: number[] = [];
+  const tag = (value: number) => {
+    while (tags.length < points.length) tags.push(value);
+  };
 
   for (let k = 0; k < runs; k++) {
     const y = minY + k * gap;
+    runYs.push(y);
     const right = k % 2 === 0;
     const from =
       k === 0 ? (right ? ROAD_LEFT : ROAD_RIGHT) : right ? ROAD_LEFT + radius : ROAD_RIGHT - radius;
@@ -109,6 +162,7 @@ export function courseRoad(course: Course, count: number, minY = MAP_MIN_Y): Map
       const u = i / parts;
       points.push({ x: from + (to - from) * u, y: y + bow * Math.sin(Math.PI * u) ** 2 });
     }
+    tag(k);
     if (k === runs - 1) break;
     // The turn: a quarter circle down, a straight bit, a quarter circle into the next run.
     const side = right ? ROAD_RIGHT - radius : ROAD_LEFT + radius;
@@ -125,18 +179,24 @@ export function courseRoad(course: Course, count: number, minY = MAP_MIN_Y): Map
     for (let py = y + radius + STEP; py < down; py += STEP)
       points.push({ x: side + dir * radius, y: py });
     arc(down, 0, Math.PI / 2);
+    tag(k + 0.5);
   }
-  return points;
+  return { points, tags, runYs, gap, radius };
 }
 
 /**
  * Splits the road into `count` stops at equal distances along it, from its start to its end.
  * Each stop is added to the points, and `cuts[i]` is the index of stop `i`.
  */
-function placeAlong(road: MapPoint[], count: number): { points: MapPoint[]; cuts: number[] } {
+function placeAlong(
+  road: MapPoint[],
+  roadTags: number[],
+  count: number,
+): { points: MapPoint[]; tags: number[]; cuts: number[] } {
   const first = road[0];
-  if (!first || count === 0) return { points: [], cuts: [] };
-  if (count === 1 || road.length === 1) return { points: [first], cuts: [0] };
+  if (!first || count === 0) return { points: [], tags: [], cuts: [] };
+  if (count === 1 || road.length === 1)
+    return { points: [first], tags: [roadTags[0] ?? 0], cuts: [0] };
   const lengths = [0];
   for (let i = 1; i < road.length; i++) {
     const a = road[i - 1] as MapPoint;
@@ -145,6 +205,7 @@ function placeAlong(road: MapPoint[], count: number): { points: MapPoint[]; cuts
   }
   const total = lengths[lengths.length - 1] ?? 0;
   const points: MapPoint[] = [first];
+  const tags = [roadTags[0] ?? 0];
   const cuts = [0];
   let stop = 1;
   for (let i = 1; i < road.length; i++) {
@@ -156,11 +217,13 @@ function placeAlong(road: MapPoint[], count: number): { points: MapPoint[]; cuts
     while (stop < count - 1 && (stop * total) / (count - 1) < end) {
       const t = ((stop * total) / (count - 1) - start) / (end - start || 1);
       points.push({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
+      tags.push(roadTags[i] ?? 0);
       cuts.push(points.length - 1);
       stop += 1;
     }
     points.push(b);
+    tags.push(roadTags[i] ?? 0);
   }
   cuts.push(points.length - 1);
-  return { points, cuts };
+  return { points, tags, cuts };
 }

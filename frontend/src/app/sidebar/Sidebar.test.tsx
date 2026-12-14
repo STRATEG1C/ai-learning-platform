@@ -50,7 +50,8 @@ describe('sidebar table of contents', () => {
     expect(nav.getByRole('heading', { level: 3, name: 'Getting started' })).toBeVisible();
     const current = nav.getByRole('link', { current: 'page' });
     expect(current).toHaveAttribute('href', '/en/python-basics/setup');
-    expect(current).toHaveTextContent('1.01Setup');
+    expect(current).toHaveTextContent(/^Setup30 min · 40 XP/);
+    expect(current).not.toHaveTextContent('1.01');
     expect(current).toHaveTextContent('Not started');
   });
 

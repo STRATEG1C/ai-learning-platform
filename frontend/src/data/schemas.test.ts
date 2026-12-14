@@ -28,6 +28,11 @@ describe('schemas', () => {
 
   it('rejects unknown fields', () => {
     expect(courseMetaSchema.safeParse({ ...course, mapHeigth: 1 }).success).toBe(false);
+    const groups = (icon: string) => [{ id: 'start', icon, lessons: ['setup'] }];
+    expect(courseMetaSchema.safeParse({ ...course, groups: groups('rocket') }).success).toBe(true);
+    expect(courseMetaSchema.safeParse({ ...course, groups: groups('unicorn') }).success).toBe(
+      false,
+    );
     expect(lessonMetaSchema.safeParse({ ...lesson, duration: 3 }).success).toBe(false);
     expect(frontmatterSchema.safeParse({ title: 'T', summary: 'S', tags: [] }).success).toBe(false);
     expect(quizSchema.safeParse([{ ...question, hint: 'x' }]).success).toBe(false);

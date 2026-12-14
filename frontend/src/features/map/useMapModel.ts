@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { MAP_BANNER_HEIGHT } from '@/domain/mapBounds';
+import { MAP_BANNER_HEIGHT, MAP_MIN_Y_BARE } from '@/domain/mapBounds';
 import { DESKTOP_QUERY } from '@/lib/breakpoints';
 import { useMediaQuery } from '@/lib/useMediaQuery';
 import type { LessonMeta, Course } from '@/domain/types';
@@ -7,7 +7,7 @@ import type { ArtRegion } from './art/ArtLayer';
 import { DEFAULT_DENSITY } from './geometry/decorationKinds';
 import { bannerKeepOutPx } from './geometry/bannerHeight';
 import { placeDecorations } from './geometry/decorations';
-import { computeLayout } from './geometry/layout';
+import { computeLayout, type MapPoint } from './geometry/layout';
 import { createProjection, type PixelPoint } from './geometry/projection';
 import { catmullRomPieces, pieceCommand } from './geometry/route';
 
@@ -76,15 +76,26 @@ export function useMapModel(
     // Every few points of the road is enough to keep decorations off it.
     const avoid = legs.flatMap((leg) => leg.filter((_, i) => i % 4 === 0));
     // The banner has a fixed pixel size, so measure it in pixels, not in map units.
+    // Without a banner, the strip above the first lesson is kept for the "You are here" pin.
     const bannerPx = banners
       ? Math.max(MAP_BANNER_HEIGHT * projection.sy, bannerKeepOutPx({ withSummary }))
-      : 0;
+      : (MAP_MIN_Y_BARE - 40) * projection.sy;
 
-    const art = regions.map((region): ArtRegion => ({
+    const line = (points: MapPoint[]) =>
+      points
+        .map((p, i) => {
+          const { px, py } = projection.project(p);
+          return `${i === 0 ? 'M' : 'L'} ${px.toFixed(1)} ${py.toFixed(1)}`;
+        })
+        .join(' ');
+
+    const art = regions.map((region, index): ArtRegion => ({
       courseId: region.course.id,
       biome: region.course.biome,
       top: region.top,
       height: region.height,
+      zones: (layout.regions[index]?.zones ?? []).map((zone) => `${line(zone)} Z`),
+      dividers: (layout.regions[index]?.dividers ?? []).map(line),
       decorations: placeDecorations({
         biome: region.course.biome,
         regionPx: { top: region.top, height: region.height, width },

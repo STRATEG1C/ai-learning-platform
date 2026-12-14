@@ -8,6 +8,7 @@
   "groups": [
     {
       "id": "oop",
+      "icon": "boxes",
       "lessons": [
         "classes-and-objects",
         "inheritance-and-polymorphism",
@@ -19,6 +20,7 @@
     },
     {
       "id": "deep-dive",
+      "icon": "microscope",
       "lessons": [
         "iterators-and-generators",
         "closures-and-decorators",
@@ -31,6 +33,7 @@
     },
     {
       "id": "real-world",
+      "icon": "globe",
       "lessons": [
         "packages-and-project-structure",
         "testing-with-pytest",

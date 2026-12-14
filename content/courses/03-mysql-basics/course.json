@@ -7,6 +7,7 @@
   "groups": [
     {
       "id": "mysql",
+      "icon": "database",
       "lessons": [
         "relational-databases-and-docker",
         "databases-tables-and-data-types",
@@ -25,6 +26,7 @@
     },
     {
       "id": "postgresql",
+      "icon": "server",
       "lessons": [
         "postgresql-first-steps",
         "postgresql-writing-and-reading-data",

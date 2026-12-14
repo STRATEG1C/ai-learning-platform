@@ -2,9 +2,29 @@ export type Biome = 'meadow' | 'forest' | 'mines' | 'forge' | 'village' | 'sky' 
 export type LessonId = string; // "1.03", "1.B"
 export type LessonStatus = 'new' | 'in-progress' | 'completed';
 
+export const GROUP_ICON_NAMES = [
+  'book',
+  'blocks',
+  'boxes',
+  'braces',
+  'code',
+  'database',
+  'file',
+  'globe',
+  'layers',
+  'microscope',
+  'package',
+  'rocket',
+  'server',
+  'wrench',
+] as const;
+export type GroupIcon = (typeof GROUP_ICON_NAMES)[number];
+
 export interface CourseGroup {
   id: string;
   title: string;
+  /** Shown before the title in the table of contents. Default `book`. */
+  icon: GroupIcon;
   lessonIds: LessonId[];
 }
 

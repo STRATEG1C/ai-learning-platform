@@ -180,6 +180,7 @@ export function createLocalContentRepository(sources: ContentSources): ContentRe
         course.files.get(locale)?.frontmatter.groups?.[group.id] ??
         course.files.get('en')?.frontmatter.groups?.[group.id] ??
         group.id,
+      icon: group.icon ?? 'book',
       lessonIds: group.lessons.flatMap((slug) => idBySlug.get(slug) ?? []),
     }));
   }

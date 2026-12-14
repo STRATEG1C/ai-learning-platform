@@ -5,9 +5,14 @@
   "mapHeight": 4300,
   "world": { "x": 420, "y": 1180, "r": 240 },
   "groups": [
-    { "id": "setup", "lessons": ["installing-python", "venv-and-pip", "hello-world"] },
+    {
+      "id": "setup",
+      "icon": "rocket",
+      "lessons": ["installing-python", "venv-and-pip", "hello-world"]
+    },
     {
       "id": "core",
+      "icon": "blocks",
       "lessons": [
         "variables-and-types",
         "numbers",
@@ -20,16 +25,36 @@
     },
     {
       "id": "collections",
-      "lessons": ["lists", "for-loops", "tuples-and-unpacking", "dictionaries", "sets", "comprehensions"]
+      "icon": "layers",
+      "lessons": [
+        "lists",
+        "for-loops",
+        "tuples-and-unpacking",
+        "dictionaries",
+        "sets",
+        "comprehensions"
+      ]
     },
     {
       "id": "functions",
-      "lessons": ["functions", "scope-and-arguments", "errors-and-exceptions", "modules-and-imports"]
+      "icon": "braces",
+      "lessons": [
+        "functions",
+        "scope-and-arguments",
+        "errors-and-exceptions",
+        "modules-and-imports"
+      ]
     },
     {
       "id": "built-in-modules",
-      "lessons": ["math-and-statistics", "random", "dates-and-times", "command-line-tools"]
+      "icon": "package",
+      "lessons": [
+        "math-and-statistics",
+        "random",
+        "dates-and-times",
+        "command-line-tools"
+      ]
     },
-    { "id": "data", "lessons": ["files", "json-and-csv"] }
+    { "id": "data", "icon": "file", "lessons": ["files", "json-and-csv"] }
   ]
 }
