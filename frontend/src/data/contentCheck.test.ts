@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { checkContent, type CheckResult } from './contentCheck';
 
 const LOCALES = ['en', 'uk'];
-const S = 'sections/01-basics';
+const S = 'courses/01-basics';
 const L = `${S}/lessons/01-setup`;
 const B = `${S}/lessons/99-boss`;
 
@@ -27,7 +27,13 @@ function md(body: string, fm = 'title: T\nsummary: S'): string {
 }
 
 const json = (value: unknown) => JSON.stringify(value);
-const sectionJson = { id: 'basics', number: 1, biome: 'meadow', mapHeight: 1000 };
+const courseJson = {
+  id: 'basics',
+  number: 1,
+  biome: 'meadow',
+  mapHeight: 1000,
+  world: { x: 500, y: 500, r: 200 },
+};
 const lessonJson = {
   id: '1.01',
   slug: 'setup',
@@ -47,10 +53,10 @@ const bossJson = {
   map: { x: 500, y: 900 },
 };
 
-/** A valid course with one section, a lesson and a boss. Each test overrides one thing. */
-function makeCourse(overrides: Record<string, string | null> = {}): Map<string, string> {
+/** A valid catalog with one course, a lesson and a boss. Each test overrides one thing. */
+function makeCatalog(overrides: Record<string, string | null> = {}): Map<string, string> {
   const files: Record<string, string> = {
-    [`${S}/section.json`]: json(sectionJson),
+    [`${S}/course.json`]: json(courseJson),
     [`${S}/en.md`]: md('Intro'),
     [`${L}/meta.json`]: json(lessonJson),
     [`${L}/en.md`]: md(lessonBody()),
@@ -67,7 +73,7 @@ function makeCourse(overrides: Record<string, string | null> = {}): Map<string, 
 }
 
 const run = (overrides?: Record<string, string | null>): CheckResult =>
-  checkContent(makeCourse(overrides), LOCALES);
+  checkContent(makeCatalog(overrides), LOCALES);
 const messages = (issues: CheckResult['errors']) => issues.map((i) => `${i.path}: ${i.message}`);
 
 describe('checkContent: valid content', () => {
@@ -79,17 +85,17 @@ describe('checkContent: valid content', () => {
 });
 
 describe('checkContent: errors', () => {
-  it('reports a schema failure in section.json and meta.json', () => {
-    expect(
-      run({ [`${S}/section.json`]: json({ ...sectionJson, biome: 'x' }) }).errors[0]?.path,
-    ).toBe(`${S}/section.json`);
+  it('reports a schema failure in course.json and meta.json', () => {
+    expect(run({ [`${S}/course.json`]: json({ ...courseJson, biome: 'x' }) }).errors[0]?.path).toBe(
+      `${S}/course.json`,
+    );
     expect(
       run({ [`${L}/meta.json`]: json({ ...lessonJson, durationMin: 1 }) }).errors[0]?.path,
     ).toBe(`${L}/meta.json`);
     expect(run({ [`${L}/meta.json`]: '{ nope' }).errors[0]?.message).toMatch(/Invalid JSON/);
   });
 
-  it('reports a missing en.md for sections and lessons', () => {
+  it('reports a missing en.md for courses and lessons', () => {
     expect(run({ [`${S}/en.md`]: null }).errors).toContainEqual(
       expect.objectContaining({ path: `${S}/en.md`, message: expect.stringContaining('en.md') }),
     );
@@ -107,24 +113,24 @@ describe('checkContent: errors', () => {
     expect(run({ [`${L}/uk.md`]: 'no frontmatter' }).errors[0]?.path).toBe(`${L}/uk.md`);
   });
 
-  it('reports duplicate section ids and numbers', () => {
-    const files = makeCourse();
-    const T = 'sections/02-other';
-    files.set(`${T}/section.json`, json({ ...sectionJson, number: 2 }));
+  it('reports duplicate course ids and numbers', () => {
+    const files = makeCatalog();
+    const T = 'courses/02-other';
+    files.set(`${T}/course.json`, json({ ...courseJson, number: 2 }));
     files.set(`${T}/en.md`, md('x'));
     const result = checkContent(files, LOCALES);
-    expect(messages(result.errors).join('\n')).toMatch(/Duplicate section id "basics"/);
+    expect(messages(result.errors).join('\n')).toMatch(/Duplicate course id "basics"/);
 
-    const files2 = makeCourse();
-    files2.set(`${T}/section.json`, json({ ...sectionJson, id: 'other' }));
+    const files2 = makeCatalog();
+    files2.set(`${T}/course.json`, json({ ...courseJson, id: 'other' }));
     files2.set(`${T}/en.md`, md('x'));
     const dupNumber = checkContent(files2, LOCALES);
-    expect(messages(dupNumber.errors).join('\n')).toMatch(/Duplicate section number 1/);
+    expect(messages(dupNumber.errors).join('\n')).toMatch(/Duplicate course number 1/);
     expect(messages(dupNumber.errors).join('\n')).toMatch(/does not match number/);
   });
 
   it('reports duplicate lesson ids and slugs', () => {
-    const files = makeCourse();
+    const files = makeCatalog();
     const M = `${S}/lessons/02-more`;
     files.set(`${M}/meta.json`, json({ ...lessonJson, order: 2 }));
     files.set(`${M}/en.md`, md(lessonBody()));
@@ -135,7 +141,7 @@ describe('checkContent: errors', () => {
   });
 
   it('reports a folder prefix that does not match number or order', () => {
-    const files = makeCourse();
+    const files = makeCatalog();
     const moved = new Map<string, string>();
     for (const [path, text] of files) moved.set(path.replace('01-basics', '05-basics'), text);
     expect(messages(checkContent(moved, LOCALES).errors).join('\n')).toMatch(
@@ -149,7 +155,7 @@ describe('checkContent: errors', () => {
     );
   });
 
-  it('reports a lesson id that does not match the section number and order', () => {
+  it('reports a lesson id that does not match the course number and order', () => {
     expect(
       run({ [`${L}/meta.json`]: json({ ...lessonJson, id: '2.01' }) }).errors[0]?.message,
     ).toMatch(/should be "1.01"/);
@@ -167,15 +173,15 @@ describe('checkContent: errors', () => {
     expect(messages(bossNot99.errors).join('\n')).toMatch(/boss" and order 99/);
   });
 
-  it('reports more than one boss in a section', () => {
-    const files = makeCourse();
+  it('reports more than one boss in a course', () => {
+    const files = makeCatalog();
     const X = `${S}/lessons/98-boss-two`;
     files.set(`${X}/meta.json`, json({ ...bossJson, slug: 'boss-two', order: 98 }));
     files.set(`${X}/en.md`, md('## 🎯 Goal'));
     expect(messages(checkContent(files, LOCALES).errors).join('\n')).toMatch(/More than one boss/);
   });
 
-  it('reports a map.y beyond the section mapHeight', () => {
+  it('reports a map.y beyond the course mapHeight', () => {
     const result = run({ [`${L}/meta.json`]: json({ ...lessonJson, map: { x: 10, y: 1001 } }) });
     expect(result.errors[0]?.message).toMatch(/map\.y 1001/);
   });
@@ -215,7 +221,7 @@ describe('checkContent: errors', () => {
       expect(result.errors).toEqual([]);
     });
 
-    it('does not warn twice about a y beyond the section (that is an error)', () => {
+    it('does not warn twice about a y beyond the course (that is an error)', () => {
       expect(warningsFor({ x: 500, y: 1001 })).toEqual([]);
     });
   });
@@ -351,13 +357,13 @@ describe('checkContent: warnings', () => {
     ]);
   });
 
-  it('warns about a section with no lessons', () => {
+  it('warns about a course with no lessons', () => {
     const files = new Map([
-      [`${S}/section.json`, json(sectionJson)],
+      [`${S}/course.json`, json(courseJson)],
       [`${S}/en.md`, md('Intro')],
     ]);
     expect(checkContent(files, LOCALES).warnings).toEqual([
-      expect.objectContaining({ path: `${S}/section.json`, message: 'Section has no lessons' }),
+      expect.objectContaining({ path: `${S}/course.json`, message: 'Course has no lessons' }),
     ]);
   });
 
@@ -374,7 +380,7 @@ describe('checkContent: warnings', () => {
 });
 
 describe('checkContent: coverage and drafts', () => {
-  it('counts section and lesson files per locale', () => {
+  it('counts course and lesson files per locale', () => {
     const result = run({ [`${L}/uk.md`]: md(lessonBody()), [`${S}/uk.md`]: md('x') });
     expect(result.coverage).toEqual({ en: { files: 3, total: 3 }, uk: { files: 2, total: 3 } });
   });
@@ -383,5 +389,75 @@ describe('checkContent: coverage and drafts', () => {
     const result = run({ [`${L}/meta.json`]: json({ ...lessonJson, status: 'draft' }) });
     expect(result.drafts).toEqual(['1.01']);
     expect(run().drafts).toEqual([]);
+  });
+});
+
+describe('checkContent: groups', () => {
+  const withGroups = (groups: unknown, fm = 'title: T\nsummary: S\ngroups:\n  start: Start') =>
+    run({
+      [`${S}/course.json`]: json({ ...courseJson, groups }),
+      [`${S}/en.md`]: md('Intro', fm),
+    });
+
+  it('accepts every regular lesson in one titled group, with the boss outside', () => {
+    expect(withGroups([{ id: 'start', lessons: ['setup'] }]).errors).toEqual([]);
+  });
+
+  it('reports a lesson in no group, an unknown lesson and the boss in a group', () => {
+    expect(messages(withGroups([{ id: 'start', lessons: ['nope', 'boss'] }]).errors)).toEqual([
+      `${S}/course.json: Group "start" lists unknown lesson "nope"`,
+      `${S}/course.json: Group "start" lists the boss "boss" (it always comes last)`,
+      `${S}/course.json: Lesson "setup" is not in any group`,
+    ]);
+  });
+
+  it('reports a lesson in two groups and a duplicate group id', () => {
+    const fm = 'title: T\nsummary: S\ngroups:\n  start: Start\n  more: More';
+    const groups = [
+      { id: 'start', lessons: ['setup'] },
+      { id: 'more', lessons: ['setup'] },
+      { id: 'more', lessons: ['setup'] },
+    ];
+    expect(messages(withGroups(groups, fm).errors)).toEqual(
+      expect.arrayContaining([
+        `${S}/course.json: Lesson "setup" is in groups "start" and "more"`,
+        `${S}/course.json: Duplicate group id "more"`,
+      ]),
+    );
+  });
+
+  it('reports a missing English title and a title for an unknown group', () => {
+    const fm = 'title: T\nsummary: S\ngroups:\n  other: Other';
+    expect(messages(withGroups([{ id: 'start', lessons: ['setup'] }], fm).errors)).toEqual([
+      `${S}/en.md: Missing title for group "start" in frontmatter "groups"`,
+      `${S}/en.md: Title for unknown group "other"`,
+    ]);
+  });
+
+  it('reports group titles when course.json has no groups', () => {
+    const result = run({ [`${S}/en.md`]: md('Intro', 'title: T\nsummary: S\ngroups:\n  a: A') });
+    expect(messages(result.errors)).toEqual([
+      `${S}/en.md: Group titles without groups in course.json`,
+    ]);
+  });
+});
+
+describe('checkContent: planned courses', () => {
+  const planned = { ...courseJson, status: 'planned' };
+
+  it('accepts a planned course without lessons and does not warn', () => {
+    const files = new Map([
+      [`${S}/course.json`, json(planned)],
+      [`${S}/en.md`, md('Soon')],
+    ]);
+    const result = checkContent(files, LOCALES);
+    expect(result.errors).toEqual([]);
+    expect(result.warnings).toEqual([]);
+  });
+
+  it('reports a planned course that has lessons', () => {
+    expect(messages(run({ [`${S}/course.json`]: json(planned) }).errors)).toEqual([
+      `${S}/course.json: A planned course must not have lessons`,
+    ]);
   });
 });

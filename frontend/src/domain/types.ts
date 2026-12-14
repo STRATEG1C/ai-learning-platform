@@ -2,14 +2,26 @@ export type Biome = 'meadow' | 'forest' | 'mines' | 'forge' | 'village' | 'sky' 
 export type LessonId = string; // "1.03", "1.B"
 export type LessonStatus = 'new' | 'in-progress' | 'completed';
 
-export interface Section {
+export interface CourseGroup {
+  id: string;
+  title: string;
+  lessonIds: LessonId[];
+}
+
+export interface Course {
   id: string;
   number: number;
   biome: Biome;
   mapHeight: number;
+  /** A planned course has no lessons yet and can't be opened. */
+  status: 'available' | 'planned';
+  /** The zone's centre and radius on the world map, in world units. */
+  world: { x: number; y: number; r: number };
   title: string;
   summary: string;
   lessonIds: LessonId[];
+  /** Table of contents headings, in order. Empty when the course doesn't define groups. */
+  groups: CourseGroup[];
   /** True if English is shown instead of the active locale. */
   isFallback: boolean;
 }
@@ -17,7 +29,7 @@ export interface Section {
 export interface LessonMeta {
   id: LessonId;
   slug: string;
-  sectionId: string;
+  courseId: string;
   order: number;
   type: 'lesson' | 'boss';
   xp: number;
@@ -36,7 +48,7 @@ export interface LessonContent extends LessonMeta {
   body: string;
 }
 
-export interface CourseData {
-  sections: Section[];
+export interface Catalog {
+  courses: Course[];
   lessons: LessonMeta[];
 }

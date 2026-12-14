@@ -19,7 +19,7 @@ export interface PlaceDecorationsOptions {
   bannerPx: number;
   /** Node centers and points along the route (in the same pixel space as `regionPx`). */
   avoid: PixelPoint[];
-  /** Makes the result repeatable: the section id. */
+  /** Makes the result repeatable: the course id. */
   seed: string;
   /** Decorations per 100 000 px². */
   density: number;

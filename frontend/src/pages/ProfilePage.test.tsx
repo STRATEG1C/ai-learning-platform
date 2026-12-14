@@ -24,7 +24,7 @@ describe('ProfilePage: empty state', () => {
       '/en/python-basics/setup',
     );
     expect(main.queryByRole('term')).not.toBeInTheDocument();
-    expect(main.queryByRole('heading', { name: 'Sections' })).not.toBeInTheDocument();
+    expect(main.queryByRole('heading', { name: 'Courses' })).not.toBeInTheDocument();
     expect(main.queryByRole('heading', { name: 'Boss badges' })).not.toBeInTheDocument();
   });
 
@@ -74,7 +74,7 @@ describe('ProfilePage: with progress', () => {
     expect(term.nextElementSibling).toHaveTextContent('No quizzes taken yet');
   });
 
-  it('has one card per section with counts, XP and a link', async () => {
+  it('has one card per course with counts, XP and a link', async () => {
     seed();
     const main = await openProfile();
     const cards = main.getAllByRole('listitem').filter((item) => item.querySelector('h3'));
@@ -83,7 +83,7 @@ describe('ProfilePage: with progress', () => {
     expect(card(0).getByRole('heading', { name: /Python Basics/ })).toBeVisible();
     expect(card(0).getByText('1 / 2 lessons')).toBeVisible();
     expect(card(0).getByText('55 / 85 XP')).toBeVisible();
-    expect(card(0).getByRole('link', { name: 'Open section Python Basics' })).toHaveAttribute(
+    expect(card(0).getByRole('link', { name: 'Open course Python Basics' })).toHaveAttribute(
       'href',
       '/en/python-basics',
     );
@@ -111,7 +111,7 @@ describe('ProfilePage: with progress', () => {
   it('is translated', async () => {
     seed();
     const main = await openProfile('/uk/profile');
-    expect(main.getByRole('heading', { name: 'Розділи' })).toBeVisible();
+    expect(main.getByRole('heading', { name: 'Курси' })).toBeVisible();
     expect(main.getByRole('heading', { name: 'Значки босів' })).toBeVisible();
     expect(main.getByText('Завершено уроків', { selector: 'dt' })).toBeVisible();
   });

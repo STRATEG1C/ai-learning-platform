@@ -101,7 +101,6 @@ describe('storage sync', () => {
     expect(useSettingsStore.getState().theme).toBe('system');
     window.dispatchEvent(new StorageEvent('storage', { key: 'pj-settings' }));
     await waitFor(() => expect(useSettingsStore.getState().theme).toBe('dark'));
-    expect(useSettingsStore.getState().preferredView).toBe('list');
     stop();
   });
 

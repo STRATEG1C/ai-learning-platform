@@ -30,7 +30,7 @@ for (const issue of result.warnings)
   console.log(yellow(`warning  ${location(issue)}  ${issue.message}`));
 if (result.errors.length + result.warnings.length > 0) console.log('');
 
-console.log(bold('Translation coverage (section + lesson files)'));
+console.log(bold('Translation coverage (course + lesson files)'));
 for (const [locale, { files: present, total }] of Object.entries(result.coverage)) {
   const percent = total === 0 ? 0 : Math.floor((present * 100) / total);
   console.log(

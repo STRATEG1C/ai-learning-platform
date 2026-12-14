@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import { VisuallyHidden } from '@/components/VisuallyHidden';
-import { useCourse } from '@/data/hooks';
+import { useCatalog } from '@/data/hooks';
 import { prefersReducedMotion } from '@/features/lesson/motion';
 import { useCurrentLesson, useLessonStatuses } from '@/features/progress/hooks';
 import { useElementWidth } from '@/lib/useElementWidth';
@@ -10,7 +10,7 @@ import { ArtLayer, type ArtSegment } from './art/ArtLayer';
 import styles from './MapView.module.css';
 import { MapNode } from './MapNode';
 import { MapPopover } from './MapPopover';
-import { SectionBanner } from './SectionBanner';
+import { CourseBanner } from './CourseBanner';
 import { useCurrentNodeVisibility } from './useCurrentNodeVisibility';
 import { useMapModel } from './useMapModel';
 import { useNodePopover } from './useNodePopover';
@@ -18,18 +18,32 @@ import { YouAreHereButton } from './YouAreHereButton';
 
 const nodeSelector = (id: string) => `[data-lesson-id="${id}"]`;
 
-/** The world map: biome regions with a winding route, section banners and lesson nodes. */
-export function MapView() {
+/**
+ * Biome regions with a winding route, course banners and lesson nodes: one course's map when
+ * `courseId` is given, otherwise every course that has lessons.
+ */
+export function MapView({ courseId }: { courseId?: string }) {
   const { t } = useTranslation();
-  const { sections, lessons } = useCourse();
+  const catalog = useCatalog();
+  const courses = useMemo(
+    () =>
+      catalog.courses.filter((c) =>
+        courseId ? c.id === courseId : c.status === 'available' && c.lessonIds.length > 0,
+      ),
+    [catalog.courses, courseId],
+  );
+  const lessons = useMemo(
+    () => (courseId ? catalog.lessons.filter((l) => l.courseId === courseId) : catalog.lessons),
+    [catalog.lessons, courseId],
+  );
   const statuses = useLessonStatuses();
-  const current = useCurrentLesson();
+  const current = useCurrentLesson(courseId);
   const currentId = current?.id ?? null;
   const touch = !useMediaQuery('(hover: hover)');
 
   const stageRef = useRef<HTMLDivElement>(null);
   const width = useElementWidth(stageRef);
-  const model = useMapModel(sections, lessons, width);
+  const model = useMapModel(courses, lessons, width);
   const ready = model !== null;
 
   // Route parts: a solid line between two completed lessons, the one into the current lesson moves.
@@ -92,12 +106,12 @@ export function MapView() {
     node.focus({ preventScroll: true });
   }
 
-  const totalUnits = sections.reduce((sum, section) => sum + section.mapHeight, 0);
+  const totalUnits = courses.reduce((sum, course) => sum + course.mapHeight, 0);
   const active = popover.activeId
     ? lessons.find((lesson) => lesson.id === popover.activeId)
     : undefined;
   const activeBiome = active
-    ? sections.find((section) => section.id === active.sectionId)?.biome
+    ? courses.find((course) => course.id === active.courseId)?.biome
     : undefined;
 
   return (
@@ -119,20 +133,20 @@ export function MapView() {
         ) : (
           <>
             <ArtLayer width={width} height={model.height} regions={model.art} segments={segments} />
-            <ol className={styles.sections}>
+            <ol className={styles.courses}>
               {model.regions.map((region) => (
                 <li
-                  key={region.section.id}
-                  className={styles.section}
+                  key={region.course.id}
+                  className={styles.course}
                   style={{ insetBlockStart: region.top, blockSize: region.height }}
                 >
-                  <SectionBanner section={region.section} />
+                  <CourseBanner course={region.course} withLink={!courseId} />
                   <ol className={styles.nodes}>
                     {region.nodes.map(({ lesson, px, py }) => (
                       <MapNode
                         key={lesson.id}
                         lesson={lesson}
-                        biome={region.section.biome}
+                        biome={region.course.biome}
                         px={px}
                         py={py - region.top}
                         mapWidth={width}

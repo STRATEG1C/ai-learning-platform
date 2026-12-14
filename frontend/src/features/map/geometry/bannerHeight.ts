@@ -1,6 +1,6 @@
 /**
- * The real pixel height of a section banner, computed from the same values as
- * `SectionBanner.module.css` (keep them in sync). It is pure so the keep-out area stays testable.
+ * The real pixel height of a course banner, computed from the same values as
+ * `CourseBanner.module.css` (keep them in sync). It is pure so the keep-out area stays testable.
  */
 
 const REM = 16;

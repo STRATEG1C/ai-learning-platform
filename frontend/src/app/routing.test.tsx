@@ -17,7 +17,7 @@ describe('routing', () => {
     expect(router.state.location.search).toBe('?a=1');
   });
 
-  it('renders the profile page, not the section page, for /uk/profile', async () => {
+  it('renders the profile page, not the course page, for /uk/profile', async () => {
     renderApp('/uk/profile');
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Твій профіль' }),
@@ -39,7 +39,7 @@ describe('routing', () => {
     expect(router.state.location.pathname).toBe('/en/settings');
   });
 
-  it('renders the section page for other single segments', async () => {
+  it('renders the course page for other single segments', async () => {
     renderApp('/en/python-basics');
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Python Basics' }),
@@ -56,7 +56,7 @@ describe('routing', () => {
     expect(
       await screen.findByRole('heading', { level: 1, name: 'You wandered off the map' }),
     ).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Back to the course map' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Back to the world map' })).toHaveAttribute(
       'href',
       '/en?view=map',
     );
@@ -79,13 +79,10 @@ describe('routing', () => {
     expect(screen.queryByRole('heading', { name: 'Content inspector' })).not.toBeInTheDocument();
   });
 
-  it('shows the lesson rows of the list on the section page too', async () => {
+  it('shows the course map on the course page', async () => {
     renderApp('/en/python-basics', makeFixtureRepository());
     await screen.findByRole('heading', { level: 1, name: 'Python Basics' });
-    const row = screen.getByRole('link', { name: /1\.01.*Setup/ });
-    expect(row).toHaveTextContent('40 XP');
-    expect(row).toHaveTextContent('30 min');
-    expect(row).toHaveTextContent('You are here');
+    expect(screen.getByRole('region', { name: 'Course map' })).toBeInTheDocument();
   });
 
   it('sets html lang and the document title', async () => {

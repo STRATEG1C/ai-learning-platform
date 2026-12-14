@@ -1,0 +1,8 @@
+{
+  "id": "full-stack",
+  "number": 7,
+  "biome": "castle",
+  "mapHeight": 1000,
+  "status": "planned",
+  "world": { "x": 1380, "y": 380, "r": 240 }
+}

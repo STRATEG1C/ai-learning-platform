@@ -2,29 +2,29 @@
 const LOCALE_FILE = /^([a-z]{2,3}(?:-[A-Za-z]{2,4})?)\.md$/;
 
 export type ContentPath =
-  | { kind: 'sectionMeta'; sectionDir: string }
-  | { kind: 'sectionLocale'; sectionDir: string; locale: string }
-  | { kind: 'lessonMeta'; sectionDir: string; lessonDir: string }
-  | { kind: 'lessonLocale'; sectionDir: string; lessonDir: string; locale: string };
+  | { kind: 'courseMeta'; courseDir: string }
+  | { kind: 'courseLocale'; courseDir: string; locale: string }
+  | { kind: 'lessonMeta'; courseDir: string; lessonDir: string }
+  | { kind: 'lessonLocale'; courseDir: string; lessonDir: string; locale: string };
 
 /** Parses a content file path (glob key or file-system path) into its parts. */
 export function parseContentPath(path: string): ContentPath | null {
   const clean = path.replace(/[?#].*$/, '').replace(/\\/g, '/');
-  const match = /(?:^|\/)sections\/(.+)$/.exec(clean);
+  const match = /(?:^|\/)courses\/(.+)$/.exec(clean);
   if (!match || !match[1]) return null;
   const parts = match[1].split('/');
-  const [sectionDir, second, third, fourth] = parts;
-  if (!sectionDir) return null;
+  const [courseDir, second, third, fourth] = parts;
+  if (!courseDir) return null;
   if (parts.length === 2) {
-    if (second === 'section.json') return { kind: 'sectionMeta', sectionDir };
+    if (second === 'course.json') return { kind: 'courseMeta', courseDir };
     const locale = LOCALE_FILE.exec(second ?? '')?.[1];
-    if (locale) return { kind: 'sectionLocale', sectionDir, locale };
+    if (locale) return { kind: 'courseLocale', courseDir, locale };
     return null;
   }
   if (parts.length === 4 && second === 'lessons' && third) {
-    if (fourth === 'meta.json') return { kind: 'lessonMeta', sectionDir, lessonDir: third };
+    if (fourth === 'meta.json') return { kind: 'lessonMeta', courseDir, lessonDir: third };
     const locale = LOCALE_FILE.exec(fourth ?? '')?.[1];
-    if (locale) return { kind: 'lessonLocale', sectionDir, lessonDir: third, locale };
+    if (locale) return { kind: 'lessonLocale', courseDir, lessonDir: third, locale };
   }
   return null;
 }

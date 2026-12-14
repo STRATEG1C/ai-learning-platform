@@ -1,6 +1,6 @@
 import type * as z from 'zod/mini';
 import { isLocale, SUPPORTED_LOCALES, type Locale } from '../i18n/locales';
-import type { CourseData, LessonContent, LessonMeta, Section } from '../domain/types';
+import type { Catalog, Course, CourseGroup, LessonContent, LessonMeta } from '../domain/types';
 import {
   ContentNotFoundError,
   ContentValidationError,
@@ -9,31 +9,33 @@ import {
 import { stripFrontmatter } from './frontmatterBlock';
 import { parseContentPath } from './paths';
 import {
+  courseFrontmatterSchema,
+  courseMetaSchema,
   indexedFrontmatterSchema,
   lessonMetaSchema,
-  sectionMetaSchema,
+  type CourseFrontmatter,
+  type CourseMetaFile,
   type Frontmatter,
   type LessonMetaFile,
-  type SectionMetaFile,
 } from './schemas';
 
 export interface ContentSources {
   /** Eager JSON, keyed by path. */
-  sectionMeta: Record<string, unknown>;
+  courseMeta: Record<string, unknown>;
   lessonMeta: Record<string, unknown>;
-  /** Eager frontmatter of every locale file (sections and lessons). */
+  /** Eager frontmatter of every locale file (courses and lessons). */
   frontmatter: Record<string, unknown>;
-  /** Lazy raw Markdown of every locale file (sections and lessons). */
+  /** Lazy raw Markdown of every locale file (courses and lessons). */
   bodies: Record<string, () => Promise<string>>;
 }
 
 interface LocaleFile {
   path: string;
-  frontmatter: Frontmatter;
+  frontmatter: Frontmatter & Pick<CourseFrontmatter, 'groups'>;
 }
 
-interface SectionEntry {
-  meta: SectionMetaFile;
+interface CourseEntry {
+  meta: CourseMetaFile;
   dir: string;
   files: Map<Locale, LocaleFile>;
   lessons: LessonEntry[];
@@ -42,7 +44,7 @@ interface SectionEntry {
 interface LessonEntry {
   meta: LessonMetaFile;
   dir: string;
-  sectionDir: string;
+  courseDir: string;
   files: Map<Locale, LocaleFile>;
 }
 
@@ -57,19 +59,19 @@ function validate<T extends z.ZodMiniType>(schema: T, data: unknown, path: strin
 }
 
 export function createLocalContentRepository(sources: ContentSources): ContentRepository {
-  // Index of every supported-locale file by "<sectionDir>/<lessonDir or ''>/<locale>".
-  const fileKey = (sectionDir: string, lessonDir: string, locale: string) =>
-    `${sectionDir}/${lessonDir}/${locale}`;
+  // Index of every supported-locale file by "<courseDir>/<lessonDir or ''>/<locale>".
+  const fileKey = (courseDir: string, lessonDir: string, locale: string) =>
+    `${courseDir}/${lessonDir}/${locale}`;
   const frontmatterPaths = new Map<string, string>();
   const bodyLoaders = new Map<string, () => Promise<string>>();
 
   function indexFile(path: string): { key: string; locale: Locale } | null {
     const parsed = parseContentPath(path);
     if (!parsed) return null;
-    if (parsed.kind !== 'sectionLocale' && parsed.kind !== 'lessonLocale') return null;
+    if (parsed.kind !== 'courseLocale' && parsed.kind !== 'lessonLocale') return null;
     if (!isLocale(parsed.locale)) return null;
     const lessonDir = parsed.kind === 'lessonLocale' ? parsed.lessonDir : '';
-    return { key: fileKey(parsed.sectionDir, lessonDir, parsed.locale), locale: parsed.locale };
+    return { key: fileKey(parsed.courseDir, lessonDir, parsed.locale), locale: parsed.locale };
   }
 
   for (const path of Object.keys(sources.frontmatter)) {
@@ -81,38 +83,36 @@ export function createLocalContentRepository(sources: ContentSources): ContentRe
     if (info) bodyLoaders.set(info.key, loader);
   }
 
-  let base: SectionEntry[] | null = null;
+  let base: CourseEntry[] | null = null;
 
-  function loadFiles(sectionDir: string, lessonDir: string): Map<Locale, LocaleFile> {
+  function loadFiles(courseDir: string, lessonDir: string): Map<Locale, LocaleFile> {
     const files = new Map<Locale, LocaleFile>();
     for (const locale of SUPPORTED_LOCALES) {
-      const path = frontmatterPaths.get(fileKey(sectionDir, lessonDir, locale));
+      const path = frontmatterPaths.get(fileKey(courseDir, lessonDir, locale));
       if (path === undefined) continue;
-      files.set(locale, {
-        path,
-        frontmatter: validate(indexedFrontmatterSchema, sources.frontmatter[path], path),
-      });
+      const schema = lessonDir === '' ? courseFrontmatterSchema : indexedFrontmatterSchema;
+      files.set(locale, { path, frontmatter: validate(schema, sources.frontmatter[path], path) });
     }
     return files;
   }
 
-  /** Validates the whole course once and caches the result. */
-  function loadBase(): SectionEntry[] {
+  /** Validates the whole catalog once and caches the result. */
+  function loadBase(): CourseEntry[] {
     if (base) return base;
-    const sections = new Map<string, SectionEntry>();
-    for (const [path, data] of Object.entries(sources.sectionMeta)) {
+    const courses = new Map<string, CourseEntry>();
+    for (const [path, data] of Object.entries(sources.courseMeta)) {
       const parsed = parseContentPath(path);
-      if (parsed?.kind !== 'sectionMeta') continue;
-      const files = loadFiles(parsed.sectionDir, '');
+      if (parsed?.kind !== 'courseMeta') continue;
+      const files = loadFiles(parsed.courseDir, '');
       if (!files.has('en')) {
         throw new ContentValidationError(
-          `sections/${parsed.sectionDir}/en.md`,
+          `courses/${parsed.courseDir}/en.md`,
           'required English file is missing',
         );
       }
-      sections.set(parsed.sectionDir, {
-        meta: validate(sectionMetaSchema, data, path),
-        dir: parsed.sectionDir,
+      courses.set(parsed.courseDir, {
+        meta: validate(courseMetaSchema, data, path),
+        dir: parsed.courseDir,
         files,
         lessons: [],
       });
@@ -120,24 +120,24 @@ export function createLocalContentRepository(sources: ContentSources): ContentRe
     for (const [path, data] of Object.entries(sources.lessonMeta)) {
       const parsed = parseContentPath(path);
       if (parsed?.kind !== 'lessonMeta') continue;
-      const section = sections.get(parsed.sectionDir);
-      if (!section) continue;
-      const files = loadFiles(parsed.sectionDir, parsed.lessonDir);
+      const course = courses.get(parsed.courseDir);
+      if (!course) continue;
+      const files = loadFiles(parsed.courseDir, parsed.lessonDir);
       if (!files.has('en')) {
         throw new ContentValidationError(
-          `sections/${parsed.sectionDir}/lessons/${parsed.lessonDir}/en.md`,
+          `courses/${parsed.courseDir}/lessons/${parsed.lessonDir}/en.md`,
           'required English file is missing',
         );
       }
-      section.lessons.push({
+      course.lessons.push({
         meta: validate(lessonMetaSchema, data, path),
         dir: parsed.lessonDir,
-        sectionDir: parsed.sectionDir,
+        courseDir: parsed.courseDir,
         files,
       });
     }
-    const ordered = [...sections.values()].sort((a, b) => a.meta.number - b.meta.number);
-    for (const section of ordered) section.lessons.sort((a, b) => a.meta.order - b.meta.order);
+    const ordered = [...courses.values()].sort((a, b) => a.meta.number - b.meta.number);
+    for (const course of ordered) course.lessons.sort((a, b) => a.meta.order - b.meta.order);
     base = ordered;
     return ordered;
   }
@@ -151,12 +151,12 @@ export function createLocalContentRepository(sources: ContentSources): ContentRe
     return { file: en, locale: 'en' as const, isFallback: locale !== 'en' };
   }
 
-  function toLessonMeta(section: SectionEntry, lesson: LessonEntry, locale: Locale): LessonMeta {
+  function toLessonMeta(course: CourseEntry, lesson: LessonEntry, locale: Locale): LessonMeta {
     const { file, isFallback } = pick(lesson.files, locale);
     return {
       id: lesson.meta.id,
       slug: lesson.meta.slug,
-      sectionId: section.meta.id,
+      courseId: course.meta.id,
       order: lesson.meta.order,
       type: lesson.meta.type,
       xp: lesson.meta.xp,
@@ -171,13 +171,26 @@ export function createLocalContentRepository(sources: ContentSources): ContentRe
     };
   }
 
+  /** Group titles come from the locale's file, then English, then the group id. */
+  function toGroups(course: CourseEntry, locale: Locale, lessons: LessonMeta[]): CourseGroup[] {
+    const idBySlug = new Map(lessons.map((l) => [l.slug, l.id]));
+    return (course.meta.groups ?? []).map((group) => ({
+      id: group.id,
+      title:
+        course.files.get(locale)?.frontmatter.groups?.[group.id] ??
+        course.files.get('en')?.frontmatter.groups?.[group.id] ??
+        group.id,
+      lessonIds: group.lessons.flatMap((slug) => idBySlug.get(slug) ?? []),
+    }));
+  }
+
   async function readBody(
-    sectionDir: string,
+    courseDir: string,
     lessonDir: string,
     locale: Locale,
     path: string,
   ): Promise<string> {
-    const loader = bodyLoaders.get(fileKey(sectionDir, lessonDir, locale));
+    const loader = bodyLoaders.get(fileKey(courseDir, lessonDir, locale));
     if (!loader) throw new ContentNotFoundError(`No Markdown source for ${path}`);
     try {
       return stripFrontmatter(await loader());
@@ -190,50 +203,53 @@ export function createLocalContentRepository(sources: ContentSources): ContentRe
     }
   }
 
-  function findSection(sectionId: string): SectionEntry {
-    const section = loadBase().find((s) => s.meta.id === sectionId);
-    if (!section) throw new ContentNotFoundError(`Unknown section "${sectionId}"`);
-    return section;
+  function findCourse(courseId: string): CourseEntry {
+    const course = loadBase().find((s) => s.meta.id === courseId);
+    if (!course) throw new ContentNotFoundError(`Unknown course "${courseId}"`);
+    return course;
   }
 
   return {
-    getCourse(locale): Promise<CourseData> {
+    getCatalog(locale): Promise<Catalog> {
       return Promise.resolve().then(() => {
         const entries = loadBase();
-        const sections: Section[] = [];
+        const courses: Course[] = [];
         const lessons: LessonMeta[] = [];
         for (const entry of entries) {
           const { file, isFallback } = pick(entry.files, locale);
-          const sectionLessons = entry.lessons.map((l) => toLessonMeta(entry, l, locale));
-          sections.push({
+          const courseLessons = entry.lessons.map((l) => toLessonMeta(entry, l, locale));
+          courses.push({
             id: entry.meta.id,
             number: entry.meta.number,
             biome: entry.meta.biome,
             mapHeight: entry.meta.mapHeight,
+            status: entry.meta.status,
+            world: entry.meta.world,
             title: file.frontmatter.title,
             summary: file.frontmatter.summary,
-            lessonIds: sectionLessons.map((l) => l.id),
+            lessonIds: courseLessons.map((l) => l.id),
+            groups: toGroups(entry, locale, courseLessons),
             isFallback,
           });
-          lessons.push(...sectionLessons);
+          lessons.push(...courseLessons);
         }
-        return { sections, lessons };
+        return { courses, lessons };
       });
     },
 
-    async getSectionIntro(sectionId, locale) {
-      const section = findSection(sectionId);
-      const { file, locale: used, isFallback } = pick(section.files, locale);
-      return { body: await readBody(section.dir, '', used, file.path), isFallback };
+    async getCourseIntro(courseId, locale) {
+      const course = findCourse(courseId);
+      const { file, locale: used, isFallback } = pick(course.files, locale);
+      return { body: await readBody(course.dir, '', used, file.path), isFallback };
     },
 
-    async getLesson(sectionId, slug, locale): Promise<LessonContent> {
-      const section = findSection(sectionId);
-      const lesson = section.lessons.find((l) => l.meta.slug === slug);
-      if (!lesson) throw new ContentNotFoundError(`Unknown lesson "${slug}" in "${sectionId}"`);
+    async getLesson(courseId, slug, locale): Promise<LessonContent> {
+      const course = findCourse(courseId);
+      const lesson = course.lessons.find((l) => l.meta.slug === slug);
+      if (!lesson) throw new ContentNotFoundError(`Unknown lesson "${slug}" in "${courseId}"`);
       const { file, locale: used } = pick(lesson.files, locale);
-      const body = await readBody(section.dir, lesson.dir, used, file.path);
-      return { ...toLessonMeta(section, lesson, locale), body };
+      const body = await readBody(course.dir, lesson.dir, used, file.path);
+      return { ...toLessonMeta(course, lesson, locale), body };
     },
 
     getCoverage(): Promise<Record<Locale, number>> {

@@ -1,0 +1,76 @@
+.page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5);
+  align-content: start;
+}
+
+.header {
+  display: flex;
+  gap: var(--space-4);
+  align-items: flex-start;
+  padding: var(--space-5);
+  background: var(--biome-bg);
+  border: 2px solid var(--biome-accent);
+  border-radius: var(--radius-lg);
+  color: var(--biome-fg);
+}
+
+.icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--space-12);
+  block-size: var(--space-12);
+  background: var(--color-surface);
+  border-radius: var(--radius-md);
+  color: var(--biome-accent);
+}
+
+.heading {
+  display: grid;
+  flex: 1;
+  gap: var(--space-3);
+  min-inline-size: 0;
+}
+
+.title {
+  margin: 0;
+  font-size: var(--text-3xl);
+}
+
+.summary {
+  margin: 0;
+  font-size: var(--text-lg);
+}
+
+.progress {
+  display: grid;
+  gap: var(--space-2);
+  max-inline-size: 24rem;
+}
+
+.progressText {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-weight: 800;
+}
+
+.about {
+  background: var(--color-surface);
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+.aboutSummary {
+  padding: var(--space-3) var(--space-5);
+  font-family: var(--font-heading);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.aboutBody {
+  max-inline-size: 72ch;
+  padding: 0 var(--space-5) var(--space-5);
+}

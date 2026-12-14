@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { BossBadges } from '@/features/profile/BossBadges';
 import { EmptyProfile } from '@/features/profile/EmptyProfile';
 import { LevelCard } from '@/features/profile/LevelCard';
-import { SectionCards } from '@/features/profile/SectionCards';
+import { CourseCards } from '@/features/profile/CourseCards';
 import { StatTiles } from '@/features/profile/StatTiles';
 import { useProfileSummary } from '@/features/progress/hooks';
 import { useDocumentTitle } from '@/i18n/useDocumentTitle';
@@ -21,11 +21,11 @@ export function ProfilePage() {
       ) : (
         <>
           <StatTiles summary={summary} />
-          <section className={styles.group} aria-labelledby="profile-sections">
-            <h2 id="profile-sections" className={styles.groupTitle}>
-              {t('profile.sections.title')}
+          <section className={styles.group} aria-labelledby="profile-courses">
+            <h2 id="profile-courses" className={styles.groupTitle}>
+              {t('profile.courses.title')}
             </h2>
-            <SectionCards sections={summary.sections} />
+            <CourseCards courses={summary.courses} />
           </section>
           {summary.bossBadges.length > 0 && (
             <section className={styles.group} aria-labelledby="profile-bosses">

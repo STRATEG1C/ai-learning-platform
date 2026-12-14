@@ -10,6 +10,12 @@
   border-block-end: 2px solid var(--color-border);
 }
 
+.start {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
 .nav {
   display: flex;
   gap: var(--space-1);

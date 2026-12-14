@@ -13,13 +13,13 @@ export function BossBadges({ badges }: { badges: ProfileSummary['bossBadges'] })
   const locale = useContentLocale();
   return (
     <ul className={styles.list}>
-      {badges.map(({ lesson, section, completedAt }) => (
+      {badges.map(({ lesson, course, completedAt }) => (
         <li key={lesson.id}>
           <Link
             className={styles.badge}
-            style={biomeStyle(section?.biome)}
+            style={biomeStyle(course?.biome)}
             data-earned={completedAt !== null}
-            to={`/${locale}/${lesson.sectionId}/${lesson.slug}`}
+            to={`/${locale}/${lesson.courseId}/${lesson.slug}`}
           >
             <span className={styles.medal}>
               <Castle size={32} aria-hidden="true" />

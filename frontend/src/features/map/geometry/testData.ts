@@ -1,11 +1,14 @@
-import type { LessonMeta, Section } from '@/domain/types';
+import type { LessonMeta, Course } from '@/domain/types';
 
-export function makeSection(id: string, mapHeight: number, number = 1): Section {
+export function makeCourse(id: string, mapHeight: number, number = 1): Course {
   return {
     id,
     number,
     biome: 'meadow',
     mapHeight,
+    status: 'available',
+    world: { x: 0, y: 0, r: 100 },
+    groups: [],
     title: id,
     summary: '',
     lessonIds: [],
@@ -14,14 +17,14 @@ export function makeSection(id: string, mapHeight: number, number = 1): Section 
 }
 
 export function makeLesson(
-  sectionId: string,
+  courseId: string,
   order: number,
   map?: { x: number; y: number },
 ): LessonMeta {
   return {
-    id: `${sectionId}.${order}`,
+    id: `${courseId}.${order}`,
     slug: `lesson-${order}`,
-    sectionId,
+    courseId,
     order,
     type: 'lesson',
     xp: 10,

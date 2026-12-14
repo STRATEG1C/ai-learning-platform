@@ -66,7 +66,7 @@ export const LessonCard = forwardRef<HTMLAnchorElement, LessonCardProps>(functio
       {withLink && (
         <Link
           ref={linkRef}
-          to={`/${locale}/${lesson.sectionId}/${lesson.slug}`}
+          to={`/${locale}/${lesson.courseId}/${lesson.slug}`}
           className={styles.open}
         >
           {t(isBoss ? 'map.openBoss' : 'map.openLesson')}

@@ -1,6 +1,6 @@
 /**
- * The area of a section's map where lesson nodes may sit, in map units (spec §4.3.1).
- * The top of every region is reserved for the section banner.
+ * The area of a course's map where lesson nodes may sit, in map units (spec §4.3.1).
+ * The top of every region is reserved for the course banner.
  */
 export const MAP_WIDTH = 1000;
 export const MAP_MIN_X = 80;

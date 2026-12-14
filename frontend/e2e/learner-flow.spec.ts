@@ -6,7 +6,7 @@ import { extractQuizBlocks, parseQuiz } from '../src/data/quiz.ts';
 // The test learns the right answers from the lesson file. Options are shuffled in the app, so it
 // clicks the option whose text matches instead of relying on a position.
 const LESSON_FILE = fileURLToPath(
-  new URL('../../content/sections/01-python-basics/lessons/06-strings/en.md', import.meta.url),
+  new URL('../../content/courses/01-python-basics/lessons/06-strings/en.md', import.meta.url),
 );
 const [block] = extractQuizBlocks(readFileSync(LESSON_FILE, 'utf8'));
 const QUESTIONS = parseQuiz(block?.source ?? '');
@@ -34,14 +34,16 @@ test('a learner opens a lesson, passes its quiz and keeps the progress', async (
   await page.goto('/en');
   await expect(page.getByRole('link', { name: 'Start the journey' })).toBeVisible();
 
-  // 2. Lesson 1.06, from the list view.
-  await expect(page.getByRole('radio', { name: 'List' })).toBeChecked(); // the default view
-  // In the list the name is the visible text ("1.06 Strings ..."), with hidden context before it.
-  await page
-    .getByRole('link', { name: /1\.06\s*Strings/ })
-    .first()
-    .click();
+  // 2. Lesson 1.06, through the sidebar: the course, then the lesson in its table of contents.
+  const sidebar = page.getByRole('complementary', { name: 'Courses' });
+  await sidebar.getByRole('link', { name: /1\. Python Basics/ }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Python Basics' })).toBeVisible();
+  await sidebar.getByRole('link', { name: /1\.06\s*Strings/ }).click();
   await expect(page.getByRole('heading', { level: 1, name: /Strings/ })).toBeVisible();
+  await expect(sidebar.getByRole('link', { name: /1\.06\s*Strings/ })).toHaveAttribute(
+    'aria-current',
+    'page',
+  );
 
   // 3. Pass the quiz.
   await takeQuiz(page);
@@ -65,9 +67,9 @@ test('a learner opens a lesson, passes its quiz and keeps the progress', async (
     `${QUESTIONS.length - 1} of ${QUESTIONS.length}`,
   );
 
-  // 7. On the map, 1.06 is in progress. The "You are here" marker follows the spec (§4.6): it is
+  // 7. On the course map, 1.06 is in progress. The "You are here" marker follows the spec (§4.6): it is
   // on the first lesson that is not completed, which is 1.01 here, not on 1.06.
-  await page.goto('/en?view=map');
+  await page.goto('/en/python-basics');
   await expect(page.getByRole('link', { name: /Lesson 1\.06/ })).toHaveAccessibleName(
     /in progress/i,
   );

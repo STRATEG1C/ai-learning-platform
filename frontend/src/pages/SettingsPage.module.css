@@ -4,6 +4,7 @@
   gap: var(--space-6);
   align-content: start;
   max-inline-size: 40rem;
+  margin-inline: auto;
 }
 
 .title {

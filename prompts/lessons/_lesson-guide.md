@@ -1,6 +1,6 @@
-# Lesson writing guide (all sections)
+# Lesson writing guide (all courses)
 
-These rules apply to every lesson in Python Journey. A section prompt (e.g. `section-01-python-basics.md`) tells you **which** lessons to write. This file tells you **how**.
+These rules apply to every lesson in Python Journey. A course prompt (e.g. `course-01-batch-1.md`) tells you **which** lessons to write. This file tells you **how**.
 
 Also read:
 - `technical-spec.md`: §3 (content model, Markdown extensions, quiz format) and §4.6 (quizzes complete lessons)
@@ -43,7 +43,7 @@ Also read:
 - **The REPL (`>>>`):** only in the lesson that introduces it, and in places where showing the interactive prompt really helps. The Copy button copies everything, so a `>>>` prompt makes copied code fail.
 - **Errors:** show tracebacks in a `text` block, shortened to the last 2–4 lines, introduced with "You'll see an error like this:".
 - **Shell commands** go in `bash` blocks. Show the macOS/Linux command first; when Windows differs, add the Windows variant on its own line and label it.
-- **Type hints:** don't use them in Section 1. Lesson 2.05 (dataclasses) introduces annotations for dataclass fields only, and 2.11 (type hints) teaches them fully. From 2.11 on, use them in function signatures.
+- **Type hints:** don't use them in Course 1. Lesson 2.05 (dataclasses) introduces annotations for dataclass fields only, and 2.11 (type hints) teaches them fully. From 2.11 on, use them in function signatures.
 
 ## 5. Lesson structure (exact headings, in this order)
 
@@ -308,7 +308,7 @@ Exactly **5 questions**, in one `quiz` block.
 
 ## 7. Files
 
-For each lesson folder `content/sections/<NN-section>/lessons/<NN-slug>/`:
+For each lesson folder `content/courses/<NN-course>/lessons/<NN-slug>/`:
 
 **`meta.json`:**
 ```json
@@ -332,9 +332,9 @@ For each lesson folder `content/sections/<NN-section>/lessons/<NN-slug>/`:
 
 **`en.md`:** frontmatter with `title` (≤ 80 chars) and `summary` (one sentence, ≤ 200 chars; it appears in tooltips and lists), then the body.
 
-The section's own `en.md` (the intro) has frontmatter too, plus 2–4 short paragraphs: what the learner will be able to do after the section, and how the boss level ties it together.
+The course's own `en.md` (the intro) has frontmatter too, plus 2–4 short paragraphs: what the learner will be able to do after the course, and how the boss level ties it together.
 
-**`section.json` `mapHeight`:** `220 + (number of lessons including the boss − 1) × 150 + 160`, rounded up to a multiple of 100.
+**`course.json` `mapHeight`:** `220 + (number of lessons including the boss − 1) × 150 + 160`, rounded up to a multiple of 100.
 
 ## 8. Verify everything (required)
 

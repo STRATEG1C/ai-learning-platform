@@ -1,27 +1,27 @@
 import { describe, expect, it } from 'vitest';
 import { AUTO_BOTTOM_MARGIN, computeLayout } from './layout';
 import { MIN_SCALE_Y } from './projection';
-import { makeLesson, makeSection } from './testData';
+import { makeLesson, makeCourse } from './testData';
 
-const a = makeSection('a', 1000, 1);
-const b = makeSection('b', 1400, 2);
+const a = makeCourse('a', 1000, 1);
+const b = makeCourse('b', 1400, 2);
 
 describe('computeLayout: regions', () => {
-  it('stacks the sections and adds up the height', () => {
+  it('stacks the courses and adds up the height', () => {
     const { regions, totalHeight } = computeLayout([a, b], []);
     expect(regions).toEqual([
-      { sectionId: 'a', top: 0, height: 1000 },
-      { sectionId: 'b', top: 1000, height: 1400 },
+      { courseId: 'a', top: 0, height: 1000 },
+      { courseId: 'b', top: 1000, height: 1400 },
     ]);
     expect(totalHeight).toBe(2400);
   });
 
-  it('gives an empty section its region', () => {
+  it('gives an empty course its region', () => {
     const { regions, positions, totalHeight } = computeLayout(
-      [a, makeSection('empty', 800, 2), b],
+      [a, makeCourse('empty', 800, 2), b],
       [makeLesson('b', 1)],
     );
-    expect(regions.map((r) => [r.sectionId, r.top])).toEqual([
+    expect(regions.map((r) => [r.courseId, r.top])).toEqual([
       ['a', 0],
       ['empty', 1000],
       ['b', 1800],
@@ -30,7 +30,7 @@ describe('computeLayout: regions', () => {
     expect(positions.size).toBe(1);
   });
 
-  it('has no regions and no height without sections', () => {
+  it('has no regions and no height without courses', () => {
     expect(computeLayout([], [])).toEqual({ positions: new Map(), regions: [], totalHeight: 0 });
   });
 });

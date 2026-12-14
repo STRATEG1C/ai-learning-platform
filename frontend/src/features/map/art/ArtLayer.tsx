@@ -6,7 +6,7 @@ import styles from './ArtLayer.module.css';
 import { MapDecoration } from './MapDecoration';
 
 export interface ArtRegion {
-  sectionId: string;
+  courseId: string;
   biome: Biome;
   /** Pixels from the top of the map. */
   top: number;
@@ -43,12 +43,12 @@ export const ArtLayer = memo(function ArtLayer({
     <svg className={styles.art} width={width} height={height} aria-hidden="true" focusable="false">
       {regions.map((region, index) => (
         <path
-          key={region.sectionId}
+          key={region.courseId}
           d={regionPath({
             width,
             top: region.top,
             height: region.height,
-            seed: region.sectionId,
+            seed: region.courseId,
             wavy: index > 0,
             bleed: index < regions.length - 1 ? WAVE_AMPLITUDE * 2 : 0,
           })}
@@ -58,7 +58,7 @@ export const ArtLayer = memo(function ArtLayer({
       {regions.map((region) =>
         region.decorations.map((decoration, i) => (
           <MapDecoration
-            key={`${region.sectionId}-${i}`}
+            key={`${region.courseId}-${i}`}
             biome={region.biome}
             decoration={decoration}
           />

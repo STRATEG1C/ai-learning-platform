@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react';
 import type { Biome } from '@/domain/types';
 
-/** Exposes a section's biome colors as local custom properties for a badge or a card. */
+/** Exposes a course's biome colors as local custom properties for a badge or a card. */
 export function biomeStyle(biome: Biome | undefined): CSSProperties {
   const name = biome ?? 'meadow';
   return {

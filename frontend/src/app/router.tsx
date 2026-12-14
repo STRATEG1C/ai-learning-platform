@@ -22,7 +22,7 @@ export const routes: RouteObject[] = [
           {
             index: true,
             lazy: async () => ({
-              Component: (await import('@/pages/CourseHomePage')).CourseHomePage,
+              Component: (await import('@/pages/WorldPage')).WorldPage,
             }),
           },
           {
@@ -43,11 +43,11 @@ export const routes: RouteObject[] = [
               ]
             : []),
           {
-            path: ':sectionId',
-            lazy: async () => ({ Component: (await import('@/pages/SectionPage')).SectionPage }),
+            path: ':courseId',
+            lazy: async () => ({ Component: (await import('@/pages/CoursePage')).CoursePage }),
           },
           {
-            path: ':sectionId/:lessonSlug',
+            path: ':courseId/:lessonSlug',
             lazy: async () => ({ Component: (await import('@/pages/LessonPage')).LessonPage }),
           },
           {

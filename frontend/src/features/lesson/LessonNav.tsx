@@ -11,9 +11,9 @@ interface LessonNavProps {
 }
 
 const href = (locale: string, lesson: LessonMeta) =>
-  `/${locale}/${lesson.sectionId}/${lesson.slug}`;
+  `/${locale}/${lesson.courseId}/${lesson.slug}`;
 
-/** Previous / Next cards that follow the course order, across sections. */
+/** Previous / Next cards that follow the lesson order within one course. */
 export function LessonNav({ locale, previous, next }: LessonNavProps) {
   const { t } = useTranslation();
   return (

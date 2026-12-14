@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { MAP_BANNER_HEIGHT } from '@/domain/mapBounds';
 import { DESKTOP_QUERY } from '@/lib/breakpoints';
 import { useMediaQuery } from '@/lib/useMediaQuery';
-import type { LessonMeta, Section } from '@/domain/types';
+import type { LessonMeta, Course } from '@/domain/types';
 import type { ArtRegion } from './art/ArtLayer';
 import { DEFAULT_DENSITY } from './geometry/decorationKinds';
 import { bannerKeepOutPx } from './geometry/bannerHeight';
@@ -20,7 +20,7 @@ export interface MapNodeModel {
 }
 
 export interface MapRegionModel {
-  section: Section;
+  course: Course;
   top: number;
   height: number;
   nodes: MapNodeModel[];
@@ -42,26 +42,26 @@ export interface MapModel {
  * on progress, hover or focus. It is rebuilt when the width or the content changes only.
  */
 export function useMapModel(
-  sections: Section[],
+  courses: Course[],
   lessons: LessonMeta[],
   width: number | null,
 ): MapModel | null {
-  const layout = useMemo(() => computeLayout(sections, lessons), [sections, lessons]);
+  const layout = useMemo(() => computeLayout(courses, lessons), [courses, lessons]);
   const withSummary = useMediaQuery(DESKTOP_QUERY);
   return useMemo(() => {
     if (width === null) return null;
     const projection = createProjection(width);
 
-    const regions: MapRegionModel[] = sections.map((section, index) => {
+    const regions: MapRegionModel[] = courses.map((course, index) => {
       const region = layout.regions[index];
       const nodes: MapNodeModel[] = [];
       for (const lesson of lessons) {
-        if (lesson.sectionId !== section.id) continue;
+        if (lesson.courseId !== course.id) continue;
         const position = layout.positions.get(lesson.id);
         if (position) nodes.push({ lesson, ...projection.project(position) });
       }
       return {
-        section,
+        course,
         top: projection.project({ x: 0, y: region?.top ?? 0 }).py,
         height: (region?.height ?? 0) * projection.sy,
         nodes,
@@ -75,17 +75,17 @@ export function useMapModel(
     const bannerPx = Math.max(MAP_BANNER_HEIGHT * projection.sy, bannerKeepOutPx({ withSummary }));
 
     const art = regions.map((region): ArtRegion => ({
-      sectionId: region.section.id,
-      biome: region.section.biome,
+      courseId: region.course.id,
+      biome: region.course.biome,
       top: region.top,
       height: region.height,
       decorations: placeDecorations({
-        biome: region.section.biome,
+        biome: region.course.biome,
         regionPx: { top: region.top, height: region.height, width },
         bannerPx,
         avoid,
-        seed: region.section.id,
-        density: DEFAULT_DENSITY[region.section.biome],
+        seed: region.course.id,
+        density: DEFAULT_DENSITY[region.course.biome],
       }),
     }));
 
@@ -96,5 +96,5 @@ export function useMapModel(
       route,
       segments: routeSegments(routePoints),
     };
-  }, [layout, sections, lessons, width, withSummary]);
+  }, [layout, courses, lessons, width, withSummary]);
 }

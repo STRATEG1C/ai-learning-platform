@@ -42,7 +42,7 @@
   "notFound": {
     "title": "Тут карта закінчується",
     "text": "Цього шляху немає на карті. Повернімося на стежку.",
-    "home": "Назад до карти курсу",
+    "home": "Назад до карти світу",
     "continue": "Продовжити урок"
   },
   "content": {
@@ -60,7 +60,7 @@
   "error": {
     "title": "Щось пішло не так",
     "text": "Сторінку не вдалося завантажити.",
-    "back": "Назад до курсу",
+    "back": "Назад до карти світу",
     "retry": "Спробувати ще раз"
   },
   "lesson": {
@@ -120,7 +120,7 @@
     },
     "breadcrumbs": {
       "label": "Навігаційний ланцюжок",
-      "course": "Курс"
+      "course": "Карта світу"
     },
     "boss": "Бос",
     "externalLink": "(відкривається в новій вкладці)",
@@ -149,16 +149,16 @@
       "percent": "{{percent}}%",
       "noAttempts": "Вікторин ще не було"
     },
-    "sections": {
-      "title": "Розділи",
+    "courses": {
+      "title": "Курси",
       "lessons_one": "{{completed}} / {{count}} урок",
       "lessons_few": "{{completed}} / {{count}} уроки",
       "lessons_many": "{{completed}} / {{count}} уроків",
       "lessons_other": "{{completed}} / {{count}} уроку",
       "xp": "{{earned}} / {{available}} XP",
-      "barLabel": "Прогрес у розділі «{{title}}»",
-      "open": "Відкрити розділ",
-      "openLabel": "Відкрити розділ «{{title}}»"
+      "barLabel": "Прогрес у курсі «{{title}}»",
+      "open": "Відкрити курс",
+      "openLabel": "Відкрити курс «{{title}}»"
     },
     "bosses": {
       "title": "Значки босів",
@@ -178,8 +178,8 @@
     "completed": "Завершено"
   },
   "progress": {
-    "sectionCompleted": "Завершено: {{completed}} / {{total}}",
-    "sectionLabel": "Прогрес розділу",
+    "courseCompleted": "Завершено: {{completed}} / {{total}}",
+    "courseLabel": "Прогрес курсу",
     "score": "{{correct}} / {{total}}",
     "youAreHere": "Ти тут"
   },
@@ -195,13 +195,7 @@
   },
   "settings": {
     "appearance": "Вигляд",
-    "course": "Курс",
     "progress": "Прогрес",
-    "view": {
-      "label": "Бажаний вигляд",
-      "map": "Мапа",
-      "list": "Список"
-    },
     "summary_one": "Завершено {{completed}} з {{count}} уроку · {{xp}} XP · рівень {{level}}",
     "summary_few": "Завершено {{completed}} з {{count}} уроків · {{xp}} XP · рівень {{level}}",
     "summary_many": "Завершено {{completed}} з {{count}} уроків · {{xp}} XP · рівень {{level}}",
@@ -220,19 +214,17 @@
     "progress_few": "{{completed}} / {{count}} уроки · {{percent}}%",
     "progress_many": "{{completed}} / {{count}} уроків · {{percent}}%",
     "progress_other": "{{completed}} / {{count}} уроку · {{percent}}%",
-    "progressLabel": "Прогрес курсу",
-    "viewLabel": "Вигляд курсу",
-    "view": {
-      "map": "Мапа",
-      "list": "Список"
-    },
+    "progressLabel": "Загальний прогрес",
     "continue": {
-      "label": "Продовжити курс",
+      "label": "Продовжити навчання",
       "start": "Почати подорож",
       "continue": "Продовжити",
-      "doneTitle": "Ти пройшов увесь курс! 🎉",
+      "doneTitle": "Ти пройшов усі курси! 🎉",
       "doneText": "Усі уроки завершено. Подивись, чого ти досяг.",
-      "viewProfile": "Відкрити профіль"
+      "viewProfile": "Відкрити профіль",
+      "courseDoneTitle": "Ти пройшов цей курс! 🎉",
+      "courseDoneText": "Усі уроки тут завершено. Обери наступний курс на карті світу.",
+      "toWorld": "Обрати наступний курс"
     }
   },
   "map": {
@@ -247,31 +239,37 @@
     }
   },
   "list": {
-    "title": "Усі уроки",
-    "filterLabel": "Які уроки показувати",
-    "filter": {
-      "all": "Усі",
-      "open": "Не завершені"
-    },
-    "expandAll": "Розгорнути всі",
-    "collapseAll": "Згорнути всі",
-    "openSection": "Відкрити сторінку розділу",
-    "allDone": "✓ Усе завершено в цьому розділі",
-    "showing_one": "Показано {{count}} урок",
-    "showing_few": "Показано {{count}} уроки",
-    "showing_many": "Показано {{count}} уроків",
-    "showing_other": "Показано {{count}} уроку",
-    "lessonsCompleted": "уроків завершено",
-    "lessonPrefix": "Урок",
-    "sectionCount": "{{completed}} / {{total}}",
+    "openCourse": "Відкрити сторінку курсу",
+    "courseCount": "{{completed}} / {{total}}",
     "durationShort": "{{count}} хв",
-    "xpPartial": "{{xp}} / {{max}} XP",
-    "xpDone": "{{xp}} XP"
+    "xpPartial": "{{xp}} / {{max}} XP"
   },
   "lessonLabel": {
     "lesson": "Урок {{id}}: {{title}}",
     "boss": "Бос-рівень {{id}}: {{title}}",
     "score": "{{correct}} з {{total}}",
     "xpPartial": "{{xp}} з {{max}} XP"
+  },
+  "sidebar": {
+    "label": "Курси",
+    "courses": "Курси",
+    "progress": "{{completed}} / {{total}} уроків",
+    "comingSoon": "Незабаром",
+    "allCourses": "Усі курси",
+    "map": "Карта курсу",
+    "open": "Відкрити меню курсів",
+    "close": "Закрити меню курсів",
+    "collapse": "Згорнути бічну панель",
+    "expand": "Розгорнути бічну панель"
+  },
+  "course": {
+    "about": "Про курс"
+  },
+  "world": {
+    "title": "Карта світу",
+    "help": "Перетягуй, щоб рухати карту, прокручуй або зводь пальці, щоб масштабувати. Коли карта у фокусі, + і − змінюють масштаб, а 0 показує все.",
+    "zoomIn": "Збільшити",
+    "zoomOut": "Зменшити",
+    "fit": "Показати всю карту"
   }
 }

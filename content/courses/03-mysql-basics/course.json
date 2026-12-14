@@ -1,0 +1,43 @@
+{
+  "id": "mysql-basics",
+  "number": 3,
+  "biome": "mines",
+  "mapHeight": 4000,
+  "world": { "x": 1260, "y": 1150, "r": 240 },
+  "groups": [
+    {
+      "id": "mysql",
+      "lessons": [
+        "relational-databases-and-docker",
+        "databases-tables-and-data-types",
+        "crud",
+        "where-order-by-limit",
+        "aggregates-group-by-having",
+        "keys-and-relationships",
+        "joins",
+        "indexes",
+        "transactions",
+        "normalization-and-schema-design",
+        "python-and-pymysql",
+        "sqlalchemy-orm",
+        "migrations-with-alembic"
+      ]
+    },
+    {
+      "id": "postgresql",
+      "lessons": [
+        "postgresql-first-steps",
+        "postgresql-writing-and-reading-data",
+        "ctes-and-generate-series",
+        "window-functions",
+        "jsonb-and-arrays",
+        "custom-types-and-constraints",
+        "postgresql-indexes-and-explain",
+        "transactions-and-mvcc",
+        "views-functions-and-triggers",
+        "full-text-search",
+        "python-and-postgresql"
+      ]
+    }
+  ]
+}

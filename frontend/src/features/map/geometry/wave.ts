@@ -9,7 +9,7 @@ export interface RegionShapeOptions {
   /** Top of the region in pixels. */
   top: number;
   height: number;
-  /** Makes the wave repeatable: the section id. */
+  /** Makes the wave repeatable: the course id. */
   seed: string;
   /** False for the first region, which has a straight top. */
   wavy: boolean;

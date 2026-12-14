@@ -1,14 +1,14 @@
 import {
   averageQuizScore,
   bossesCompleted,
-  courseProgress,
+  overallProgress,
   isUntouched,
   quizzesPassed,
-  sectionProgress,
-  sectionXp,
+  courseProgress,
+  courseXp,
   type ProgressState,
 } from './progress';
-import type { LessonMeta, Section } from './types';
+import type { LessonMeta, Course } from './types';
 
 /** Everything the profile page shows besides the level (spec §4.7), as plain numbers. */
 export interface ProfileSummary {
@@ -19,40 +19,40 @@ export interface ProfileSummary {
   /** Rounded percentage, or null when no quiz was taken. */
   averageScore: number | null;
   bosses: { completed: number; total: number };
-  sections: Array<{
-    section: Section;
+  courses: Array<{
+    course: Course;
     lessons: { completed: number; total: number };
     xp: { earned: number; available: number };
   }>;
   /** One per boss level, in course order. `completedAt` is null while it isn't earned. */
   bossBadges: Array<{
     lesson: LessonMeta;
-    section: Section | undefined;
+    course: Course | undefined;
     completedAt: string | null;
   }>;
 }
 
 export function profileSummary(
-  sections: Section[],
+  courses: Course[],
   lessons: LessonMeta[],
   progress: ProgressState,
 ): ProfileSummary {
   return {
     untouched: isUntouched(lessons, progress),
-    lessons: courseProgress(lessons, progress),
+    lessons: overallProgress(lessons, progress),
     quizzes: quizzesPassed(lessons, progress),
     averageScore: averageQuizScore(lessons, progress),
     bosses: bossesCompleted(lessons, progress),
-    sections: sections.map((section) => ({
-      section,
-      lessons: sectionProgress(section, lessons, progress),
-      xp: sectionXp(section, lessons, progress),
+    courses: courses.map((course) => ({
+      course,
+      lessons: courseProgress(course, lessons, progress),
+      xp: courseXp(course, lessons, progress),
     })),
     bossBadges: lessons
       .filter((lesson) => lesson.type === 'boss')
       .map((lesson) => ({
         lesson,
-        section: sections.find((s) => s.id === lesson.sectionId),
+        course: courses.find((s) => s.id === lesson.courseId),
         completedAt: progress.bosses[lesson.id]?.completedAt ?? null,
       })),
   };

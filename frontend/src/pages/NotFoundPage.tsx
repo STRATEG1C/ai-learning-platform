@@ -4,7 +4,7 @@ import { useParams } from 'react-router';
 import { ButtonLink } from '@/components/ButtonLink';
 import { Panel } from '@/components/Panel';
 import { SilentErrorBoundary } from '@/components/SilentErrorBoundary';
-import { useCourse } from '@/data/hooks';
+import { useCatalog } from '@/data/hooks';
 import { currentLessonId } from '@/domain/progress';
 import { useProgressStore } from '@/features/progress/progressStore';
 import { resolveLocale } from '@/i18n/resolveLocale';
@@ -46,16 +46,12 @@ export function NotFoundPage() {
 
 function ContinueLink({ locale }: { locale: Locale }) {
   const { t } = useTranslation();
-  const { lessons } = useCourse(locale);
+  const { lessons } = useCatalog(locale);
   const progress = useProgressStore((state) => state.progress);
   const current = lessons.find((lesson) => lesson.id === currentLessonId(lessons, progress));
   if (!current) return null;
   return (
-    <ButtonLink
-      to={`/${locale}/${current.sectionId}/${current.slug}`}
-      variant="secondary"
-      size="lg"
-    >
+    <ButtonLink to={`/${locale}/${current.courseId}/${current.slug}`} variant="secondary" size="lg">
       {t('notFound.continue')}
     </ButtonLink>
   );

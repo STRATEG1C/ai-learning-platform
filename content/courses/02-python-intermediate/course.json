@@ -1,0 +1,42 @@
+{
+  "id": "python-intermediate",
+  "number": 2,
+  "biome": "forest",
+  "mapHeight": 3100,
+  "world": { "x": 820, "y": 820, "r": 230 },
+  "groups": [
+    {
+      "id": "oop",
+      "lessons": [
+        "classes-and-objects",
+        "inheritance-and-polymorphism",
+        "encapsulation",
+        "dunder-methods",
+        "dataclasses-and-enums",
+        "custom-exceptions"
+      ]
+    },
+    {
+      "id": "deep-dive",
+      "lessons": [
+        "iterators-and-generators",
+        "closures-and-decorators",
+        "context-managers",
+        "pattern-matching",
+        "type-hints",
+        "standard-library-power-tools",
+        "regular-expressions"
+      ]
+    },
+    {
+      "id": "real-world",
+      "lessons": [
+        "packages-and-project-structure",
+        "testing-with-pytest",
+        "logging-and-debugging",
+        "concurrency-intro",
+        "working-with-the-web"
+      ]
+    }
+  ]
+}

@@ -115,7 +115,7 @@ export const MapNode = memo(function MapNode({
         </button>
       ) : (
         <Link
-          to={`/${locale}/${lesson.sectionId}/${lesson.slug}`}
+          to={`/${locale}/${lesson.courseId}/${lesson.slug}`}
           {...shared}
           aria-describedby={described ? TOOLTIP_ID : undefined}
           onMouseEnter={() => onHover(lesson.id, true)}

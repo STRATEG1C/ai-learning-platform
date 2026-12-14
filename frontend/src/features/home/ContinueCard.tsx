@@ -1,7 +1,7 @@
 import { PartyPopper } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { ButtonLink } from '@/components/ButtonLink';
-import { useContentLocale, useCourse } from '@/data/hooks';
+import { useContentLocale, useCatalog } from '@/data/hooks';
 import type { LessonMeta } from '@/domain/types';
 import { BIOME_ICONS } from '@/features/lesson/biomeIcons';
 import { biomeStyle } from '@/features/lesson/biomeStyle';
@@ -10,30 +10,40 @@ import { useCurrentLesson, useLessonProgress, useLessonStatuses } from '@/featur
 import { StatusBadge } from '@/features/progress/StatusBadge';
 import styles from './ContinueCard.module.css';
 
-/** Leads to the current lesson, or celebrates when every lesson is completed. */
-export function ContinueCard() {
+/**
+ * Leads to the current lesson, or celebrates when every lesson is completed. With `courseId` it
+ * looks at that course only.
+ */
+export function ContinueCard({ courseId }: { courseId?: string }) {
   const { t } = useTranslation();
   const locale = useContentLocale();
-  const { lessons } = useCourse();
-  const current = useCurrentLesson();
+  const { lessons } = useCatalog();
+  const current = useCurrentLesson(courseId);
   const statuses = useLessonStatuses();
+  const scope = courseId ? lessons.filter((l) => l.courseId === courseId) : lessons;
 
   if (!current) {
-    if (lessons.length === 0) return null;
+    if (scope.length === 0) return null;
     return (
       <section className={styles.card} aria-labelledby="continue-title" data-state="done">
         <h2 id="continue-title" className={styles.doneTitle}>
-          <PartyPopper size={24} aria-hidden="true" /> {t('home.continue.doneTitle')}
+          <PartyPopper size={24} aria-hidden="true" />{' '}
+          {t(courseId ? 'home.continue.courseDoneTitle' : 'home.continue.doneTitle')}
         </h2>
-        <p className={styles.doneText}>{t('home.continue.doneText')}</p>
-        <ButtonLink to={`/${locale}/profile`} className={styles.action}>
-          {t('home.continue.viewProfile')}
+        <p className={styles.doneText}>
+          {t(courseId ? 'home.continue.courseDoneText' : 'home.continue.doneText')}
+        </p>
+        <ButtonLink
+          to={courseId ? `/${locale}` : `/${locale}/profile`}
+          className={styles.action}
+        >
+          {t(courseId ? 'home.continue.toWorld' : 'home.continue.viewProfile')}
         </ButtonLink>
       </section>
     );
   }
 
-  const started = [...statuses.values()].some((status) => status !== 'new');
+  const started = scope.some((lesson) => statuses.get(lesson.id) !== 'new');
   return (
     <section
       className={styles.card}
@@ -42,7 +52,7 @@ export function ContinueCard() {
     >
       <CurrentLesson lesson={current} />
       <ButtonLink
-        to={`/${locale}/${current.sectionId}/${current.slug}`}
+        to={`/${locale}/${current.courseId}/${current.slug}`}
         size="lg"
         className={styles.action}
       >
@@ -53,20 +63,20 @@ export function ContinueCard() {
 }
 
 function CurrentLesson({ lesson }: { lesson: LessonMeta }) {
-  const { sections } = useCourse();
+  const { courses } = useCatalog();
   const progress = useLessonProgress(lesson.id);
-  const section = sections.find((s) => s.id === lesson.sectionId);
-  const Icon = section ? BIOME_ICONS[section.biome] : null;
+  const course = courses.find((s) => s.id === lesson.courseId);
+  const Icon = course ? BIOME_ICONS[course.biome] : null;
   return (
-    <div className={styles.lesson} style={biomeStyle(section?.biome)}>
-      {section && Icon && (
-        <p className={styles.section}>
+    <div className={styles.lesson} style={biomeStyle(course?.biome)}>
+      {course && Icon && (
+        <p className={styles.course}>
           <Icon size={20} aria-hidden="true" />
-          {section.title}
+          {course.title}
         </p>
       )}
       <div className={styles.row}>
-        <IdBadge id={lesson.id} boss={lesson.type === 'boss'} biome={section?.biome} />
+        <IdBadge id={lesson.id} boss={lesson.type === 'boss'} biome={course?.biome} />
         <h2 className={styles.title}>{lesson.title}</h2>
         <StatusBadge progress={progress} />
       </div>

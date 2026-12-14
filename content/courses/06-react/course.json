@@ -1,0 +1,8 @@
+{
+  "id": "react",
+  "number": 6,
+  "biome": "sky",
+  "mapHeight": 1000,
+  "status": "planned",
+  "world": { "x": 1980, "y": 420, "r": 220 }
+}

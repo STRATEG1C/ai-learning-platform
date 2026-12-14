@@ -6,11 +6,31 @@ const kebab = z.string().check(z.regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, 'must be keba
 
 export const BIOMES = ['meadow', 'forest', 'mines', 'forge', 'village', 'sky', 'castle'] as const;
 
-export const sectionMetaSchema = z.strictObject({
+/** The world map is a fixed box of these units; zones are placed in it by hand. */
+export const WORLD_WIDTH = 2400;
+export const WORLD_HEIGHT = 1600;
+
+export const courseMetaSchema = z.strictObject({
   id: kebab,
   number: z.int().check(z.minimum(1)),
   biome: z.enum(BIOMES),
   mapHeight: z.int().check(z.minimum(400), z.maximum(5000)),
+  /** A planned course has no lessons yet: it shows as a locked zone. */
+  status: z._default(z.enum(['available', 'planned']), 'available'),
+  world: z.strictObject({
+    x: z.number().check(z.minimum(0), z.maximum(WORLD_WIDTH)),
+    y: z.number().check(z.minimum(0), z.maximum(WORLD_HEIGHT)),
+    r: z.number().check(z.minimum(80), z.maximum(600)),
+  }),
+  /** Headings in the course's table of contents. Lessons are listed by slug; the boss is never in a group. */
+  groups: z.optional(
+    z.array(
+      z.strictObject({
+        id: kebab,
+        lessons: z.array(kebab).check(z.minLength(1)),
+      }),
+    ),
+  ),
 });
 
 export const lessonMetaSchema = z
@@ -47,6 +67,11 @@ export const frontmatterSchema = z.strictObject({
   summary: z.string().check(z.minLength(1), z.maxLength(200)),
 });
 
+/** A course's locale file also names its groups (ids from course.json). */
+export const courseFrontmatterSchema = z.extend(frontmatterSchema, {
+  groups: z.optional(z.record(kebab, z.string().check(z.minLength(1), z.maxLength(60)))),
+});
+
 /** What the build step puts in a lesson's frontmatter: authored fields plus the computed `quizSize`. */
 export const indexedFrontmatterSchema = z.extend(frontmatterSchema, {
   quizSize: z.optional(z.int().check(z.minimum(0))),
@@ -73,7 +98,8 @@ const quizQuestionSchema = z
 
 export const quizSchema = z.array(quizQuestionSchema).check(z.minLength(1), z.maxLength(10));
 
-export type SectionMetaFile = z.infer<typeof sectionMetaSchema>;
+export type CourseMetaFile = z.infer<typeof courseMetaSchema>;
 export type LessonMetaFile = z.infer<typeof lessonMetaSchema>;
 export type Frontmatter = z.infer<typeof indexedFrontmatterSchema>;
+export type CourseFrontmatter = z.infer<typeof courseFrontmatterSchema>;
 export type QuizQuestion = z.infer<typeof quizSchema>[number];

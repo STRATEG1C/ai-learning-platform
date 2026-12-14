@@ -1,20 +1,20 @@
 # Technical Specification: Python Journey
 
 > Status: draft v1 (2026-11-12)
-> Related: [course-outline.md](course-outline.md) (course structure and lesson list)
+> Related: [course-outline.md](course-outline.md) (course catalog and lesson list)
 
 ---
 
 ## 1. Overview
 
-A web app for following a Python full-stack course. Lessons are shown as a **game-style world map**: each lesson is a point on the map, and a dashed route connects the points in order. The same lessons can also be shown as a **plain list**, and the user switches between the two views.
+A web app for following a Python full-stack program made of several courses. Lessons are shown as a **game-style world map**: each lesson is a point on the map, and a dashed route connects the points in order. The same lessons can also be shown as a **plain list**, and the user switches between the two views.
 
 ### 1.1 Phases
 
 | Phase | Scope | Backend |
 |---|---|---|
 | **Phase 1 (this spec)** | Frontend only. Lesson content is Markdown in the repo, progress is saved in the browser. | None |
-| **Phase 2** | The learner builds the backend during the course. Users, progress sync and an API replace localStorage. | FastAPI + MySQL |
+| **Phase 2** | The learner builds the backend during the program. Users, progress sync and an API replace localStorage. | FastAPI + MySQL |
 | **Phase 3 (ideas)** | Run Python in the browser (Pyodide), achievements, sounds, a contributor translation tool. | — |
 
 Phase 1 must be designed so that Phase 2 only replaces the **data-access layer** (see §5.3). UI components must not change.
@@ -61,10 +61,10 @@ Pin exact versions in `package.json` when you scaffold the project.
 
 ```
 content/
-  sections/
+  courses/
     01-python-basics/
-      section.json          # language-independent section data
-      en.md                 # section title + intro (English)
+      course.json           # language-independent course data
+      en.md                 # course title + intro (English)
       uk.md                 # translation (optional)
       lessons/
         01-setup/
@@ -82,18 +82,22 @@ content/
 
 Rules:
 - Folder names start with a two-digit order number so they sort in the file system. Boss levels use the prefix `99-`.
-- The **language-independent** data (`section.json`, `meta.json`) is never duplicated per language.
+- The **language-independent** data (`course.json`, `meta.json`) is never duplicated per language.
 - Locale files are named `<locale>.md`, where `<locale>` is a supported locale code (§6).
-- `en.md` is **required** for every section and every lesson.
+- `en.md` is **required** for every course and every lesson.
 
-### 3.2 `section.json`
+### 3.2 `course.json`
 
 ```json
 {
   "id": "python-basics",
   "number": 1,
   "biome": "meadow",
-  "mapHeight": 1400
+  "mapHeight": 1400,
+  "world": { "x": 420, "y": 1180, "r": 240 },
+  "groups": [
+    { "id": "setup", "lessons": ["installing-python", "venv-and-pip", "hello-world"] }
+  ]
 }
 ```
 
@@ -102,7 +106,12 @@ Rules:
 | `id` | string | kebab-case, unique |
 | `number` | int | 1..n, unique, must match the folder prefix |
 | `biome` | enum | `meadow` \| `forest` \| `mines` \| `forge` \| `village` \| `sky` \| `castle` (see §7.3) |
-| `mapHeight` | int | Height of this section's map area in map units. Width is always 1000. |
+| `mapHeight` | int | Height of this course's map area in map units. Width is always 1000. |
+| `status` | enum, optional | `available` (default) or `planned`. A planned course has no lessons yet: it shows as a locked "Coming soon" zone and its URL is a 404. |
+| `world` | object | The course's zone on the world map (§4.2): centre `x` (0–2400), `y` (0–1600) and radius `r` (80–600), in world units. Placed by hand. |
+| `groups` | array, optional | Headings of the course's table of contents (§4.4): `id` (kebab-case) and `lessons` (lesson **slugs**, which stay stable when ids are renumbered). Every regular lesson is in exactly one group; the boss is in none (it is always listed last). |
+
+Group titles are translatable, so they live in the course's locale files, in a `groups` map in the frontmatter (`groups: { setup: "Setup & first steps" }`). A missing translation falls back to English.
 
 ### 3.3 Lesson `meta.json`
 
@@ -120,13 +129,13 @@ Rules:
 
 | Field | Type | Rule |
 |---|---|---|
-| `id` | string | `<section number>.<two-digit order>`, or `<n>.B` for a boss level |
-| `slug` | string | kebab-case, unique within the section, used in URLs |
+| `id` | string | `<course number>.<two-digit order>`, or `<n>.B` for a boss level |
+| `slug` | string | kebab-case, unique within the course, used in URLs |
 | `order` | int | Must match the folder prefix. Boss = 99. |
 | `type` | enum | `lesson` \| `boss` |
 | `xp` | int | lesson: 30–80, boss: 150–300 |
 | `durationMin` | int | Estimated minutes |
-| `map` | `{x, y}` (optional) | Position inside the section's map area: x 0–1000, y 0–`mapHeight`. If it's missing, a zigzag layout is generated automatically (§4.3.4). |
+| `map` | `{x, y}` (optional) | Position inside the course's map area: x 0–1000, y 0–`mapHeight`. If it's missing, a zigzag layout is generated automatically (§4.3.4). |
 | `status` | enum (optional) | `draft` \| `ready`, default `ready`. `draft` marks placeholder content; the content check lists drafts. Not shown to learners. |
 
 ### 3.4 Locale Markdown file
@@ -143,7 +152,7 @@ summary: Create, slice and format text, and build strings with f-strings.
 ...
 ```
 
-Section `en.md` uses the same frontmatter (`title`, `summary`). Its body is the section intro shown on the section page.
+Course `en.md` uses the same frontmatter (`title`, `summary`). Its body is the course intro shown on the course page.
 
 ### 3.5 Lesson body structure
 
@@ -220,44 +229,46 @@ A lesson has at most one `quiz` block. Translators translate `question`, `option
 | Path | Page |
 |---|---|
 | `/` | Redirect to `/:lang`, using the detected locale (§6.3) |
-| `/:lang` | **Course home**: map or list view |
-| `/:lang/:sectionId` | Section intro + its lessons (list) |
-| `/:lang/:sectionId/:lessonSlug` | **Lesson page** |
-| `/:lang/profile` | Stats: XP, level, progress per section, completed boss levels |
-| `/:lang/settings` | Language, theme, preferred view, reset progress |
+| `/:lang` | **Home**: overall progress, the Continue card and the **world map** of all courses |
+| `/:lang/:courseId` | **Course page**: header, Continue card for this course, intro, and the course map |
+| `/:lang/:courseId/:lessonSlug` | **Lesson page** |
+| `/:lang/profile` | Stats: XP, level, progress per course, completed boss levels |
+| `/:lang/settings` | Language, theme, reset progress |
 | `*` | 404 page in the game style |
 
 - If the first path segment looks like a locale code (`xx` or `xx-YY`) but is not supported, replace it with `en` (`/de/settings` → `/en/settings`). Otherwise, put `en` in front of the path (`/python-basics` → `/en/python-basics`). Keep the query string and hash.
 - Lesson pages are lazy-loaded and code-split.
 
-### 4.2 Course home and view switching
+### 4.2 App layout, home and world map
 
-- A header shows the logo, the XP / level chip, a language switcher, and a link to the profile.
-- A **view toggle** (segmented control: 🗺 Map / ☰ List) sits under the Continue card, above the view.
-  - The current view is kept in the URL query (`?view=map|list`) so it can be bookmarked, and saved as a setting (`settings.preferredView`).
-  - When there's no query parameter, use the saved setting. When there's no saved setting, use `list`.
-  - Switching views does not reload content and keeps the "current lesson" focused.
-- A **"Continue" button** always goes to the current lesson (§4.6): the first one that isn't completed.
-  - It sits in a **Continue card** above the view: section, lesson ID and title, and its status.
-  - Labels: "Start the journey" (no progress yet), "Continue" (some progress), and when every lesson is completed, a "Course completed" message instead of the button.
-- Above the Continue card: the course progress ("12 / 80 lessons · 15%") with a progress bar.
+- **App frame:** full screen width, no centred column. The header runs across the top (logo, Profile / Settings, XP / level chip, language and theme) and the footer across the bottom. Between them, the **sidebar** (§4.4) on the left and the **main area** on the right. The main area has only a small padding; pages that are read (lesson, profile, settings) keep a readable maximum width inside it.
+- **Home (`/:lang`):**
+  - The overall progress ("12 / 80 lessons · 15%") with a progress bar.
+  - A **"Continue" button** always goes to the current lesson (§4.6): the first one that isn't completed. It sits in a **Continue card**: course, lesson ID and title, and its status. Labels: "Start the journey" (no progress yet), "Continue" (some progress), and when every lesson is completed, a "You completed every course!" message instead of the button.
+  - The **world map**.
+- **World map:**
+  - One landmass; each course is a **zone** in its biome (§7.3), placed by hand with `world` in `course.json` (§3.2) inside a fixed box of 2400 × 1600 world units. The coastline is drawn from overlapping blobs around the zones and between neighbours, so the land reads as one piece; a dotted road joins the zones in course order. Shapes and decorations are seeded by the course id, so they never jump between renders. All of this is pure geometry in `features/world/geometry/`, with unit tests.
+  - Each available zone has a label that is a **link** to the course: biome icon in a progress ring, "1. Python Basics" and "x / y lessons". The zone that holds the current lesson shows a "You are here" pin. **Planned** courses are greyed out under fog with "Coming soon", and are not links (`aria-disabled`).
+  - **Pan and zoom:** drag to move, the wheel zooms around the cursor, two fingers pinch. Buttons zoom in, zoom out and show the whole map; with the map focused, `+`, `−` and `0` do the same. The zoom stays between 0.75× and 5× of "fit everything", and the centre of the screen can't leave the land. A click at the end of a drag doesn't open a zone. Focusing a zone by keyboard brings it into view. The first view fits the whole land.
+  - DOM: a visually hidden `h2` "World map", then an `<ol>` of zone labels in course order, positioned over an `aria-hidden` SVG.
 
-### 4.3 Map view
+### 4.3 Course map
 
 #### 4.3.1 Layout
-- Map coordinates use **map units**: x from 0 to 1000, and y from 0 to the section's `mapHeight`. Sections are stacked from top to bottom in order, so the total height is the sum of all `mapHeight`s.
+- The course page (`/:lang/:courseId`) shows the map of that one course. (The component can also stack several courses, which is how its tests use it.)
+- Map coordinates use **map units**: x from 0 to 1000, and y from 0 to the course's `mapHeight`. When several courses are shown, they are stacked from top to bottom in order, so the total height is the sum of their `mapHeight`s.
 - **Two layers, one coordinate system:**
   - **Art layer:** one `aria-hidden` SVG with the biome backgrounds, decorations and the route.
-  - **Interactive layer:** HTML on top of the SVG, with the section banners and lesson nodes.
+  - **Interactive layer:** HTML on top of the SVG, with the course banners and lesson nodes.
   - Both are drawn in **pixels**, from the same projection: `project({x, y}) → {px, py}`, with `sx = containerWidth / 1000` and `sy = max(sx, 0.55)`. On narrow screens, the map keeps its full width and stretches vertically, so nodes don't crowd together. All geometry (route, decorations) is computed in pixel space with this projection, so nothing is distorted.
   - Nodes, banners and tooltips have **fixed pixel sizes**, independent of the scale: lesson nodes 52px and boss nodes 68px; at least 44px on phones.
 - The map is never wider than its container (no horizontal scroll). On desktop the container is at most ~880px wide and centered.
-- **Section regions:** each region has a biome background (§7.3) with a soft wavy top edge that blends into the region above, plus decorations.
-- **Section banner** (HTML): the number badge, biome icon, title, "3 / 4" progress and a link to the section page. It sits in the top 140 units of each region, which are reserved for it. Nodes are placed only between `y = 220` (leaving room for the "You are here" pin under the banner) and `y = mapHeight − 80`, and node x values are kept between 80 and 920.
-- **DOM order and semantics:** the interactive layer is an `<ol>` of sections. Each item has its banner (an `h3`, under a visually hidden `h2` "Course map") followed by an `<ol>` of that section's nodes, in course order. Screen readers get a proper list, and Tab follows course order.
+- **Course regions:** each region has a biome background (§7.3) with a soft wavy top edge that blends into the region above, plus decorations.
+- **Course banner** (HTML): the number badge, biome icon, title and "3 / 4" progress (plus a link to the course page when several courses are shown). It sits in the top 140 units of each region, which are reserved for it. Nodes are placed only between `y = 220` (leaving room for the "You are here" pin under the banner) and `y = mapHeight − 80`, and node x values are kept between 80 and 920.
+- **DOM order and semantics:** the interactive layer is an `<ol>` of courses. Each item has its banner (an `h3`, under a visually hidden `h2` "Course map") followed by an `<ol>` of that course's nodes, in lesson order. Screen readers get a proper list, and Tab follows lesson order.
 
 #### 4.3.2 Route
-- A single path joins all lessons in course order, **across sections**, with a smooth curve (Catmull-Rom converted to cubic Bézier).
+- A single path joins all lessons in catalog order, **across courses**, with a smooth curve (Catmull-Rom converted to cubic Bézier).
 - The route is split into segments:
   - between completed lessons: solid line in the accent color
   - everything else: **dashed** (`stroke-dasharray`), muted color
@@ -282,22 +293,22 @@ Every node is clickable; nothing is locked.
 - A floating **"You are here"** button appears when the current node is scrolled out of view, and scrolls back to it.
 
 #### 4.3.4 Automatic layout
-If a lesson has no `map` field, place it with a zigzag: x alternates between 250 and 750 with small deterministic variations (seeded by the lesson ID, so the map never jumps between renders), and y is spread evenly between `220` and `mapHeight − 160` (the extra room keeps the last node's two-line caption clear of the next section's banner). Lessons that **do** have a `map` field keep their position, clamped to the allowed area. The content check warns when `map.y < 220`, `map.y > mapHeight − 80`, or `map.x` is outside 80–920. This lives in a pure function, `computeLayout(sections, lessons) → Map<lessonId, {x, y}>` (absolute coordinates), and has unit tests.
+If a lesson has no `map` field, place it with a zigzag: x alternates between 250 and 750 with small deterministic variations (seeded by the lesson ID, so the map never jumps between renders), and y is spread evenly between `220` and `mapHeight − 160` (the extra room keeps the last node's two-line caption clear of the next course's banner). Lessons that **do** have a `map` field keep their position, clamped to the allowed area. The content check warns when `map.y < 220`, `map.y > mapHeight − 80`, or `map.x` is outside 80–920. This lives in a pure function, `computeLayout(courses, lessons) → Map<lessonId, {x, y}>` (absolute coordinates), and has unit tests.
 
-### 4.4 List view
-- Sections are collapsible groups. The header shows the number, title, biome icon, and a progress bar with "x / y lessons".
-- Each row shows the status icon, ID, title, duration and XP, plus a "Boss" badge where needed. Every row is a link. In-progress rows show the latest quiz score (e.g. "2 / 3").
-- A filter shows All / Not completed. Inside a section where everything is completed, the lesson list is replaced by a single "All done in this section" line.
-- The filter and the expanded sections are saved in the settings store, so they survive reloads.
-- By default, the section containing the current lesson is expanded and the others are collapsed. The expanded state is saved.
-- It's fully keyboard accessible and uses semantic lists (`<ol>`).
+### 4.4 Sidebar
+
+- **What it shows follows the URL:** under `/:lang/:courseId/*` (an available course) it is that course's **table of contents**; on every other page (home, profile, settings, 404) it is the **course list**. Nothing about it is stored except the collapsed state.
+- **Course list:** every course in order: biome icon, "1. Python Basics", "x / y lessons" and a small progress bar. Planned courses are muted, with a lock and "Coming soon", and are not links.
+- **Table of contents:** "← All courses" (to `/:lang`), the course title (`h2`), a "Course map" item (to `/:lang/:courseId`), then the group headings (`h3`, not links) with their lessons, and the boss last. Without `groups`, the lessons are one flat list. Each lesson item shows the ID, title and a status icon (the status is read out); the open page has `aria-current="page"`, and the sidebar scrolls itself (never the page) to keep it in view.
+- **From 1024px:** a column on the left, sticky under the header and scrolling on its own. A button collapses it to a thin rail and back; the choice is saved in the settings store (`sidebarCollapsed`).
+- **Below 1024px:** a modal drawer (native `<dialog>`) from the left, opened by a button in the header. It closes with its close button, Escape, a click on the backdrop, or by navigating.
 
 ### 4.5 Lesson page
-- **Header:** breadcrumbs (Course › Section › Lesson), title, duration, XP. Shows a "Not translated yet, showing English" badge when the fallback is used (§6.2).
+- **Header:** breadcrumbs (World map › Course › Lesson), title, duration, XP. Shows a "Not translated yet, showing English" badge when the fallback is used (§6.2).
 - **Body:** the rendered Markdown (§3.6).
 - **Layout:** the lesson page is **wider** than the other pages.
-  - The header block (breadcrumbs, title, facts), the content panel, the completion card and Previous / Next all share **one column**, as wide as the regular page content (1104px at 1280px). The lesson text fills the content panel.
-  - **Wide screens (≥ 1440px):** the table of contents is a second column to the **right** of that column (≈256px + gap), spanning the whole page height. The lesson page's container grows to fit both (≈1392px), centered.
+  - The header block (breadcrumbs, title, facts), the content panel, the completion card and Previous / Next all share **one column**, at most 72rem wide and centred in the main area. The lesson text fills the content panel.
+  - **Wide screens (≥ 1440px):** the table of contents is a second column to the **right** of that column (≈256px + gap), spanning the whole page height. The page grows to fit both.
   - **Below 1440px:** there's no room beside the content, so the table of contents is the collapsible "On this page" block above the content (the same one phones use).
 - **Table of contents:** built from `##`/`###` headings, highlighting the section currently being read (decided from the heading positions while scrolling). In the right column (≥ 1440px), it **stays visible while the page scrolls** (sticky, a small gap below the top of the screen). If it's taller than the screen, it scrolls on its own.
 - **Quiz component:**
@@ -305,7 +316,7 @@ If a lesson has no `map` field, place it with a zigzag: x alternates between 250
   - Options are shown in a shuffled order, which stays the same during one attempt. The stored `answer` index refers to the original order.
   - After the user picks an answer, show whether it's correct and the explanation.
   - The quiz can be retaken as often as the learner likes. Every finished attempt replaces the saved result (§4.6), and the results card says what changed (XP up or down, completed or not).
-- **Footer:** a completion card (see §4.6: lessons are completed by passing their quiz; boss levels have a "Complete" button), then Previous / Next links. Previous / Next are always links.
+- **Footer:** a completion card (see §4.6: lessons are completed by passing their quiz; boss levels have a "Complete" button), then Previous / Next links within the course (no Previous on its first lesson, no Next after its last). Previous / Next are always links.
 - Code blocks have a copy button with an "Copied!" confirmation for screen readers.
 
 ### 4.6 Progress and XP
@@ -320,19 +331,19 @@ interface ProgressState {
 }
 ```
 
-- **Only facts are stored.** XP, level, statuses and "current lesson" are **derived** from `ProgressState` + the course content, never stored.
+- **Only facts are stored.** XP, level, statuses and "current lesson" are **derived** from `ProgressState` + the content of all courses, never stored.
 - **Quiz result:** every finished attempt **replaces** the saved result for that lesson, even when it's lower.
 - **Passed** = the latest attempt has **all answers correct**.
 - **Lesson status** (`new` | `in-progress` | `completed`):
   - regular lesson: `new` with no attempt, `in-progress` when the latest attempt isn't perfect, `completed` when it is. A worse retry can turn a completed lesson back into `in-progress`.
   - boss level: `completed` once its "Complete" button was pressed (no undo), otherwise `new`.
-- **Current lesson** ("you are here"): the first lesson in course order that isn't `completed`. When everything is done, there's none.
+- **Current lesson** ("you are here"): the first lesson in catalog order that isn't `completed`. When everything is done, there's none.
 - **XP follows the latest result:**
   - regular lesson: `round(meta.xp × correct / total)` of the latest attempt, so a perfect quiz gives the full `meta.xp` and partial scores give partial XP. XP **can go down** after a worse retry.
   - boss level: `meta.xp` when completed.
   - Records for lesson IDs that no longer exist in the content give no XP.
 - **Quiz size changes:** the content index stores each lesson's number of quiz questions (`quizSize`). A saved result whose `total` differs from the current `quizSize` (a question was added or removed since) counts as `in-progress`, never `completed`, and the results card / completion card say "This quiz has changed since your last attempt". XP still uses `correct / total` of the saved result.
-- **Course progress (100%)** = completed lessons ÷ all lessons. So every quiz must be passed and every boss completed.
+- **Overall progress (100%)** = completed lessons ÷ all lessons. So every quiz must be passed and every boss completed.
 - **Level:** `level = floor(sqrt(xp / 100)) + 1`. Level *n* starts at `100 × (n−1)²` XP. Progress to the next level is shown as a bar. Because XP can go down, the level can too. That happens without any announcement.
 - **Content rule:** every regular lesson has exactly one quiz, and boss levels have none (enforced by `content:check`).
 - **Reset progress** (settings) asks for confirmation first and clears progress only, not settings.
@@ -342,12 +353,12 @@ interface ProgressState {
 ### 4.7 Profile page
 - **Level card:** a large level badge (a shield shape with the level number), total XP, and a progress bar to the next level ("50 XP to level 4").
 - **Stats:** lessons completed / total, quizzes passed / total, average latest quiz score (percentage, over lessons with at least one attempt; "—" when there are none), boss levels completed / total.
-- **Sections:** one card per section in its biome colors: number, icon, title, completed / total, XP earned / XP available, and a link to the section.
+- **Courses:** one card per course in its biome colors: number, icon, title, completed / total, XP earned / XP available, and a link to the course.
 - **Boss badges:** one badge per boss level. Earned badges are in full color with the completion date. Unearned ones are a muted silhouette with the boss title and "Not yet".
 - **Empty state:** with no progress at all, a friendly message and a "Start the journey" button instead of the stats.
 
 ### 4.8 Settings page
-Language (§6), theme (`system` | `light` | `dark`), preferred view, reset progress.
+Language (§6), theme (`system` | `light` | `dark`), reset progress.
 
 ---
 
@@ -373,19 +384,19 @@ Inside `frontend/`:
 
 ```
 src/
-  app/                  # app shell, router, providers
-  pages/                # route components (CourseHome, SectionPage, LessonPage, Profile, Settings, NotFound)
+  app/                  # app shell, router, providers, sidebar/ (course list, table of contents, drawer)
+  pages/                # route components (WorldPage, CoursePage, LessonPage, Profile, Settings, NotFound)
   features/
     map/                # MapView, MapNode, MapRoute, layout.ts, biomes
-    list/               # ListView, SectionGroup, LessonRow
+    world/              # WorldMap, usePanZoom, geometry/ (land, zones, road, view math)
     lesson/             # LessonContent, markdown components, Quiz, Callout, CodeBlock, Toc
     progress/           # store, hooks, XpChip, LevelBar
     settings/
-  domain/               # pure TS: types, progress rules, course ordering, layout math
+  domain/               # pure TS: types, progress rules, lesson ordering, layout math
   data/
     contentRepository.ts      # interface
     localContentRepository.ts # Phase 1 implementation (Vite import.meta.glob)
-    schemas.ts                # zod schemas for section.json, meta.json, frontmatter, quiz
+    schemas.ts                # zod schemas for course.json, meta.json, frontmatter, quiz
   i18n/                 # i18next setup, supported locales
   locales/
     <locale>/common.json   # en, uk, ...
@@ -404,15 +415,23 @@ type Locale = 'en' | 'uk';          // extend as translations are added
 type LessonId = string;             // "1.03", "1.B"
 type LessonStatus = 'new' | 'in-progress' | 'completed';   // "current" is a separate flag (§4.6)
 
-interface Section {
+interface Course {
   id: string; number: number; biome: Biome; mapHeight: number;
+  status: 'available' | 'planned';     // planned: no lessons yet, a locked zone
+  world: { x: number; y: number; r: number };   // zone on the world map (§4.2)
   title: string; summary: string;      // resolved for the active locale
   lessonIds: LessonId[];               // in order
+  groups: CourseGroup[];               // table of contents headings (§4.4); empty without groups
   isFallback: boolean;                 // true if English shown instead of the active locale
 }
 
+interface CourseGroup {
+  id: string; title: string;           // title resolved for the active locale, English fallback
+  lessonIds: LessonId[];
+}
+
 interface LessonMeta {
-  id: LessonId; slug: string; sectionId: string; order: number;
+  id: LessonId; slug: string; courseId: string; order: number;
   type: 'lesson' | 'boss'; xp: number; durationMin: number;
   map?: { x: number; y: number };
   title: string; summary: string; isFallback: boolean;
@@ -427,20 +446,20 @@ interface LessonContent extends LessonMeta {
 
 ```ts
 interface ContentRepository {
-  getCourse(locale: Locale): Promise<{ sections: Section[]; lessons: LessonMeta[] }>;
-  getSectionIntro(sectionId: string, locale: Locale): Promise<{ body: string; isFallback: boolean }>;
-  getLesson(sectionId: string, slug: string, locale: Locale): Promise<LessonContent>;
-  getCoverage(): Promise<Record<Locale, number>>;   // 0–100, share of section + lesson files translated
+  getCatalog(locale: Locale): Promise<{ courses: Course[]; lessons: LessonMeta[] }>;
+  getCourseIntro(courseId: string, locale: Locale): Promise<{ body: string; isFallback: boolean }>;
+  getLesson(courseId: string, slug: string, locale: Locale): Promise<LessonContent>;
+  getCoverage(): Promise<Record<Locale, number>>;   // 0–100, share of course + lesson files translated
 }
 ```
 
 - **Phase 1:** `LocalContentRepository` uses `import.meta.glob`:
-  - `section.json`, `meta.json` and the **frontmatter** of every locale file are loaded eagerly (they're small, and the map needs them). A small Vite plugin handles a `?frontmatter` import query: it returns only the parsed frontmatter, so the bodies don't end up in the main bundle.
+  - `course.json`, `meta.json` and the **frontmatter** of every locale file are loaded eagerly (they're small, and the map needs them). A small Vite plugin handles a `?frontmatter` import query: it returns only the parsed frontmatter, so the bodies don't end up in the main bundle.
   - Lesson **bodies** are loaded lazily (`?raw`, `eager: false`), so each lesson is its own chunk.
   - Every file is validated with zod. An invalid file throws a clear error naming the file path.
-  - Missing content (unknown section or slug) rejects with a `ContentNotFoundError`, which pages show as the 404 page.
+  - Missing content (unknown course or slug) rejects with a `ContentNotFoundError`, which pages show as the 404 page.
 - **Phase 2:** `ApiContentRepository` uses the same interface and calls the backend (§9).
-- Components only use the repository through hooks (`useCourse()`, `useLesson()`), never directly. The repository instance is provided with React context.
+- Components only use the repository through hooks (`useCatalog()`, `useLesson()`), never directly. The repository instance is provided with React context.
 
 Progress also goes through an interface (`ProgressRepository`, with `load()` / `save()`), so Phase 2 can sync it to the server.
 
@@ -457,7 +476,7 @@ Progress also goes through an interface (`ProgressRepository`, with `load()` / `
 
 ### 6.2 Lesson content
 - Load `<locale>.md` when it exists, otherwise `en.md`, and set `isFallback: true`.
-- Fallback works **per lesson**: a partly translated course still works.
+- Fallback works **per lesson**: a partly translated catalog still works.
 - The language switcher shows each locale's translation coverage (e.g. "Українська, 35%"), calculated from the files that exist.
 
 ### 6.3 Locale resolution
@@ -496,9 +515,9 @@ A friendly adventure-game look: a hand-drawn map with soft shadows, rounded "chu
 - Spacing scale (4px base), radius scale, shadow scale (including the "chunky" bottom shadow for buttons).
 - Contrast: body text meets WCAG AA in both themes.
 
-### 7.3 Biomes (one per section)
+### 7.3 Biomes (one per course)
 
-| # | Section | Biome | Mood |
+| # | Course | Biome | Mood |
 |---|---|---|---|
 | 1 | Python Basics | `meadow` | green fields, a winding path, trees |
 | 2 | Python Intermediate | `forest` | a dense old forest: tall pines, mushrooms, ferns, a stream |
@@ -512,11 +531,11 @@ Biome art is built from **inline SVG shapes made in code** (no image files are n
 
 ### 7.4 Motion
 - Node pulse, button press, and the XP "+50" pop.
-- **Confetti** (a small hand-written canvas effect, no library): a small burst from the quiz card when a lesson becomes completed; a bigger burst when a boss level is completed, on level up (from the XP chip), and when the whole course is completed. Never on page load, on reset, or for changes from another tab.
+- **Confetti** (a small hand-written canvas effect, no library): a small burst from the quiz card when a lesson becomes completed; a bigger burst when a boss level is completed, on level up (from the XP chip), and when every course is completed. Never on page load, on reset, or for changes from another tab.
 - All non-essential motion is turned off under `prefers-reduced-motion: reduce`.
 
 ### 7.5 Responsive
-- Breakpoints: `<640` (phone), `640–1023` (tablet), `≥1024` (desktop). Two extra ones for the header only: below `768` it becomes one row with a menu button; below `400` the logo shows only its mark. The lesson page adds one more: at `1440` and up, the table of contents moves beside the content. All values live in `src/lib/breakpoints.ts`.
+- Breakpoints: `<640` (phone), `640–1023` (tablet), `≥1024` (desktop). Two extra ones for the header only: below `768` it becomes one row with a menu button; below `400` the logo shows only its mark. At `1024` the sidebar switches between a drawer (below) and a column (§4.4). The lesson page adds one more: at `1440` and up, the table of contents moves beside the content. All values live in `src/lib/breakpoints.ts`.
 - Phone: 16px side padding, no horizontal scroll, the table of contents moves to a collapsible "On this page" block, and tooltips open on tap.
 
 ---
@@ -526,15 +545,17 @@ Biome art is built from **inline SVG shapes made in code** (no image files are n
 A Node script (run with `tsx`) that reuses the zod schemas from `src/data/schemas.ts`.
 
 **Errors** (exit code 1):
-- `section.json` / `meta.json` fails its schema
-- a section or lesson is missing `en.md`
+- `course.json` / `meta.json` fails its schema
+- a course or lesson is missing `en.md`
 - a frontmatter field is missing
-- duplicate section IDs, lesson IDs or slugs within a section
+- duplicate course IDs, lesson IDs or slugs within a course
 - the folder prefix doesn't match `number` / `order`
 - an invalid `quiz` block (YAML or schema), or more than one quiz block
 - a regular lesson without a quiz block, or a boss level with one
-- a `map` coordinate outside the section bounds
+- a `map` coordinate outside the course bounds
 - a locale file with an unsupported locale code
+- groups (§3.2): a regular lesson in no group or in two, an unknown lesson slug, the boss in a group, a duplicate group id, a group without an English title, a title for an unknown group, or group titles without `groups` in `course.json`
+- a planned course that has lessons
 
 **Warnings:**
 - a lesson template heading is missing (§3.5). Checked in `en.md` only, because translations use translated headings. Boss levels don't need the Quiz heading.
@@ -542,6 +563,7 @@ A Node script (run with `tsx`) that reuses the zod schemas from `src/data/schema
 - an unknown directive
 - a code block without a language
 - missing translations: a per-locale coverage table for lessons and UI keys
+- an available course with no lessons
 
 It runs in CI and as a pre-commit check (optional: `lint-staged`).
 
@@ -558,8 +580,8 @@ This doesn't depend on the framework choice. It will be detailed when Phase 2 st
 | POST | `/auth/register` | Create a user |
 | POST | `/auth/login` | Get an access token (JWT) |
 | GET | `/me` | Current user |
-| GET | `/course?locale=uk` | Sections + lesson metadata (the `getCourse` shape) |
-| GET | `/sections/{sectionId}/lessons/{slug}?locale=uk` | Lesson content (the `getLesson` shape) |
+| GET | `/catalog?locale=uk` | Courses + lesson metadata (the `getCatalog` shape) |
+| GET | `/courses/{courseId}/lessons/{slug}?locale=uk` | Lesson content (the `getLesson` shape) |
 | GET | `/me/progress` | Progress state |
 | PUT | `/me/progress/bosses/{lessonId}` | Mark a boss level complete |
 | PUT | `/me/progress/quizzes/{lessonId}` | Save the latest quiz attempt (replaces the previous one) |
@@ -567,7 +589,7 @@ This doesn't depend on the framework choice. It will be detailed when Phase 2 st
 The response shapes match the TypeScript interfaces in §5.2–5.3, so the frontend only swaps the repository implementation.
 
 ### 9.2 Database (MySQL), first draft
-`users`, `sections`, `section_translations (section_id, locale, title, summary, body)`, `lessons`, `lesson_translations (lesson_id, locale, title, summary, body)`, `boss_completions (user_id, lesson_id, completed_at)`, `quiz_attempts (user_id, lesson_id, correct, total, created_at)` (all attempts kept for statistics; the latest one counts).
+`users`, `courses`, `course_translations (course_id, locale, title, summary, body)`, `lessons`, `lesson_translations (lesson_id, locale, title, summary, body)`, `boss_completions (user_id, lesson_id, completed_at)`, `quiz_attempts (user_id, lesson_id, correct, total, created_at)` (all attempts kept for statistics; the latest one counts).
 
 The Markdown files stay the source of truth. An import command loads them into the database.
 
@@ -590,14 +612,14 @@ The Markdown files stay the source of truth. An import command loads them into t
 | # | Milestone | Done when |
 |---|---|---|
 | **M1** | Scaffold: Vite + TS + ESLint/Prettier + Vitest, folder structure, design tokens, fonts, theme switching, i18n setup, router with `/:lang` | The app runs; there are empty pages for each route; the language and theme switches work; lint, typecheck and tests pass |
-| **M2** | Content layer: schemas, `LocalContentRepository`, hooks, `content:check` script, **two sample sections with 3 lessons each + 1 boss** (placeholder content, with one `uk.md` to test the fallback) | `content:check` passes; the hooks return typed data; the fallback flag works; tests pass |
-| **M3** | Lesson page: Markdown rendering, callouts, solution blocks, code blocks with copy, interactive quiz, table of contents, previous / next. Section intros rendered too. | Matches §3.6 and §4.5, except the parts that need progress |
+| **M2** | Content layer: schemas, `LocalContentRepository`, hooks, `content:check` script, **two sample courses with 3 lessons each + 1 boss** (placeholder content, with one `uk.md` to test the fallback) | `content:check` passes; the hooks return typed data; the fallback flag works; tests pass |
+| **M3** | Lesson page: Markdown rendering, callouts, solution blocks, code blocks with copy, interactive quiz, table of contents, previous / next. Course intros rendered too. | Matches §3.6 and §4.5, except the parts that need progress |
 | **M4** | Progress domain + store: quiz results, statuses, XP, levels, persistence, XP chip, settings page; the lesson page gets the completion card and boss "Complete" button | Unit tests cover all rules; reset works; matches §4.6 and §4.8 |
 | **M5** | List view + view toggle (URL + saved setting) + Continue button | Matches §4.2 and §4.4 |
 | **M6** | Map view: layout function, biomes, route segments, nodes, tooltips, auto-scroll, keyboard access | Matches §4.3; it works on phone width |
 | **M7** | Profile page, celebrations, 404 page, final accessibility and performance pass, optional Playwright smoke test | Matches §4.7 and §10 |
 
-After M7, lessons are created section by section from [course-outline.md](course-outline.md) using the lesson-generation prompt.
+After M7, lessons are created course by course from [course-outline.md](course-outline.md) using the lesson-generation prompt.
 
 ---
 

@@ -43,9 +43,7 @@ beforeEach(async () => {
   useSettingsStore.setState({
     theme: 'system',
     locale: null,
-    preferredView: 'list',
-    expandedSections: null,
-    listFilter: 'all',
+    sidebarCollapsed: false,
   });
   useProgressStore.setState({ progress: EMPTY_PROGRESS, localChanges: 0 });
   localStorage.clear();

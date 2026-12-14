@@ -1,4 +1,4 @@
-import type { LessonId, LessonMeta, LessonStatus, Section } from './types';
+import type { LessonId, LessonMeta, LessonStatus, Course } from './types';
 
 /** Pure progress rules (spec §4.6). No React, no storage: the store only calls these. */
 
@@ -119,13 +119,13 @@ function countCompleted(lessons: LessonMeta[], progress: ProgressState) {
   };
 }
 
-export function courseProgress(lessons: LessonMeta[], progress: ProgressState) {
+export function overallProgress(lessons: LessonMeta[], progress: ProgressState) {
   return countCompleted(lessons, progress);
 }
 
-export function sectionProgress(section: Section, lessons: LessonMeta[], progress: ProgressState) {
+export function courseProgress(course: Course, lessons: LessonMeta[], progress: ProgressState) {
   return countCompleted(
-    lessons.filter((lesson) => lesson.sectionId === section.id),
+    lessons.filter((lesson) => lesson.courseId === course.id),
     progress,
   );
 }
@@ -166,12 +166,12 @@ export function bossesCompleted(lessons: LessonMeta[], progress: ProgressState) 
   };
 }
 
-/** XP earned in a section and the XP that all its lessons offer. */
-export function sectionXp(section: Section, lessons: LessonMeta[], progress: ProgressState) {
-  const inSection = lessons.filter((lesson) => lesson.sectionId === section.id);
+/** XP earned in a course and the XP that all its lessons offer. */
+export function courseXp(course: Course, lessons: LessonMeta[], progress: ProgressState) {
+  const inCourse = lessons.filter((lesson) => lesson.courseId === course.id);
   return {
-    earned: inSection.reduce((sum, lesson) => sum + lessonXp(lesson, progress), 0),
-    available: inSection.reduce((sum, lesson) => sum + lesson.xp, 0),
+    earned: inCourse.reduce((sum, lesson) => sum + lessonXp(lesson, progress), 0),
+    available: inCourse.reduce((sum, lesson) => sum + lesson.xp, 0),
   };
 }
 

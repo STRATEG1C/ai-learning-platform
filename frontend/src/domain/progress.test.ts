@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   completeBoss,
-  courseProgress,
+  overallProgress,
   currentLessonId,
   EMPTY_PROGRESS,
   lessonStatus,
@@ -9,27 +9,27 @@ import {
   quizzesPassed,
   averageQuizScore,
   bossesCompleted,
-  sectionXp,
+  courseXp,
   isUntouched,
   lessonStatuses,
   lessonXp,
   levelInfo,
   quizOutcome,
   recordQuizAttempt,
-  sectionProgress,
+  courseProgress,
   totalXp,
   type ProgressState,
 } from './progress';
-import type { LessonMeta, Section } from './types';
+import type { LessonMeta, Course } from './types';
 
 const NOW = new Date('2026-11-12T10:00:00.000Z');
 const LATER = new Date('2026-11-13T10:00:00.000Z');
 
-function lesson(id: string, sectionId: string, type: 'lesson' | 'boss' = 'lesson', xp = 50) {
+function lesson(id: string, courseId: string, type: 'lesson' | 'boss' = 'lesson', xp = 50) {
   return {
     id,
     slug: id,
-    sectionId,
+    courseId,
     order: type === 'boss' ? 99 : Number(id.split('.')[1]),
     type,
     xp,
@@ -48,7 +48,7 @@ const L3 = lesson('1.03', 'a');
 const B1 = lesson('1.B', 'a', 'boss', 250);
 const M1 = lesson('2.01', 'b');
 const LESSONS = [L1, L2, L3, B1, M1];
-const SECTION_A = { id: 'a' } as Section;
+const COURSE_A = { id: 'a' } as Course;
 
 const withQuiz = (p: ProgressState, id: string, correct: number, total = 3) =>
   recordQuizAttempt(p, id, { correct, total }, NOW);
@@ -252,17 +252,17 @@ describe('levelInfo', () => {
   });
 });
 
-describe('courseProgress and sectionProgress', () => {
+describe('overallProgress and courseProgress', () => {
   const p = withQuiz(withQuiz(EMPTY_PROGRESS, '1.01', 3), '1.02', 2);
 
-  it('counts completed lessons in the whole course', () => {
-    expect(courseProgress(LESSONS, p)).toEqual({ completed: 1, total: 5 });
-    expect(courseProgress([], p)).toEqual({ completed: 0, total: 0 });
+  it('counts completed lessons across all courses', () => {
+    expect(overallProgress(LESSONS, p)).toEqual({ completed: 1, total: 5 });
+    expect(overallProgress([], p)).toEqual({ completed: 0, total: 0 });
   });
 
-  it('counts completed lessons in one section', () => {
-    expect(sectionProgress(SECTION_A, LESSONS, p)).toEqual({ completed: 1, total: 4 });
-    expect(sectionProgress({ id: 'b' } as Section, LESSONS, p)).toEqual({
+  it('counts completed lessons in one course', () => {
+    expect(courseProgress(COURSE_A, LESSONS, p)).toEqual({ completed: 1, total: 4 });
+    expect(courseProgress({ id: 'b' } as Course, LESSONS, p)).toEqual({
       completed: 0,
       total: 1,
     });
@@ -317,7 +317,7 @@ describe('quizOutcome', () => {
 });
 
 describe('profile statistics', () => {
-  const SECTION_B = { id: 'b' } as Section;
+  const COURSE_B = { id: 'b' } as Course;
 
   it('counts passed quizzes out of the regular lessons only', () => {
     expect(quizzesPassed(LESSONS, EMPTY_PROGRESS)).toEqual({ passed: 0, total: 4 });
@@ -351,15 +351,15 @@ describe('profile statistics', () => {
     expect(bossesCompleted([L1], EMPTY_PROGRESS)).toEqual({ completed: 0, total: 0 });
   });
 
-  it('adds up earned and available XP of one section', () => {
-    // Section a: three lessons of 50 XP and a boss of 250 XP.
-    expect(sectionXp(SECTION_A, LESSONS, EMPTY_PROGRESS)).toEqual({ earned: 0, available: 400 });
+  it('adds up earned and available XP of one course', () => {
+    // Course a: three lessons of 50 XP and a boss of 250 XP.
+    expect(courseXp(COURSE_A, LESSONS, EMPTY_PROGRESS)).toEqual({ earned: 0, available: 400 });
     let p = withQuiz(EMPTY_PROGRESS, '1.01', 3); // 50
     p = withQuiz(p, '1.02', 1); // 17
     p = completeBoss(p, '1.B', NOW); // 250
-    p = withQuiz(p, '2.01', 3); // another section
-    expect(sectionXp(SECTION_A, LESSONS, p)).toEqual({ earned: 317, available: 400 });
-    expect(sectionXp(SECTION_B, LESSONS, p)).toEqual({ earned: 50, available: 50 });
+    p = withQuiz(p, '2.01', 3); // another course
+    expect(courseXp(COURSE_A, LESSONS, p)).toEqual({ earned: 317, available: 400 });
+    expect(courseXp(COURSE_B, LESSONS, p)).toEqual({ earned: 50, available: 50 });
   });
 
   it('knows when nothing was started', () => {

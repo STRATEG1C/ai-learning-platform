@@ -28,20 +28,20 @@
   border-radius: var(--radius-lg);
 }
 
-.sections,
+.courses,
 .nodes {
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.sections {
+.courses {
   position: absolute;
   inset: 0;
   pointer-events: none;
 }
 
-.section {
+.course {
   position: absolute;
   inset-inline: 0;
 }

@@ -3,6 +3,7 @@ import { LanguageSwitcher } from '@/app/LanguageSwitcher';
 import { Logo } from '@/app/Logo';
 import { NavLinks } from '@/app/NavLinks';
 import { PhoneHeader } from '@/app/PhoneHeader';
+import { SidebarButton } from '@/app/sidebar/SidebarButton';
 import { ThemeSwitcher } from '@/app/ThemeSwitcher';
 import { XpChip } from '@/features/progress/XpChip';
 import { DESKTOP_HEADER_QUERY } from '@/lib/breakpoints';
@@ -19,7 +20,10 @@ function DesktopHeader() {
   const { t } = useTranslation();
   return (
     <header className={styles.header}>
-      <Logo />
+      <div className={styles.start}>
+        <SidebarButton />
+        <Logo />
+      </div>
       <nav aria-label={t('nav.label')} className={styles.nav}>
         <NavLinks />
       </nav>

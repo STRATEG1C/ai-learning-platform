@@ -1,4 +1,4 @@
-import { List, Map as MapIcon, Monitor, Moon, Sun } from 'lucide-react';
+import { Monitor, Moon, Sun } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LanguageSwitcher } from '@/app/LanguageSwitcher';
@@ -7,13 +7,9 @@ import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { Panel } from '@/components/Panel';
 import { SegmentedControl, type SegmentedOption } from '@/components/SegmentedControl';
 import { VisuallyHidden } from '@/components/VisuallyHidden';
-import { useCourseProgress, useProgressActions, useXp } from '@/features/progress/hooks';
+import { useOverallProgress, useProgressActions, useXp } from '@/features/progress/hooks';
 import { DevTools } from '@/features/settings/DevTools';
-import {
-  useSettingsStore,
-  type ThemeSetting,
-  type ViewSetting,
-} from '@/features/settings/settingsStore';
+import { useSettingsStore, type ThemeSetting } from '@/features/settings/settingsStore';
 import { useDocumentTitle } from '@/i18n/useDocumentTitle';
 import styles from './SettingsPage.module.css';
 
@@ -22,17 +18,11 @@ export function SettingsPage() {
   useDocumentTitle('pages.settings.title');
   const theme = useSettingsStore((state) => state.theme);
   const setTheme = useSettingsStore((state) => state.setTheme);
-  const preferredView = useSettingsStore((state) => state.preferredView);
-  const setPreferredView = useSettingsStore((state) => state.setPreferredView);
 
   const themeOptions: SegmentedOption<ThemeSetting>[] = [
     { value: 'system', label: t('theme.system'), icon: <Monitor size={16} aria-hidden="true" /> },
     { value: 'light', label: t('theme.light'), icon: <Sun size={16} aria-hidden="true" /> },
     { value: 'dark', label: t('theme.dark'), icon: <Moon size={16} aria-hidden="true" /> },
-  ];
-  const viewOptions: SegmentedOption<ViewSetting>[] = [
-    { value: 'map', label: t('settings.view.map'), icon: <MapIcon size={16} aria-hidden="true" /> },
-    { value: 'list', label: t('settings.view.list'), icon: <List size={16} aria-hidden="true" /> },
   ];
 
   return (
@@ -58,21 +48,6 @@ export function SettingsPage() {
         </div>
       </Panel>
 
-      <Panel aria-labelledby="settings-course" className={styles.group}>
-        <h2 id="settings-course" className={styles.groupTitle}>
-          {t('settings.course')}
-        </h2>
-        <div className={styles.row}>
-          <span className={styles.rowLabel}>{t('settings.view.label')}</span>
-          <SegmentedControl
-            label={t('settings.view.label')}
-            value={preferredView}
-            onChange={setPreferredView}
-            options={viewOptions}
-          />
-        </div>
-      </Panel>
-
       <ProgressGroup />
       {import.meta.env.DEV && <DevTools />}
     </div>
@@ -81,7 +56,7 @@ export function SettingsPage() {
 
 function ProgressGroup() {
   const { t } = useTranslation();
-  const { completed, total } = useCourseProgress();
+  const { completed, total } = useOverallProgress();
   const { xp, level } = useXp();
   const { reset } = useProgressActions();
   const [confirming, setConfirming] = useState(false);

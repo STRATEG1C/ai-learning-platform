@@ -1,0 +1,8 @@
+{
+  "id": "fastapi",
+  "number": 4,
+  "biome": "forge",
+  "mapHeight": 1000,
+  "status": "planned",
+  "world": { "x": 1680, "y": 820, "r": 230 }
+}

@@ -2,9 +2,12 @@
   /* The Toc reads --lesson-sticky-top to decide which heading is current. */
   --lesson-sticky-top: var(--space-6);
   --lesson-toc-width: 16rem;
+  --lesson-max-width: 72rem;
   display: grid;
   gap: var(--space-6);
   grid-template-columns: minmax(0, 1fr);
+  max-inline-size: var(--lesson-max-width);
+  margin-inline: auto;
 }
 
 .header {
@@ -68,6 +71,7 @@
 @media (min-width: 1440px) {
   /* One column of content, and the table of contents in a column to its right. */
   .page {
+    max-inline-size: calc(var(--lesson-max-width) + var(--space-8) + var(--lesson-toc-width));
     grid-template-columns: minmax(0, 1fr) var(--lesson-toc-width);
     column-gap: var(--space-8);
   }

@@ -99,7 +99,7 @@ describe('lesson completion card', () => {
     renderApp(SETUP, repository());
     await screen.findByRole('heading', { level: 1, name: 'Setup' });
     expect(within(card()).getByText('Completed on 12 Nov 2026 · 40 XP')).toBeVisible();
-    expect(screen.getByText('Completed')).toBeVisible();
+    expect(within(screen.getByRole('main')).getByText('Completed')).toBeVisible();
     expect(within(card()).queryByRole('link')).not.toBeInTheDocument();
   });
 
@@ -129,7 +129,7 @@ describe('finishing the quiz', () => {
 
     expect(await screen.findByText('Lesson completed! +40 XP')).toBeVisible();
     expect(within(card()).getByText(/^Completed on .* · 40 XP$/)).toBeVisible();
-    expect(screen.getByText('Completed')).toBeVisible();
+    expect(within(screen.getByRole('main')).getByText('Completed')).toBeVisible();
     expect(await screen.findByText('+40')).toBeInTheDocument(); // the XP chip
     expect(useProgressStore.getState().progress.quiz['1.01']).toMatchObject({
       correct: 3,
@@ -211,7 +211,7 @@ describe('boss levels', () => {
     const done = await screen.findByText(/^Completed on .* · 200 XP$/);
     expect(done.closest('[tabindex="-1"]')).toHaveFocus();
     expect(screen.getByText('Boss level completed! +200 XP')).toBeInTheDocument();
-    expect(screen.getByText('Completed')).toBeVisible();
+    expect(within(screen.getByRole('main')).getByText('Completed')).toBeVisible();
     expect(await screen.findByText('+200')).toBeInTheDocument(); // the XP chip
     expect(screen.queryByRole('button', { name: /Complete boss level/ })).not.toBeInTheDocument();
   });

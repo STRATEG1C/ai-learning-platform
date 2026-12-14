@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { frontmatterSchema, lessonMetaSchema, quizSchema, sectionMetaSchema } from './schemas';
+import { frontmatterSchema, lessonMetaSchema, quizSchema, courseMetaSchema } from './schemas';
 
-const section = { id: 'python-basics', number: 1, biome: 'meadow', mapHeight: 1400 };
+const course = {
+  id: 'python-basics',
+  number: 1,
+  biome: 'meadow',
+  mapHeight: 1400,
+  world: { x: 400, y: 1100, r: 240 },
+};
 const lesson = {
   id: '1.03',
   slug: 'strings',
@@ -15,14 +21,14 @@ const question = { question: 'Q?', options: ['a', 'b', 'c'], answer: 1 };
 
 describe('schemas', () => {
   it('accepts valid examples', () => {
-    expect(sectionMetaSchema.safeParse(section).success).toBe(true);
+    expect(courseMetaSchema.safeParse(course).success).toBe(true);
     expect(lessonMetaSchema.parse(lesson).status).toBe('ready');
     expect(frontmatterSchema.safeParse({ title: 'T', summary: 'S' }).success).toBe(true);
     expect(quizSchema.safeParse([question]).success).toBe(true);
   });
 
   it('rejects unknown fields', () => {
-    expect(sectionMetaSchema.safeParse({ ...section, mapHeigth: 1 }).success).toBe(false);
+    expect(courseMetaSchema.safeParse({ ...course, mapHeigth: 1 }).success).toBe(false);
     expect(lessonMetaSchema.safeParse({ ...lesson, duration: 3 }).success).toBe(false);
     expect(frontmatterSchema.safeParse({ title: 'T', summary: 'S', tags: [] }).success).toBe(false);
     expect(quizSchema.safeParse([{ ...question, hint: 'x' }]).success).toBe(false);
@@ -44,8 +50,8 @@ describe('schemas', () => {
     expect(lessonMetaSchema.safeParse({ ...lesson, slug: 'Bad Slug' }).success).toBe(false);
     expect(lessonMetaSchema.safeParse({ ...lesson, durationMin: 4 }).success).toBe(false);
     expect(lessonMetaSchema.safeParse({ ...lesson, map: { x: 1001, y: 0 } }).success).toBe(false);
-    expect(sectionMetaSchema.safeParse({ ...section, mapHeight: 399 }).success).toBe(false);
-    expect(sectionMetaSchema.safeParse({ ...section, biome: 'ocean' }).success).toBe(false);
+    expect(courseMetaSchema.safeParse({ ...course, mapHeight: 399 }).success).toBe(false);
+    expect(courseMetaSchema.safeParse({ ...course, biome: 'ocean' }).success).toBe(false);
   });
 
   it('rejects a quiz answer outside the options', () => {

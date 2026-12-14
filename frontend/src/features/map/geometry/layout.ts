@@ -1,15 +1,15 @@
 import { MAP_BOTTOM_MARGIN, MAP_MAX_X, MAP_MIN_X, MAP_MIN_Y } from '@/domain/mapBounds';
-import type { LessonId, LessonMeta, Section } from '@/domain/types';
+import type { LessonId, LessonMeta, Course } from '@/domain/types';
 import { hashString } from './hash';
 
-/** A point in map units. `y` is absolute: the sections are stacked on top of each other. */
+/** A point in map units. `y` is absolute: the courses are stacked on top of each other. */
 export interface MapPoint {
   x: number;
   y: number;
 }
 
 export interface MapRegion {
-  sectionId: string;
+  courseId: string;
   /** Map units from the top of the whole map. */
   top: number;
   height: number;
@@ -25,7 +25,7 @@ const LEFT_X = 250;
 const RIGHT_X = 750;
 /**
  * Free space below the last automatic node, in map units. More than `MAP_BOTTOM_MARGIN`: the
- * node's caption (up to two lines of title) must end above the next section's banner, also on a
+ * node's caption (up to two lines of title) must end above the next course's banner, also on a
  * phone, where 160 units are about 88px.
  */
 export const AUTO_BOTTOM_MARGIN = 160;
@@ -43,22 +43,22 @@ function jitterFor(id: LessonId): number {
  * Places every lesson on the map (spec §4.3.4).
  * - A lesson with `map` keeps it, moved into the allowed area.
  * - Any other lesson snakes left and right (the side farther from the lesson before it) and
- *   gets an even share of the section's height, ending `AUTO_BOTTOM_MARGIN` above its bottom. The same input always gives the same output.
+ *   gets an even share of the course's height, ending `AUTO_BOTTOM_MARGIN` above its bottom. The same input always gives the same output.
  */
-export function computeLayout(sections: Section[], lessons: LessonMeta[]): MapLayout {
+export function computeLayout(courses: Course[], lessons: LessonMeta[]): MapLayout {
   const positions = new Map<LessonId, MapPoint>();
   const regions: MapRegion[] = [];
   let top = 0;
 
-  for (const section of sections) {
-    const inSection = lessons.filter((lesson) => lesson.sectionId === section.id);
+  for (const course of courses) {
+    const inCourse = lessons.filter((lesson) => lesson.courseId === course.id);
     const minY = MAP_MIN_Y;
-    const maxY = Math.max(minY, section.mapHeight - MAP_BOTTOM_MARGIN);
-    const autoMaxY = Math.max(minY, section.mapHeight - AUTO_BOTTOM_MARGIN);
-    const count = inSection.length;
+    const maxY = Math.max(minY, course.mapHeight - MAP_BOTTOM_MARGIN);
+    const autoMaxY = Math.max(minY, course.mapHeight - AUTO_BOTTOM_MARGIN);
+    const count = inCourse.length;
     let previousX: number | null = null;
 
-    inSection.forEach((lesson, index) => {
+    inCourse.forEach((lesson, index) => {
       let x: number;
       let y: number;
       if (lesson.map) {
@@ -74,8 +74,8 @@ export function computeLayout(sections: Section[], lessons: LessonMeta[]): MapLa
       positions.set(lesson.id, { x, y: top + y });
     });
 
-    regions.push({ sectionId: section.id, top, height: section.mapHeight });
-    top += section.mapHeight;
+    regions.push({ courseId: course.id, top, height: course.mapHeight });
+    top += course.mapHeight;
   }
 
   return { positions, regions, totalHeight: top };
