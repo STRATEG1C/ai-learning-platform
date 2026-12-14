@@ -1,21 +1,25 @@
 import { Lock, Maximize, Minus, Plus } from 'lucide-react';
-import { useMemo, useRef, type CSSProperties, type KeyboardEvent } from 'react';
+import { useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 import { VisuallyHidden } from '@/components/VisuallyHidden';
 import { useCatalog, useContentLocale } from '@/data/hooks';
+import { WORLD_HEIGHT, WORLD_WIDTH } from '@/data/schemas';
 import type { Course } from '@/domain/types';
 import { BIOME_ICONS } from '@/features/lesson/biomeIcons';
 import { biomeStyle } from '@/features/lesson/biomeStyle';
 import { MapDecoration } from '@/features/map/art/MapDecoration';
-import { useCourseProgress, useCurrentLesson } from '@/features/progress/hooks';
+import { useCourseLocks, useCourseProgress, useCurrentLesson } from '@/features/progress/hooks';
+import { useLockNote } from '@/features/progress/useLockNote';
 import type { View } from './geometry/view';
 import {
-  landBounds,
-  landPaths,
+  mistClearings,
   roadPaths,
+  wildDecorations,
   zoneDecorations,
-  zonePath,
+  zonePaths,
+  zonesBounds,
+  type Bounds,
   type Zone,
 } from './geometry/worldGeometry';
 import { usePanZoom } from './usePanZoom';
@@ -24,20 +28,104 @@ import styles from './WorldMap.module.css';
 /** Used until the stage has a size (and in tests, where nothing has one). */
 const FALLBACK_VIEW: View = { scale: 0.25, x: 0, y: 0 };
 
-/** One landmass with a zone per course. Zones are links; the map pans and zooms. */
+const WORLD: Bounds = { minX: 0, minY: 0, maxX: WORLD_WIDTH, maxY: WORLD_HEIGHT };
+/** The ground and the mist reach far past anything you can pan to. */
+const FAR = { x: -6000, y: -6000, width: WORLD_WIDTH + 12000, height: WORLD_HEIGHT + 12000 };
+
+/**
+ * One land with a zone per course. Everything outside the open courses lies under mist; planned
+ * courses show through it. Zones are links; the map pans and zooms. An open zone lights up while
+ * the pointer is over it or its label, and a click on it opens the course too.
+ */
 export function WorldMap() {
   const { t } = useTranslation();
   const { courses } = useCatalog();
+  const locale = useContentLocale();
+  const navigate = useNavigate();
+  const [hovered, setHovered] = useState<string | null>(null);
   const current = useCurrentLesson();
+  const locks = useCourseLocks();
+  const isLocked = (course: Course) =>
+    course.status === 'planned' || (locks.get(course.id)?.length ?? 0) > 0;
   const stageRef = useRef<HTMLDivElement>(null);
 
   const zones = useMemo(
     () => courses.map((c): Zone => ({ id: c.id, x: c.world.x, y: c.world.y, r: c.world.r })),
     [courses],
   );
-  const bounds = useMemo(() => landBounds(zones), [zones]);
-  const land = useMemo(() => landPaths(zones), [zones]);
-  const road = useMemo(() => roadPaths(zones), [zones]);
+  const bounds = useMemo(() => zonesBounds(zones), [zones]);
+  const outlines = useMemo(() => zonePaths(zones), [zones]);
+  // The scene only changes with the courses, progress and hover, never while panning.
+  const ground = useMemo(
+    () => (
+      <>
+        <rect {...FAR} fill="url(#world-ground)" />
+        {wildDecorations(WORLD, zones).map(({ biome, decoration }, i) => (
+          <g key={i} style={biomeStyle(biome)} className={styles.wild}>
+            <MapDecoration biome={biome} decoration={decoration} />
+          </g>
+        ))}
+      </>
+    ),
+    [zones],
+  );
+  const land = useMemo(
+    () => (
+      <>
+        {courses.map((course, i) => {
+          const zone = zones[i];
+          if (!zone) return null;
+          const locked = (locks.get(course.id)?.length ?? 0) > 0;
+          const open = course.status === 'available' && !locked;
+          return (
+            <g
+              key={course.id}
+              style={biomeStyle(course.biome)}
+              className={styles.zoneGroup}
+              data-locked={locked || undefined}
+              data-open={open || undefined}
+              data-hovered={hovered === course.id || undefined}
+              onPointerEnter={open ? () => setHovered(course.id) : undefined}
+              onPointerLeave={open ? () => setHovered(null) : undefined}
+              onClick={open ? () => navigate(`/${locale}/${course.id}`) : undefined}
+            >
+              <path d={outlines[i]} className={styles.zone} />
+              {zoneDecorations(zone, course.biome).map((decoration, j) => (
+                <MapDecoration key={j} biome={course.biome} decoration={decoration} />
+              ))}
+            </g>
+          );
+        })}
+        {roadPaths(zones).map((d, i) => (
+          <path key={`road-${i}`} d={d} className={styles.road} />
+        ))}
+      </>
+    ),
+    [courses, zones, outlines, locks, hovered, locale, navigate],
+  );
+  const mist = useMemo(() => {
+    const clearings = mistClearings(
+      zones,
+      (zone) => courses.find((c) => c.id === zone.id)?.status === 'available',
+    );
+    return (
+      <>
+        <mask id="world-mist" maskUnits="userSpaceOnUse" {...FAR}>
+          <rect {...FAR} fill="white" />
+          {clearings.map((c, i) => (
+            <circle
+              key={i}
+              cx={c.x}
+              cy={c.y}
+              r={c.r}
+              fill={c.faint ? 'url(#world-faint)' : 'url(#world-clear)'}
+            />
+          ))}
+        </mask>
+        <rect {...FAR} className={styles.mist} mask="url(#world-mist)" />
+      </>
+    );
+  }, [courses, zones]);
   const { view, zoomIn, zoomOut, fit, reveal } = usePanZoom(stageRef, bounds);
   const shown = view ?? FALLBACK_VIEW;
 
@@ -67,48 +155,25 @@ export function WorldMap() {
       >
         <svg className={styles.svg} aria-hidden="true">
           <defs>
-            <filter id="world-fog" x="-20%" y="-20%" width="140%" height="140%">
-              <feGaussianBlur stdDeviation="18" />
-            </filter>
+            <pattern id="world-ground" width="96" height="96" patternUnits="userSpaceOnUse">
+              <path className={styles.groundMark} d="M14 30 q3 -9 6 0 M19 30 q3 -11 6 0" />
+              <path className={styles.groundMark} d="M62 74 q3 -9 6 0 M67 74 q3 -11 6 0" />
+              <circle className={styles.groundDot} cx="70" cy="22" r="2.5" />
+              <circle className={styles.groundDot} cx="28" cy="70" r="2" />
+            </pattern>
+            <radialGradient id="world-clear">
+              <stop offset="0.5" stopColor="black" />
+              <stop offset="1" stopColor="black" stopOpacity="0" />
+            </radialGradient>
+            <radialGradient id="world-faint">
+              <stop offset="0.45" stopColor="black" stopOpacity="0.3" />
+              <stop offset="1" stopColor="black" stopOpacity="0" />
+            </radialGradient>
           </defs>
           <g transform={`translate(${shown.x} ${shown.y}) scale(${shown.scale})`}>
-            {land.map((d, i) => (
-              <path key={`coast-${i}`} d={d} className={styles.coast} />
-            ))}
-            {land.map((d, i) => (
-              <path key={`land-${i}`} d={d} className={styles.land} />
-            ))}
-            {courses.map((course, i) => {
-              const zone = zones[i];
-              if (!zone) return null;
-              return (
-                <g key={course.id} style={biomeStyle(course.biome)}>
-                  <path
-                    d={zonePath(zone)}
-                    className={styles.zone}
-                    data-planned={course.status === 'planned' || undefined}
-                  />
-                  {zoneDecorations(zone, course.biome).map((decoration, j) => (
-                    <MapDecoration key={j} biome={course.biome} decoration={decoration} />
-                  ))}
-                </g>
-              );
-            })}
-            {road.map((d, i) => (
-              <path key={`road-${i}`} d={d} className={styles.road} />
-            ))}
-            {courses.map((course, i) => {
-              const zone = zones[i];
-              if (!zone || course.status !== 'planned') return null;
-              return (
-                <path
-                  key={`fog-${course.id}`}
-                  d={zonePath({ ...zone, r: zone.r * 1.05 })}
-                  className={styles.fog}
-                  filter="url(#world-fog)"
-                />
-              );
-            })}
+            {ground}
+            {land}
+            {mist}
           </g>
         </svg>
         <ol className={styles.zones}>
@@ -120,9 +185,16 @@ export function WorldMap() {
               insetBlockStart: zone.y * shown.scale + shown.y,
             } as CSSProperties;
             return (
-              <li key={course.id} className={styles.zoneItem} style={style}>
-                {course.status === 'planned' ? (
-                  <PlannedZone course={course} />
+              <li
+                key={course.id}
+                className={styles.zoneItem}
+                style={style}
+                data-hovered={hovered === course.id || undefined}
+                onPointerEnter={isLocked(course) ? undefined : () => setHovered(course.id)}
+                onPointerLeave={isLocked(course) ? undefined : () => setHovered(null)}
+              >
+                {isLocked(course) ? (
+                  <LockedZone course={course} missing={locks.get(course.id) ?? []} />
                 ) : (
                   <ZoneLink
                     course={course}
@@ -189,10 +261,11 @@ function ZoneLink({
   );
 }
 
-function PlannedZone({ course }: { course: Course }) {
+function LockedZone({ course, missing }: { course: Course; missing: Course[] }) {
   const { t } = useTranslation();
+  const lockNote = useLockNote(missing);
   return (
-    <span className={styles.label} data-planned="" aria-disabled="true">
+    <span className={styles.label} data-locked="" aria-disabled="true">
       <span className={styles.ring}>
         <Lock size={18} aria-hidden="true" />
       </span>
@@ -200,7 +273,9 @@ function PlannedZone({ course }: { course: Course }) {
         <span className={styles.labelTitle}>
           {course.number}. {course.title}
         </span>
-        <span className={styles.labelMeta}>{t('sidebar.comingSoon')}</span>
+        <span className={styles.labelMeta}>
+          {course.status === 'planned' ? t('sidebar.comingSoon') : lockNote}
+        </span>
       </span>
     </span>
   );

@@ -8,17 +8,22 @@ import { BIOME_ICONS } from '@/features/lesson/biomeIcons';
 import { biomeStyle } from '@/features/lesson/biomeStyle';
 import { MarkdownContent } from '@/features/lesson/markdown/MarkdownContent';
 import { MapView } from '@/features/map/MapView';
-import { useCourseProgress } from '@/features/progress/hooks';
+import { CourseLockNotice } from '@/features/progress/CourseLockNotice';
+import { useCourseLock, useCourseProgress } from '@/features/progress/hooks';
 import { useDocumentTitleText } from '@/i18n/useDocumentTitle';
 import { FallbackNotice } from '@/pages/FallbackNotice';
 import styles from './CoursePage.module.css';
 
-/** One course: its header, the Continue card, the intro (folded away) and its own map. */
+/**
+ * One course: its header, the Continue card, the intro (folded away) and its own map. A locked
+ * course shows what to complete first in place of the Continue card and the map.
+ */
 export function CoursePage() {
   const { t } = useTranslation();
   const { courseId = '' } = useParams();
   const catalog = useCatalog();
   const course = catalog.courses.find((c) => c.id === courseId && c.status === 'available');
+  const missing = useCourseLock(courseId);
   useDocumentTitleText(course?.title ?? '');
   if (!course) throw new ContentNotFoundError(`Unknown course "${courseId}"`);
   const Icon = BIOME_ICONS[course.biome];
@@ -36,12 +41,16 @@ export function CoursePage() {
           <CourseProgress courseId={course.id} />
         </div>
       </header>
-      <ContinueCard courseId={course.id} />
+      {missing.length > 0 ? (
+        <CourseLockNotice missing={missing} />
+      ) : (
+        <ContinueCard courseId={course.id} />
+      )}
       <details className={styles.about}>
         <summary className={styles.aboutSummary}>{t('course.about')}</summary>
         <CourseIntro courseId={course.id} />
       </details>
-      <MapView courseId={course.id} />
+      {missing.length === 0 && <MapView courseId={course.id} />}
     </div>
   );
 }

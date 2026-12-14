@@ -7,6 +7,7 @@ export function makeCourse(id: string, mapHeight: number, number = 1): Course {
     biome: 'meadow',
     mapHeight,
     status: 'available',
+    requires: [],
     world: { x: 0, y: 0, r: 100 },
     groups: [],
     title: id,

@@ -17,6 +17,7 @@ import {
   quizOutcome,
   recordQuizAttempt,
   courseProgress,
+  missingRequirements,
   totalXp,
   type ProgressState,
 } from './progress';
@@ -367,5 +368,34 @@ describe('profile statistics', () => {
     expect(isUntouched(LESSONS, withQuiz(EMPTY_PROGRESS, '1.02', 0))).toBe(false);
     expect(isUntouched(LESSONS, completeBoss(EMPTY_PROGRESS, '1.B', NOW))).toBe(false);
     expect(isUntouched(LESSONS, withQuiz(EMPTY_PROGRESS, 'gone', 3))).toBe(true);
+  });
+});
+
+describe('missingRequirements', () => {
+  const a = { id: 'a', requires: [] as string[] } as Course;
+  const b = { id: 'b', requires: ['a'] } as Course;
+  const planned = { id: 'p', requires: [] as string[] } as Course;
+  const c = { id: 'c', requires: ['b', 'p'] } as Course;
+  const courses = [a, b, planned, c];
+  const allOfA = completeBoss(
+    withQuiz(withQuiz(withQuiz(EMPTY_PROGRESS, '1.01', 3), '1.02', 3), '1.03', 3),
+    '1.B',
+    NOW,
+  );
+
+  it('is empty for a course without requirements', () => {
+    expect(missingRequirements(a, courses, LESSONS, EMPTY_PROGRESS)).toEqual([]);
+  });
+
+  it('lists a required course until all its lessons are completed', () => {
+    expect(missingRequirements(b, courses, LESSONS, withQuiz(EMPTY_PROGRESS, '1.01', 3))).toEqual([
+      a,
+    ]);
+    expect(missingRequirements(b, courses, LESSONS, allOfA)).toEqual([]);
+  });
+
+  it('never counts a course without lessons as completed', () => {
+    const everything = withQuiz(allOfA, '2.01', 3);
+    expect(missingRequirements(c, courses, LESSONS, everything)).toEqual([planned]);
   });
 });

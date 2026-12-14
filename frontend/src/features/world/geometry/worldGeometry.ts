@@ -2,8 +2,7 @@ import type { Biome } from '@/domain/types';
 import { DECORATION_KINDS } from '@/features/map/geometry/decorationKinds';
 import type { Decoration } from '@/features/map/geometry/decorations';
 import { hashString, mulberry32 } from '@/features/map/geometry/hash';
-import type { PixelPoint } from '@/features/map/geometry/projection';
-import { catmullRomPieces, pieceCommand, routeSegments } from '@/features/map/geometry/route';
+import { routeSegments } from '@/features/map/geometry/route';
 
 /** A course's zone on the world map, in world units. */
 export interface Zone {
@@ -20,61 +19,127 @@ export interface Bounds {
   maxY: number;
 }
 
-/** How far the land reaches beyond a zone's circle, so neighbouring zones share one coast. */
-export const LAND_SPREAD = 1.4;
-const ZONE_WOBBLE = 0.12;
-const LAND_WOBBLE = 0.16;
+/** A zone reaches out to about this many times its radius, less where it meets a neighbour. */
+export const ZONE_REACH = 1.5;
+const EDGE_WOBBLE = 0.08;
+const RAYS = 180;
 
-const round = (value: number) => Number(value.toFixed(2));
-
-/** Points around a circle whose distance from the centre wobbles by up to `wobble × r`. */
-export function blobPoints(zone: Zone, seed: string, wobble: number, count = 16): PixelPoint[] {
-  const random = mulberry32(hashString(seed));
-  return Array.from({ length: count }, (_, i) => {
-    const angle = (i / count) * Math.PI * 2;
-    const radius = zone.r * (1 + (random() * 2 - 1) * wobble);
-    return { px: zone.x + Math.cos(angle) * radius, py: zone.y + Math.sin(angle) * radius };
-  });
+/**
+ * Shifts a point before measuring which zone is nearest: a few waves of different lengths, so a
+ * border meanders instead of running straight. It depends on the position only, so both sides of
+ * a border agree on it.
+ */
+function warp(px: number, py: number): [number, number] {
+  const dx =
+    Math.sin(py / 95 + 1.3) * 34 + Math.sin((px + py) / 53 + 0.4) * 16 + Math.sin(py / 23) * 6;
+  const dy =
+    Math.sin(px / 105 + 0.7) * 34 + Math.sin((px - py) / 61 + 2.1) * 16 + Math.sin(px / 27) * 6;
+  return [px + dx, py + dy];
 }
+/** Zones this far past their own reach (as a share of it) can still take a point between them. */
+const NEAR = 1.3;
+/** A point between two zones fills a gap when its two reach shares add up to no more than this. */
+const STRIP = 2.12;
+/** The same for the corner where three zones meet. */
+const CORNER = 3.45;
 
-/** A smooth closed SVG path through the points (closed Catmull-Rom). */
-export function closedPath(points: PixelPoint[]): string {
-  const count = points.length;
-  const first = points[0];
-  if (count < 3 || !first) return '';
-  const last = points[count - 1] ?? first;
-  const wrapped = [last, ...points, first, points[1] ?? first];
-  const pieces = catmullRomPieces(wrapped).slice(1, count + 1);
-  return `M ${round(first.px)} ${round(first.py)} ${pieces.map(pieceCommand).join(' ')} Z`;
-}
+/**
+ * The terrain beyond the zones is laid out on this fixed grid of the world, never from the
+ * course list: a new course clears mist off land that was already there.
+ */
+const WILD_CELL = 210;
+const WILD_REGION = 840;
+const WILD_MARGIN = 1400;
+const WILD_KINDS = {
+  meadow: ['tree', 'bush', 'grass', 'flowers'],
+  forest: ['pine', 'fern', 'mushroom', 'log'],
+  mines: ['rock', 'crystal'],
+  forge: ['mountain', 'smoke'],
+} as const;
+type WildBiome = keyof typeof WILD_KINDS;
+const WILD_BIOMES = Object.keys(WILD_KINDS) as WildBiome[];
 
-export function zonePath(zone: Zone): string {
-  return closedPath(blobPoints(zone, zone.id, ZONE_WOBBLE));
+const round = (value: number) => Number(value.toFixed(1));
+
+/** How far the zone reaches in the direction `angle`: a wavy edge, seeded by the zone id. */
+const edgePhases = new Map<string, [number, number]>();
+
+function reach(zone: Zone, angle: number): number {
+  let phases = edgePhases.get(zone.id);
+  if (!phases) {
+    const random = mulberry32(hashString(`edge-${zone.id}`));
+    phases = [random() * Math.PI * 2, random() * Math.PI * 2];
+    edgePhases.set(zone.id, phases);
+  }
+  const [a, b] = phases;
+  const wave = Math.sin(angle * 3 + a) * 0.6 + Math.sin(angle * 5 + b) * 0.4;
+  return zone.r * (ZONE_REACH + wave * EDGE_WOBBLE);
 }
 
 /**
- * The land as overlapping blobs: one around each zone and one between each pair of neighbours,
- * so the zones read as one landmass. Drawn with a wide stroke first and the fill on top, the
- * blobs show a single coastline.
+ * The zone that owns a point, or null outside the land of every zone. A point inside any zone's
+ * reach, or in the narrow strip right between two neighbours (or the corner between three),
+ * belongs to the nearby zone with
+ * the lowest power distance (|p − c|² − r²) measured at a slightly warped position. So neighbours
+ * split the land along one shared, gently bending border, with no gap even where their own edges
+ * don't quite meet.
  */
-export function landPaths(zones: Zone[]): string[] {
-  const around = zones.map((zone) =>
-    closedPath(
-      blobPoints({ ...zone, r: zone.r * LAND_SPREAD }, `land-${zone.id}`, LAND_WOBBLE, 20),
-    ),
-  );
-  const bridges = zones.slice(1).flatMap((zone, i) => {
-    const previous = zones[i];
-    if (!previous) return [];
-    const bridge: Zone = {
-      id: `bridge-${previous.id}-${zone.id}`,
-      x: (previous.x + zone.x) / 2,
-      y: (previous.y + zone.y) / 2,
-      r: ((previous.r + zone.r) / 2) * 1.1,
-    };
-    return [closedPath(blobPoints(bridge, bridge.id, LAND_WOBBLE))];
+export function zoneOwner(px: number, py: number, zones: Zone[]): Zone | null {
+  const [wx, wy] = warp(px, py);
+  // The three smallest distances as a share of each zone's reach.
+  let first = Infinity;
+  let second = Infinity;
+  let third = Infinity;
+  let best: Zone | null = null;
+  let bestPower = Infinity;
+  for (const zone of zones) {
+    const dx = px - zone.x;
+    const dy = py - zone.y;
+    const ratio = Math.hypot(dx, dy) / reach(zone, Math.atan2(dy, dx));
+    if (ratio > NEAR) continue;
+    if (ratio < first) {
+      third = second;
+      second = first;
+      first = ratio;
+    } else if (ratio < second) {
+      third = second;
+      second = ratio;
+    } else if (ratio < third) third = ratio;
+    const power = (wx - zone.x) ** 2 + (wy - zone.y) ** 2 - zone.r ** 2;
+    if (power < bestPower) {
+      bestPower = power;
+      best = zone;
+    }
+  }
+  const between = first + second <= STRIP || first + second + third <= CORNER;
+  return first <= 1 || between ? best : null;
+}
+
+/**
+ * The outline of each zone, in the order given. Each ray from the centre runs to the last point the
+ * zone owns: its own edge or a neighbour's border, so neighbouring zones touch along one line.
+ */
+export function zonePaths(zones: Zone[]): string[] {
+  return zones.map((zone) => {
+    const points = Array.from({ length: RAYS }, (_, i) => {
+      const angle = (i / RAYS) * Math.PI * 2;
+      const dx = Math.cos(angle);
+      const dy = Math.sin(angle);
+      const owns = (t: number) => zoneOwner(zone.x + dx * t, zone.y + dy * t, zones) === zone;
+      const limit = zone.r * (ZONE_REACH + EDGE_WOBBLE) * NEAR;
+      // The last point the zone owns: the strip it shares with a neighbour can lie past a dip.
+      let inside = 0;
+      for (let t = 6; t < limit; t += 6) if (owns(t)) inside = t;
+      let outside = Math.min(inside + 6, limit);
+      for (let k = 0; k < 8; k++) {
+        const mid = (inside + outside) / 2;
+        if (owns(mid)) inside = mid;
+        else outside = mid;
+      }
+      return `${round(zone.x + dx * inside)} ${round(zone.y + dy * inside)}`;
+    });
+    return `M ${points.join(' L ')} Z`;
   });
-  return [...around, ...bridges];
 }
 
 /** The road from zone to zone in course order: one path per pair of neighbours. */
@@ -82,15 +147,15 @@ export function roadPaths(zones: Zone[]): string[] {
   return routeSegments(zones.map((z) => ({ px: z.x, py: z.y })));
 }
 
-/** The box around all the land, with the wobble included. */
-export function landBounds(zones: Zone[]): Bounds {
+/** The box around every zone with some land around it: what "fit" shows and panning keeps. */
+export function zonesBounds(zones: Zone[]): Bounds {
   if (zones.length === 0) return { minX: 0, minY: 0, maxX: 1, maxY: 1 };
-  const reach = (z: Zone) => z.r * LAND_SPREAD * (1 + LAND_WOBBLE);
+  const far = (z: Zone) => z.r * (ZONE_REACH + EDGE_WOBBLE) * NEAR;
   return {
-    minX: Math.min(...zones.map((z) => z.x - reach(z))),
-    minY: Math.min(...zones.map((z) => z.y - reach(z))),
-    maxX: Math.max(...zones.map((z) => z.x + reach(z))),
-    maxY: Math.max(...zones.map((z) => z.y + reach(z))),
+    minX: Math.min(...zones.map((z) => z.x - far(z))),
+    minY: Math.min(...zones.map((z) => z.y - far(z))),
+    maxX: Math.max(...zones.map((z) => z.x + far(z))),
+    maxY: Math.max(...zones.map((z) => z.y + far(z))),
   };
 }
 
@@ -112,4 +177,81 @@ export function zoneDecorations(zone: Zone, biome: Biome, count = 7): Decoration
       flip: random() < 0.5,
     };
   });
+}
+
+export interface WildDecoration {
+  biome: WildBiome;
+  decoration: Decoration;
+}
+
+/**
+ * Hills, woods and rocks across the world box and a margin around it, one at most per grid cell,
+ * none inside a zone. Each cell is seeded by its position, so adding a zone only removes what it
+ * covers. Neighbouring cells share a biome in larger regions, so the land reads as landscapes.
+ */
+export function wildDecorations(world: Bounds, zones: Zone[]): WildDecoration[] {
+  const result: WildDecoration[] = [];
+  const first = (value: number) => Math.floor((value - WILD_MARGIN) / WILD_CELL);
+  const last = (value: number) => Math.ceil((value + WILD_MARGIN) / WILD_CELL);
+  for (let i = first(world.minX); i < last(world.maxX); i++) {
+    for (let j = first(world.minY); j < last(world.maxY); j++) {
+      const random = mulberry32(hashString(`wild-${i}-${j}`));
+      if (random() < 0.35) continue;
+      const px = (i + 0.15 + random() * 0.7) * WILD_CELL;
+      const py = (j + 0.15 + random() * 0.7) * WILD_CELL;
+      if (zoneOwner(px, py, zones)) continue;
+      const biome = regionBiome(px, py);
+      const kinds = WILD_KINDS[biome];
+      result.push({
+        biome,
+        decoration: {
+          kind: kinds[Math.floor(random() * kinds.length)] ?? kinds[0],
+          px,
+          py,
+          scale: 1.4 + random() * 0.8,
+          flip: random() < 0.5,
+        },
+      });
+    }
+  }
+  return result;
+}
+
+function regionBiome(px: number, py: number): WildBiome {
+  const random = mulberry32(
+    hashString(`region-${Math.floor(px / WILD_REGION)}-${Math.floor(py / WILD_REGION)}`),
+  );
+  return WILD_BIOMES[Math.floor(random() * WILD_BIOMES.length)] ?? 'meadow';
+}
+
+/** A hole in the mist. `faint` ones (planned courses) let the mist thin out but not lift. */
+export interface Clearing {
+  x: number;
+  y: number;
+  r: number;
+  faint: boolean;
+}
+
+/**
+ * Where the mist lifts: around each open zone, and along the way between open neighbours.
+ * Planned zones only get a faint clearing, so they show through the mist.
+ */
+export function mistClearings(zones: Zone[], isOpen: (zone: Zone) => boolean): Clearing[] {
+  const around = zones.map((zone) => {
+    const open = isOpen(zone);
+    return { x: zone.x, y: zone.y, r: zone.r * (open ? 2.4 : 2), faint: !open };
+  });
+  const between = zones.slice(1).flatMap((zone, i) => {
+    const previous = zones[i];
+    if (!previous || !isOpen(previous) || !isOpen(zone)) return [];
+    return [
+      {
+        x: (previous.x + zone.x) / 2,
+        y: (previous.y + zone.y) / 2,
+        r: ((previous.r + zone.r) / 2) * 1.6,
+        faint: false,
+      },
+    ];
+  });
+  return [...around, ...between];
 }

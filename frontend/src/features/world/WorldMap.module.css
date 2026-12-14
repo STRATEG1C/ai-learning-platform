@@ -17,7 +17,10 @@
   position: relative;
   overflow: hidden;
   block-size: max(26rem, calc(100dvh - 9rem));
-  background: var(--world-sea, #b9dcea);
+  --world-ground: #e8e0c4;
+  --world-ground-mark: #cdbf96;
+  --world-mist: #f7f4ed;
+  background: var(--world-ground);
   border: 2px solid var(--color-border);
   border-radius: var(--radius-lg);
   cursor: grab;
@@ -30,12 +33,16 @@
 }
 
 :root[data-theme='dark'] .stage {
-  --world-sea: #17303d;
+  --world-ground: #2b2b22;
+  --world-ground-mark: #3d3d30;
+  --world-mist: #1b1b18;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) .stage {
-    --world-sea: #17303d;
+    --world-ground: #2b2b22;
+    --world-ground-mark: #3d3d30;
+    --world-mist: #1b1b18;
   }
 }
 
@@ -46,31 +53,70 @@
   block-size: 100%;
 }
 
-.coast {
-  fill: var(--color-bg);
-  stroke: var(--color-bg);
-  stroke-width: 36;
-  stroke-linejoin: round;
-  opacity: 0.6;
+.groundMark {
+  fill: none;
+  stroke: var(--world-ground-mark);
+  stroke-width: 2.5;
+  stroke-linecap: round;
 }
 
-.land {
-  fill: var(--color-bg);
+.groundDot {
+  fill: var(--world-ground-mark);
 }
 
+/* The wild land around the courses: the same art, quieter. */
+.wild {
+  opacity: 0.75;
+  pointer-events: none;
+}
+
+/* Zones rest a little muted and light up under the pointer (or while their label is hovered). */
 .zone {
-  fill: var(--biome-bg);
+  fill: color-mix(in srgb, var(--biome-bg) 75%, var(--world-ground));
   stroke: var(--biome-accent);
   stroke-width: 4;
   stroke-dasharray: 14 10;
+  stroke-opacity: 0.7;
+  transition:
+    fill 350ms ease,
+    stroke-opacity 350ms ease,
+    stroke-width 350ms ease;
 }
 
-.zone[data-planned] {
-  fill: var(--color-surface-raised);
+.zoneGroup > :not(.zone) {
+  opacity: 0.8;
+  transition: opacity 350ms ease;
+}
+
+.zoneGroup[data-open] {
+  cursor: pointer;
+}
+
+.zoneGroup[data-hovered] .zone {
+  fill: color-mix(in srgb, var(--biome-bg) 65%, var(--biome-accent));
+  stroke-opacity: 1;
+  stroke-width: 6;
+}
+
+.zoneGroup[data-hovered] > :not(.zone) {
+  opacity: 1;
+}
+
+/* Locked by another course: known land, but faded. */
+.zoneGroup[data-locked] .zone {
+  fill-opacity: 0.45;
   stroke: var(--color-border);
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .zone,
+  .zoneGroup > :not(.zone) {
+    transition: none;
+  }
+}
+
 .road {
+  pointer-events: none;
   fill: none;
   stroke: var(--color-text-muted);
   stroke-width: 6;
@@ -78,9 +124,10 @@
   stroke-linecap: round;
 }
 
-.fog {
-  fill: var(--color-surface);
-  opacity: 0.7;
+.mist {
+  pointer-events: none;
+  fill: var(--world-mist);
+  opacity: 0.9;
 }
 
 .zones {
@@ -113,12 +160,25 @@
   pointer-events: auto;
 }
 
-a.label:hover {
+a.label {
+  transition:
+    background-color 350ms ease,
+    color 350ms ease;
+}
+
+a.label:hover,
+.zoneItem[data-hovered] a.label {
   background: var(--biome-bg);
   color: var(--biome-fg);
 }
 
-.label[data-planned] {
+@media (prefers-reduced-motion: reduce) {
+  a.label {
+    transition: none;
+  }
+}
+
+.label[data-locked] {
   color: var(--color-text-muted);
   box-shadow: none;
   cursor: not-allowed;

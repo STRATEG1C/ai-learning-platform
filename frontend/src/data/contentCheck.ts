@@ -324,6 +324,9 @@ export function checkContent(
   };
 
   const sortedCourses = [...courses.values()].sort((a, b) => a.dir.localeCompare(b.dir));
+  const numberById = new Map(
+    sortedCourses.flatMap((c) => (c.meta ? [[c.meta.id, c.meta.number] as const] : [])),
+  );
   for (const course of sortedCourses) {
     const base = `courses/${course.dir}`;
     const metaPath = `${base}/course.json`;
@@ -341,6 +344,17 @@ export function checkContent(
       if (dupNumber)
         error(metaPath, `Duplicate course number ${meta.number} (also in ${dupNumber})`);
       else seenCourseNumbers.set(meta.number, course.dir);
+      // Only earlier courses, so the requirements can't form a cycle.
+      for (const id of new Set(meta.requires)) {
+        const required = numberById.get(id);
+        if (required === undefined) error(metaPath, `Requires unknown course "${id}"`);
+        else if (required >= meta.number) {
+          error(metaPath, `Requires "${id}", which does not come before this course`);
+        }
+      }
+      if (new Set(meta.requires).size < meta.requires.length) {
+        error(metaPath, 'Requires the same course twice');
+      }
     }
 
     // Course locale files.
@@ -418,8 +432,7 @@ export function checkContent(
         }
         if (lm.type === 'boss') {
           bossCount += 1;
-          if (bossCount === 2)
-            error(lessonMetaPath, `More than one boss in course ${course.dir}`);
+          if (bossCount === 2) error(lessonMetaPath, `More than one boss in course ${course.dir}`);
         }
         const dupLesson = seenLessonIds.get(lm.id);
         if (dupLesson)

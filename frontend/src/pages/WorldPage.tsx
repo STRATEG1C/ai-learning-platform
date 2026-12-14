@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { VisuallyHidden } from '@/components/VisuallyHidden';
 import { ContinueCard } from '@/features/home/ContinueCard';
 import { OverallProgress } from '@/features/home/OverallProgress';
 import { WorldMap } from '@/features/world/WorldMap';
@@ -11,13 +12,11 @@ export function WorldPage() {
   useDocumentTitle('pages.home.title');
   return (
     <div className={styles.page}>
-      <div className={styles.top}>
-        <div className={styles.heading}>
-          <h1 className={styles.title}>{t('pages.home.title')}</h1>
-          <OverallProgress />
-        </div>
-        <ContinueCard />
-      </div>
+      <h1>
+        <VisuallyHidden>{t('pages.home.title')}</VisuallyHidden>
+      </h1>
+      <OverallProgress className={styles.progress} />
+      <ContinueCard />
       <WorldMap />
     </div>
   );

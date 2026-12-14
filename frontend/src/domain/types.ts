@@ -15,6 +15,8 @@ export interface Course {
   mapHeight: number;
   /** A planned course has no lessons yet and can't be opened. */
   status: 'available' | 'planned';
+  /** Ids of earlier courses that must be completed before this one opens. */
+  requires: string[];
   /** The zone's centre and radius on the world map, in world units. */
   world: { x: number; y: number; r: number };
   title: string;

@@ -10,8 +10,7 @@ interface LessonNavProps {
   next: LessonMeta | undefined;
 }
 
-const href = (locale: string, lesson: LessonMeta) =>
-  `/${locale}/${lesson.courseId}/${lesson.slug}`;
+const href = (locale: string, lesson: LessonMeta) => `/${locale}/${lesson.courseId}/${lesson.slug}`;
 
 /** Previous / Next cards that follow the lesson order within one course. */
 export function LessonNav({ locale, previous, next }: LessonNavProps) {

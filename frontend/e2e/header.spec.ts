@@ -13,7 +13,7 @@ for (const lang of ['en', 'uk']) {
       await seedProgress(page, SOME_PROGRESS);
       await page.setViewportSize({ width, height: 700 });
       await page.goto(`/${lang}`);
-      await page.getByRole('heading', { level: 1 }).first().waitFor();
+      await page.getByRole('heading', { level: 1 }).first().waitFor({ state: 'attached' });
       await page.evaluate(() => document.fonts.ready);
 
       const chip = page.locator('header a[href$="/profile"][aria-label]');

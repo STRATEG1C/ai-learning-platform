@@ -250,10 +250,16 @@
     "open": "Open the course menu",
     "close": "Close the course menu",
     "collapse": "Collapse the sidebar",
-    "expand": "Expand the sidebar"
+    "expand": "Expand the sidebar",
+    "locked": "Complete {{courses}} first"
   },
   "course": {
-    "about": "About this course"
+    "about": "About this course",
+    "locked": {
+      "title": "This course is locked",
+      "text": "Complete {{courses}} to unlock it.",
+      "goTo": "Go to {{course}}"
+    }
   },
   "world": {
     "title": "World map",

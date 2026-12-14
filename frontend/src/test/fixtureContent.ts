@@ -18,6 +18,8 @@ export interface FixtureOptions {
   withBoss?: boolean;
   /** Adds a third course, "FastAPI", that is planned (no lessons). */
   withPlanned?: boolean;
+  /** MySQL Basics requires Python Basics, so it stays locked until that course is completed. */
+  withRequires?: boolean;
 }
 
 /** In-memory content for tests: never reads the real content/ folder. */
@@ -25,6 +27,7 @@ export function makeFixtureSources({
   setupBody,
   withBoss,
   withPlanned,
+  withRequires,
 }: FixtureOptions = {}): ContentSources {
   const files: Record<string, string> = {
     [`${base}/en.md`]: md('Python Basics', 'Intro EN', 'groups:\n  start: Getting started\n'),
@@ -78,6 +81,7 @@ export function makeFixtureSources({
         biome: 'mines',
         mapHeight: 1200,
         world: { x: 900, y: 800, r: 240 },
+        ...(withRequires ? { requires: ['python-basics'] } : {}),
       },
       ...(withPlanned
         ? {

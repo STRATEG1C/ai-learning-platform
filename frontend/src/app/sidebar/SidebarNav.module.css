@@ -46,7 +46,7 @@ a.course[aria-current='page'] {
   color: var(--biome-fg);
 }
 
-.course[data-planned] {
+.course[data-locked] {
   color: var(--color-text-muted);
   opacity: 0.75;
 }

@@ -67,7 +67,9 @@ describe('sidebar table of contents', () => {
 
   it('translates group titles', async () => {
     await open('/uk/python-basics');
-    expect(await sidebar('Курси').findByRole('heading', { level: 3, name: 'Початок' })).toBeVisible();
+    expect(
+      await sidebar('Курси').findByRole('heading', { level: 3, name: 'Початок' }),
+    ).toBeVisible();
   });
 });
 

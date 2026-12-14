@@ -461,3 +461,26 @@ describe('checkContent: planned courses', () => {
     ]);
   });
 });
+
+describe('checkContent: course requirements', () => {
+  const S2 = 'courses/02-next';
+  const next = { ...courseJson, id: 'next', number: 2, status: 'planned' };
+  const run2 = (basicsRequires: string[], nextRequires: string[]) =>
+    run({
+      [`${S}/course.json`]: json({ ...courseJson, requires: basicsRequires }),
+      [`${S2}/course.json`]: json({ ...next, requires: nextRequires }),
+      [`${S2}/en.md`]: md('Soon'),
+    });
+
+  it('accepts a course that requires an earlier one', () => {
+    expect(run2([], ['basics']).errors).toEqual([]);
+  });
+
+  it('reports unknown, later and repeated requirements', () => {
+    expect(messages(run2(['next', 'nope'], ['basics', 'basics']).errors)).toEqual([
+      `${S}/course.json: Requires "next", which does not come before this course`,
+      `${S}/course.json: Requires unknown course "nope"`,
+      `${S2}/course.json: Requires the same course twice`,
+    ]);
+  });
+});

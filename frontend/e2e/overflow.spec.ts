@@ -23,7 +23,7 @@ for (const width of WIDTHS) {
         if (withProgress) await seedProgress(page, SOME_PROGRESS);
         await page.setViewportSize({ width, height: 800 });
         await page.goto(route.path);
-        await page.getByRole('heading', { level: 1 }).first().waitFor();
+        await page.getByRole('heading', { level: 1 }).first().waitFor({ state: 'attached' });
         // Let lazy chunks, fonts and the map's width measurement settle.
         await page.evaluate(() => document.fonts.ready);
         await page.waitForLoadState('networkidle');

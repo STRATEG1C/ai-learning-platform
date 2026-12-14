@@ -130,6 +130,24 @@ export function courseProgress(course: Course, lessons: LessonMeta[], progress: 
   );
 }
 
+/**
+ * The required courses that aren't completed yet; the course is locked while any are left. A
+ * required course without lessons (a planned one) never counts as completed.
+ */
+export function missingRequirements(
+  course: Course,
+  courses: Course[],
+  lessons: LessonMeta[],
+  progress: ProgressState,
+): Course[] {
+  return course.requires.flatMap((id) => {
+    const required = courses.find((c) => c.id === id);
+    if (!required) return [];
+    const { completed, total } = courseProgress(required, lessons, progress);
+    return total > 0 && completed === total ? [] : [required];
+  });
+}
+
 // ---- profile statistics (spec §4.7) ----
 
 const isBoss = (lesson: LessonMeta) => lesson.type === 'boss';

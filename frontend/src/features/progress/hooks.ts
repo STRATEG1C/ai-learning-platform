@@ -9,12 +9,13 @@ import {
   lessonStatuses,
   lessonXp,
   courseProgress,
+  missingRequirements,
   totalXp,
   type LevelInfo,
   type QuizRecord,
 } from '@/domain/progress';
 import { profileSummary, type ProfileSummary } from '@/domain/profile';
-import type { LessonId, LessonMeta, LessonStatus } from '@/domain/types';
+import type { Course, LessonId, LessonMeta, LessonStatus } from '@/domain/types';
 import { useProgressStore, type ProgressChange } from './progressStore';
 
 /** The only way for components to read or change progress (the store may change in Phase 2). */
@@ -89,6 +90,23 @@ export function useCourseProgress(courseId: string): { completed: number; total:
     return course ? courseProgress(course, lessons, progress) : { completed: 0, total: 0 };
   }, [courses, lessons, progress, courseId]);
 }
+
+/** For each course, the required courses still to complete. A course with any is locked. */
+export function useCourseLocks(): Map<string, Course[]> {
+  const { courses, lessons } = useCatalog();
+  const progress = useProgressStore((state) => state.progress);
+  return useMemo(
+    () => new Map(courses.map((c) => [c.id, missingRequirements(c, courses, lessons, progress)])),
+    [courses, lessons, progress],
+  );
+}
+
+/** The required courses still to complete before `courseId` opens; empty when it is open. */
+export function useCourseLock(courseId: string): Course[] {
+  return useCourseLocks().get(courseId) ?? NO_COURSES;
+}
+
+const NO_COURSES: Course[] = [];
 
 /** Counts changes made in this tab. Lets the XP chip tell a real gain from a reload or reset. */
 export function useLocalChangeCount(): number {

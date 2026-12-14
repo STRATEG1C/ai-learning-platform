@@ -5,26 +5,16 @@
   align-content: start;
 }
 
-.top {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-4);
-  align-items: center;
-}
-
-.heading {
-  display: grid;
-  gap: var(--space-3);
-}
-
-.title {
+/* The heading is for screen readers only; out of the grid, it leaves no gap. */
+.page > h1 {
+  position: absolute;
   margin: 0;
-  font-size: var(--text-3xl);
 }
 
-/* Side by side once there is room, so the map starts higher up. */
-@media (min-width: 1280px) {
-  .top {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
-  }
+/* One full-width row: the count, then the bar filling the rest. */
+.progress {
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-4);
+  max-inline-size: none;
 }

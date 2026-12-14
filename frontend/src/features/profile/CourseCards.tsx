@@ -29,9 +29,7 @@ export function CourseCards({ courses }: { courses: ProfileSummary['courses'] })
                   completed: lessons.completed,
                 })}
               </span>
-              <span>
-                {t('profile.courses.xp', { earned: xp.earned, available: xp.available })}
-              </span>
+              <span>{t('profile.courses.xp', { earned: xp.earned, available: xp.available })}</span>
             </p>
             <ProgressBar
               value={lessons.completed}

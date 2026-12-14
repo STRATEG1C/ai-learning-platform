@@ -5,7 +5,7 @@ const LESSON = '/en/python-basics/strings';
 async function openLesson(page: Page, width: number) {
   await page.setViewportSize({ width, height: 800 });
   await page.goto(LESSON);
-  await page.getByRole('heading', { level: 1 }).first().waitFor();
+  await page.getByRole('heading', { level: 1 }).first().waitFor({ state: 'attached' });
   await page.getByRole('navigation', { name: 'On this page' }).waitFor();
   await page.getByRole('heading', { level: 2 }).first().waitFor();
   await page.evaluate(() => document.fonts.ready);

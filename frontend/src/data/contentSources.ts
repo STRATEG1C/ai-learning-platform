@@ -10,10 +10,11 @@ export const contentSources: ContentSources = {
     eager: true,
     import: 'default',
   }),
-  frontmatter: import.meta.glob(
-    ['@content/courses/*/*.md', '@content/courses/*/lessons/*/*.md'],
-    { eager: true, query: '?frontmatter', import: 'default' },
-  ),
+  frontmatter: import.meta.glob(['@content/courses/*/*.md', '@content/courses/*/lessons/*/*.md'], {
+    eager: true,
+    query: '?frontmatter',
+    import: 'default',
+  }),
   bodies: import.meta.glob<string>(
     ['@content/courses/*/*.md', '@content/courses/*/lessons/*/*.md'],
     {

@@ -6,10 +6,11 @@ import { useCatalog } from '@/data/hooks';
 import type { Course } from '@/domain/types';
 import { BIOME_ICONS } from '@/features/lesson/biomeIcons';
 import { biomeStyle } from '@/features/lesson/biomeStyle';
-import { useCourseProgress } from '@/features/progress/hooks';
+import { useCourseLock, useCourseProgress } from '@/features/progress/hooks';
+import { useLockNote } from '@/features/progress/useLockNote';
 import styles from './SidebarNav.module.css';
 
-/** Every course in order. A planned course is shown but can't be opened. */
+/** Every course in order. Planned and locked courses are shown but can't be opened. */
 export function CourseList() {
   const { t } = useTranslation();
   const { courses } = useCatalog();
@@ -21,16 +22,21 @@ export function CourseList() {
       <ol className={styles.list}>
         {courses.map((course) => (
           <li key={course.id}>
-            {course.status === 'planned' ? (
-              <PlannedCourse course={course} />
-            ) : (
-              <CourseLink course={course} />
-            )}
+            <CourseItem course={course} />
           </li>
         ))}
       </ol>
     </nav>
   );
+}
+
+function CourseItem({ course }: { course: Course }) {
+  const { t } = useTranslation();
+  const lockNote = useLockNote(useCourseLock(course.id));
+  if (course.status === 'planned')
+    return <LockedCourse course={course} note={t('sidebar.comingSoon')} />;
+  if (lockNote) return <LockedCourse course={course} note={lockNote} />;
+  return <CourseLink course={course} />;
 }
 
 function CourseLink({ course }: { course: Course }) {
@@ -58,10 +64,9 @@ function CourseLink({ course }: { course: Course }) {
   );
 }
 
-function PlannedCourse({ course }: { course: Course }) {
-  const { t } = useTranslation();
+function LockedCourse({ course, note }: { course: Course; note: string }) {
   return (
-    <span className={styles.course} data-planned="" aria-disabled="true">
+    <span className={styles.course} data-locked="" aria-disabled="true">
       <span className={styles.courseIcon} aria-hidden="true">
         <Lock size={18} />
       </span>
@@ -69,7 +74,7 @@ function PlannedCourse({ course }: { course: Course }) {
         <span className={styles.courseTitle}>
           {course.number}. {course.title}
         </span>
-        <span className={styles.courseMeta}>{t('sidebar.comingSoon')}</span>
+        <span className={styles.courseMeta}>{note}</span>
       </span>
     </span>
   );

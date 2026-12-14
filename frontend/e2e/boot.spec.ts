@@ -7,12 +7,12 @@ const DIST_INDEX = pathToFileURL(path.resolve('dist', 'index.html')).href;
 test('a normal start shows none of the fallback texts, even after 9 seconds', async ({ page }) => {
   test.slow();
   await page.goto('/en');
-  await page.getByRole('heading', { level: 1 }).first().waitFor();
+  await page.getByRole('heading', { level: 1 }).first().waitFor({ state: 'attached' });
   await page.waitForTimeout(9000);
   await expect(page.getByText('needs a web server')).toHaveCount(0);
   await expect(page.getByText("couldn't start")).toHaveCount(0);
   await expect(page.getByText('Still loading')).toHaveCount(0);
-  await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible();
+  await expect(page.getByRole('region', { name: 'World map' })).toBeVisible();
 });
 
 test('opening dist/index.html directly explains that a web server is needed', async ({ page }) => {

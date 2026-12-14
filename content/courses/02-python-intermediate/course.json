@@ -3,6 +3,7 @@
   "number": 2,
   "biome": "forest",
   "mapHeight": 3100,
+  "requires": ["python-basics"],
   "world": { "x": 820, "y": 820, "r": 230 },
   "groups": [
     {

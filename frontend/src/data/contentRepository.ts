@@ -3,10 +3,7 @@ import type { Catalog, LessonContent } from '../domain/types';
 
 export interface ContentRepository {
   getCatalog(locale: Locale): Promise<Catalog>;
-  getCourseIntro(
-    courseId: string,
-    locale: Locale,
-  ): Promise<{ body: string; isFallback: boolean }>;
+  getCourseIntro(courseId: string, locale: Locale): Promise<{ body: string; isFallback: boolean }>;
   getLesson(courseId: string, slug: string, locale: Locale): Promise<LessonContent>;
   /** 0–100 per locale: share of course + lesson files translated. */
   getCoverage(): Promise<Record<Locale, number>>;

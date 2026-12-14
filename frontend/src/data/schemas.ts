@@ -22,6 +22,8 @@ export const courseMetaSchema = z.strictObject({
     y: z.number().check(z.minimum(0), z.maximum(WORLD_HEIGHT)),
     r: z.number().check(z.minimum(80), z.maximum(600)),
   }),
+  /** Ids of earlier courses that must be completed before this one opens. */
+  requires: z._default(z.array(kebab), []),
   /** Headings in the course's table of contents. Lessons are listed by slug; the boss is never in a group. */
   groups: z.optional(
     z.array(

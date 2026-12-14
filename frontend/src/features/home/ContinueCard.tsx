@@ -33,10 +33,7 @@ export function ContinueCard({ courseId }: { courseId?: string }) {
         <p className={styles.doneText}>
           {t(courseId ? 'home.continue.courseDoneText' : 'home.continue.doneText')}
         </p>
-        <ButtonLink
-          to={courseId ? `/${locale}` : `/${locale}/profile`}
-          className={styles.action}
-        >
+        <ButtonLink to={courseId ? `/${locale}` : `/${locale}/profile`} className={styles.action}>
           {t(courseId ? 'home.continue.toWorld' : 'home.continue.viewProfile')}
         </ButtonLink>
       </section>

@@ -13,7 +13,8 @@ import { useLessonScroll } from '@/features/lesson/useLessonScroll';
 import type { QuizResult } from '@/features/lesson/quiz/quizMachine';
 import { quizOutcome, type QuizOutcome } from '@/domain/progress';
 import { CompletionCard } from '@/features/progress/CompletionCard';
-import { useLessonProgress, useProgressActions } from '@/features/progress/hooks';
+import { CourseLockNotice } from '@/features/progress/CourseLockNotice';
+import { useCourseLock, useLessonProgress, useProgressActions } from '@/features/progress/hooks';
 import { StatusBadge } from '@/features/progress/StatusBadge';
 import { useDocumentTitleText } from '@/i18n/useDocumentTitle';
 import { FallbackNotice } from '@/pages/FallbackNotice';
@@ -34,6 +35,7 @@ export function LessonPage() {
   const contentRef = useRef<HTMLDivElement>(null);
   const progress = useLessonProgress(lesson.id);
   const { recordQuiz } = useProgressActions();
+  const missing = useCourseLock(lesson.courseId);
   useDocumentTitleText(lesson.title);
   useLessonScroll(`${locale}/${courseId}/${lessonSlug}`);
 
@@ -76,22 +78,30 @@ export function LessonPage() {
           {lesson.isFallback && <FallbackNotice />}
         </div>
       </header>
-      <div className={styles.toc}>
-        <Toc contentRef={contentRef} contentKey={`${locale}/${lesson.id}`} />
-      </div>
-      <Panel className={styles.content}>
-        <div ref={contentRef}>
-          <Suspense fallback={<MarkdownSkeleton />}>
-            <MarkdownContent
-              body={lesson.body}
-              lang={lesson.isFallback ? 'en' : undefined}
-              onQuizFinish={handleQuizFinish}
-            />
-          </Suspense>
+      {missing.length > 0 ? (
+        <div className={styles.content}>
+          <CourseLockNotice missing={missing} />
         </div>
-      </Panel>
-      <CompletionCard lesson={lesson} />
-      <LessonNav locale={locale} previous={previous} next={next} />
+      ) : (
+        <>
+          <div className={styles.toc}>
+            <Toc contentRef={contentRef} contentKey={`${locale}/${lesson.id}`} />
+          </div>
+          <Panel className={styles.content}>
+            <div ref={contentRef}>
+              <Suspense fallback={<MarkdownSkeleton />}>
+                <MarkdownContent
+                  body={lesson.body}
+                  lang={lesson.isFallback ? 'en' : undefined}
+                  onQuizFinish={handleQuizFinish}
+                />
+              </Suspense>
+            </div>
+          </Panel>
+          <CompletionCard lesson={lesson} />
+          <LessonNav locale={locale} previous={previous} next={next} />
+        </>
+      )}
     </div>
   );
 }

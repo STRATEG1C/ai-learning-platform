@@ -21,7 +21,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
       await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
       if (drawer) await page.setViewportSize({ width: 800, height: 900 });
       await page.goto(path);
-      await page.getByRole('heading', { level: 1 }).first().waitFor();
+      await page.getByRole('heading', { level: 1 }).first().waitFor({ state: 'attached' });
       if (drawer) {
         await page.getByRole('button', { name: 'Open the course menu' }).click();
         await page.getByRole('dialog', { name: 'Courses' }).getByRole('link').first().waitFor();
