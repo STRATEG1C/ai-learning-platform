@@ -75,6 +75,7 @@ describe('quiz celebration', () => {
 describe('boss celebration', () => {
   it('fires a big burst when the boss level is completed', async () => {
     const user = userEvent.setup();
+    seedProgress({ quiz: { '2.01': perfect } });
     renderApp('/en/mysql-basics/boss', repository());
     await user.click(await screen.findByRole('button', { name: /Complete boss level/ }));
     expect(celebrate).toHaveBeenCalledWith({ origin: { x: 10, y: 20 }, intensity: 'big' });

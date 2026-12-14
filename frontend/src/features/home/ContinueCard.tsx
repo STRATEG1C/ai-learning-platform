@@ -10,37 +10,30 @@ import { useCurrentLesson, useLessonProgress, useLessonStatuses } from '@/featur
 import { StatusBadge } from '@/features/progress/StatusBadge';
 import styles from './ContinueCard.module.css';
 
-/**
- * Leads to the current lesson, or celebrates when every lesson is completed. With `courseId` it
- * looks at that course only.
- */
-export function ContinueCard({ courseId }: { courseId?: string }) {
+/** Leads to the current lesson, or celebrates when every lesson is completed. */
+export function ContinueCard() {
   const { t } = useTranslation();
   const locale = useContentLocale();
   const { lessons } = useCatalog();
-  const current = useCurrentLesson(courseId);
+  const current = useCurrentLesson();
   const statuses = useLessonStatuses();
-  const scope = courseId ? lessons.filter((l) => l.courseId === courseId) : lessons;
 
   if (!current) {
-    if (scope.length === 0) return null;
+    if (lessons.length === 0) return null;
     return (
       <section className={styles.card} aria-labelledby="continue-title" data-state="done">
         <h2 id="continue-title" className={styles.doneTitle}>
-          <PartyPopper size={24} aria-hidden="true" />{' '}
-          {t(courseId ? 'home.continue.courseDoneTitle' : 'home.continue.doneTitle')}
+          <PartyPopper size={24} aria-hidden="true" /> {t('home.continue.doneTitle')}
         </h2>
-        <p className={styles.doneText}>
-          {t(courseId ? 'home.continue.courseDoneText' : 'home.continue.doneText')}
-        </p>
-        <ButtonLink to={courseId ? `/${locale}` : `/${locale}/profile`} className={styles.action}>
-          {t(courseId ? 'home.continue.toWorld' : 'home.continue.viewProfile')}
+        <p className={styles.doneText}>{t('home.continue.doneText')}</p>
+        <ButtonLink to={`/${locale}/profile`} className={styles.action}>
+          {t('home.continue.viewProfile')}
         </ButtonLink>
       </section>
     );
   }
 
-  const started = scope.some((lesson) => statuses.get(lesson.id) !== 'new');
+  const started = lessons.some((lesson) => statuses.get(lesson.id) !== 'new');
   return (
     <section
       className={styles.card}

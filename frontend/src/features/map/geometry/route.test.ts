@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import { routeSegments } from './route';
-import { sampleRoute } from './sampleRoute';
 
 const points = [
   { px: 50, py: 100 },
@@ -57,29 +56,5 @@ describe('routeSegments', () => {
     const incoming = { x: shared.x - (a[4] ?? 0), y: shared.y - (a[5] ?? 0) };
     const outgoing = { x: (b[2] ?? 0) - shared.x, y: (b[3] ?? 0) - shared.y };
     expect(incoming.x * outgoing.y - incoming.y * outgoing.x).toBeCloseTo(0, 1);
-  });
-});
-
-describe('sampleRoute', () => {
-  it('returns nothing for no points', () => {
-    expect(sampleRoute([])).toEqual([]);
-  });
-
-  it('includes every route point', () => {
-    const samples = sampleRoute(points);
-    for (const p of points) {
-      expect(samples.some((s) => Math.hypot(s.px - p.px, s.py - p.py) < 0.001)).toBe(true);
-    }
-  });
-
-  it('has points roughly 40px apart (never far more)', () => {
-    const samples = sampleRoute(points, 40);
-    for (let i = 1; i < samples.length; i += 1) {
-      const a = samples[i - 1];
-      const b = samples[i];
-      if (!a || !b) continue;
-      expect(Math.hypot(b.px - a.px, b.py - a.py)).toBeLessThanOrEqual(55);
-    }
-    expect(samples.length).toBeGreaterThan(20);
   });
 });

@@ -9,7 +9,7 @@ import { useCourseProgress } from '@/features/progress/hooks';
 import styles from './CourseBanner.module.css';
 
 /** The signboard at the top of a region: number, icon, title, progress and a link to the course. */
-export function CourseBanner({ course, withLink = true }: { course: Course; withLink?: boolean }) {
+export function CourseBanner({ course }: { course: Course }) {
   const { t } = useTranslation();
   const locale = useContentLocale();
   const { completed, total } = useCourseProgress(course.id);
@@ -40,11 +40,9 @@ export function CourseBanner({ course, withLink = true }: { course: Course; with
           {t('list.courseCount', { completed, total })}
         </span>
       </div>
-      {withLink && (
-        <Link to={`/${locale}/${course.id}`} className={styles.link} aria-describedby={titleId}>
-          {t('list.openCourse')}
-        </Link>
-      )}
+      <Link to={`/${locale}/${course.id}`} className={styles.link} aria-describedby={titleId}>
+        {t('list.openCourse')}
+      </Link>
     </div>
   );
 }

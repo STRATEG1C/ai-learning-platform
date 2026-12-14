@@ -43,12 +43,8 @@ export const lessonMetaSchema = z
     type: z.enum(['lesson', 'boss']),
     xp: z.int(),
     durationMin: z.int().check(z.minimum(5), z.maximum(180)),
-    map: z.optional(
-      z.strictObject({
-        x: z.number().check(z.minimum(0), z.maximum(1000)),
-        y: z.number().check(z.minimum(0)),
-      }),
-    ),
+    /** Extra material: always open, and the lessons after it don't wait for it. Not for a boss. */
+    optional: z._default(z.boolean(), false),
     status: z._default(z.enum(['draft', 'ready']), 'ready'),
   })
   .check(

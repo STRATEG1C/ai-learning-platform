@@ -120,7 +120,12 @@
     },
     "boss": "Boss",
     "externalLink": "(opens in a new tab)",
-    "anchor": "Link to this section"
+    "anchor": "Link to this section",
+    "locked": {
+      "title": "This lesson is locked",
+      "text": "Complete {{lesson}} to open it.",
+      "goTo": "Go to {{lesson}}"
+    }
   },
   "xp": {
     "amount": "{{xp}} XP",
@@ -169,7 +174,8 @@
     "new": "Not started",
     "inProgress": "In progress",
     "inProgressScore": "In progress · {{correct}}/{{total}}",
-    "completed": "Completed"
+    "completed": "Completed",
+    "locked": "Locked"
   },
   "progress": {
     "courseCompleted": "{{completed}} / {{total}} completed",
@@ -211,10 +217,7 @@
       "continue": "Continue",
       "doneTitle": "You completed every course! 🎉",
       "doneText": "Every lesson is done. Take a look at everything you achieved.",
-      "viewProfile": "See your profile",
-      "courseDoneTitle": "You completed this course! 🎉",
-      "courseDoneText": "Every lesson here is done. Pick your next course on the world map.",
-      "toWorld": "Choose the next course"
+      "viewProfile": "See your profile"
     }
   },
   "map": {
@@ -251,15 +254,18 @@
     "close": "Close the course menu",
     "collapse": "Collapse the sidebar",
     "expand": "Expand the sidebar",
-    "locked": "Complete {{courses}} first"
+    "locked": "Complete {{courses}} first",
+    "facts": "{{minutes}} min · {{xp}} XP",
+    "optional": "Optional"
   },
   "course": {
-    "about": "About this course",
     "locked": {
       "title": "This course is locked",
       "text": "Complete {{courses}} to unlock it.",
       "goTo": "Go to {{course}}"
-    }
+    },
+    "moreDetails": "More details",
+    "lessDetails": "Fewer details"
   },
   "world": {
     "title": "World map",

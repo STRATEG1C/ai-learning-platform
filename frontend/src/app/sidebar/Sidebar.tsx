@@ -10,6 +10,7 @@ import { CourseToc } from './CourseToc';
 import { DRAWER_ID, useDrawer } from './drawerStore';
 import styles from './Sidebar.module.css';
 import { useOpenCourse } from './useOpenCourse';
+import { useVisibleTop } from './useVisibleTop';
 
 /** A column from 1024px up, a drawer below. Only one is rendered, so no link appears twice. */
 export function Sidebar() {
@@ -37,13 +38,15 @@ function DesktopSidebar() {
   const collapsed = useSettingsStore((state) => state.sidebarCollapsed);
   const setCollapsed = useSettingsStore((state) => state.setSidebarCollapsed);
   const Icon = collapsed ? PanelLeftOpen : PanelLeftClose;
+  const stickyRef = useRef<HTMLDivElement>(null);
+  useVisibleTop(stickyRef);
   return (
     <aside
       className={styles.sidebar}
       data-collapsed={collapsed || undefined}
       aria-label={t('sidebar.label')}
     >
-      <div className={styles.sticky} data-sidebar-scroll="">
+      <div ref={stickyRef} className={styles.sticky} data-sidebar-scroll="">
         <div className={styles.toolbar}>
           <button
             type="button"

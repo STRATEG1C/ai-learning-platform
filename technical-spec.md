@@ -123,8 +123,7 @@ Group titles are translatable, so they live in the course's locale files, in a `
   "order": 3,
   "type": "lesson",
   "xp": 50,
-  "durationMin": 35,
-  "map": { "x": 620, "y": 380 }
+  "durationMin": 35
 }
 ```
 
@@ -136,7 +135,7 @@ Group titles are translatable, so they live in the course's locale files, in a `
 | `type` | enum | `lesson` \| `boss` |
 | `xp` | int | lesson: 30–80, boss: 150–300 |
 | `durationMin` | int | Estimated minutes |
-| `map` | `{x, y}` (optional) | Position inside the course's map area: x 0–1000, y 0–`mapHeight`. If it's missing, a zigzag layout is generated automatically (§4.3.4). |
+| `optional` | bool (optional) | Default `false`. Extra material: always open, and the lessons after it don't wait for it (§4.6.1). Not for a boss level. Positions on the map are always computed (§4.3.4). |
 | `status` | enum (optional) | `draft` \| `ready`, default `ready`. `draft` marks placeholder content; the content check lists drafts. Not shown to learners. |
 
 ### 3.4 Locale Markdown file
@@ -231,7 +230,7 @@ A lesson has at most one `quiz` block. Translators translate `question`, `option
 |---|---|
 | `/` | Redirect to `/:lang`, using the detected locale (§6.3) |
 | `/:lang` | **Home**: overall progress, the Continue card and the **world map** of all courses |
-| `/:lang/:courseId` | **Course page**: header, Continue card for this course, intro, and the course map |
+| `/:lang/:courseId` | **Course page**: progress row, header with the summary and "More details", and the course map |
 | `/:lang/:courseId/:lessonSlug` | **Lesson page** |
 | `/:lang/profile` | Stats: XP, level, progress per course, completed boss levels |
 | `/:lang/settings` | Language, theme, reset progress |
@@ -256,26 +255,27 @@ A lesson has at most one `quiz` block. Translators translate `question`, `option
 #### 4.2.1 Locked courses
 - A course with `requires` (§3.2) is locked while any required course isn't completed. A required course without lessons (planned) never counts as completed.
 - Locked courses are not links in the course list or on the world map, and show what to complete first.
-- Its URL still works: the course page shows the header, a "This course is locked" notice with a link to the first course to complete, and "About this course", but no Continue card and no map. A lesson URL shows the lesson header and the same notice instead of the lesson. The sidebar shows the course list, not its table of contents.
+- Its URL still works: the course page shows the progress row, the header (with "More details") and a "This course is locked" notice with a link to the first course to complete, but no map. A lesson URL shows the lesson header and the same notice instead of the lesson. The sidebar shows the course list, not its table of contents.
 - Progress is never blocked by a lock: the current lesson is always in an open course, because courses only require earlier ones.
 
 ### 4.3 Course map
 
 #### 4.3.1 Layout
-- The course page (`/:lang/:courseId`) shows the map of that one course. (The component can also stack several courses, which is how its tests use it.)
+- **Course page (`/:lang/:courseId`):** the course progress ("5 / 27 completed") as one full-width row at the top, the text followed by the bar, like the home page. Then the header, plain on the page background: biome icon, title (`h1`), the short summary and a **"More details"** button (`aria-expanded`, `aria-controls`) that shows or hides the course intro (§3.3) below it; its label turns into "Fewer details". Then the map of that one course, as wide as the main area, without a course banner (the header already has the title and the progress row): its road starts at `y = 140`, which leaves room for the "You are here" pin.
+- The map component can also stack several courses, which is how its tests use it. (The component can also stack several courses, which is how its tests use it.)
 - Map coordinates use **map units**: x from 0 to 1000, and y from 0 to the course's `mapHeight`. When several courses are shown, they are stacked from top to bottom in order, so the total height is the sum of their `mapHeight`s.
 - **Two layers, one coordinate system:**
   - **Art layer:** one `aria-hidden` SVG with the biome backgrounds, decorations and the route.
   - **Interactive layer:** HTML on top of the SVG, with the course banners and lesson nodes.
-  - Both are drawn in **pixels**, from the same projection: `project({x, y}) → {px, py}`, with `sx = containerWidth / 1000` and `sy = max(sx, 0.55)`. On narrow screens, the map keeps its full width and stretches vertically, so nodes don't crowd together. All geometry (route, decorations) is computed in pixel space with this projection, so nothing is distorted.
+  - Both are drawn in **pixels**, from the same projection: `project({x, y}) → {px, py}`, with `sx = containerWidth / 1000` and `sy = min(max(sx, 0.55), 0.8)`. The upper cap keeps a full-width map on a wide screen from growing too tall. On narrow screens, the map keeps its full width and stretches vertically, so nodes don't crowd together. All geometry (route, decorations) is computed in pixel space with this projection, so nothing is distorted.
   - Nodes, banners and tooltips have **fixed pixel sizes**, independent of the scale: lesson nodes 52px and boss nodes 68px; at least 44px on phones.
-- The map is never wider than its container (no horizontal scroll). On desktop the container is at most ~880px wide and centered.
+- The map fills the width of the main area and is never wider than it (no horizontal scroll).
 - **Course regions:** each region has a biome background (§7.3) with a soft wavy top edge that blends into the region above, plus decorations.
-- **Course banner** (HTML): the number badge, biome icon, title and "3 / 4" progress (plus a link to the course page when several courses are shown). It sits in the top 140 units of each region, which are reserved for it. Nodes are placed only between `y = 220` (leaving room for the "You are here" pin under the banner) and `y = mapHeight − 80`, and node x values are kept between 80 and 920.
+- **Course banner** (HTML): the number badge, biome icon, title and "3 / 4" progress (plus a link to the course page when several courses are shown). It sits in the top 140 units of each region, which are reserved for it. Nodes are placed only between `y = 220` (leaving room for the "You are here" pin under the banner) and `y = mapHeight − 160`.
 - **DOM order and semantics:** the interactive layer is an `<ol>` of courses. Each item has its banner (an `h3`, under a visually hidden `h2` "Course map") followed by an `<ol>` of that course's nodes, in lesson order. Screen readers get a proper list, and Tab follows lesson order.
 
 #### 4.3.2 Route
-- A single path joins all lessons in catalog order, **across courses**, with a smooth curve (Catmull-Rom converted to cubic Bézier).
+- A single path joins all lessons in catalog order, **across courses**. Inside a course it follows the road of §4.3.4; between courses it is a smooth curve (Catmull-Rom converted to cubic Bézier).
 - The route is split into segments:
   - between completed lessons: solid line in the accent color
   - everything else: **dashed** (`stroke-dasharray`), muted color
@@ -290,7 +290,7 @@ A lesson has at most one `quiz` block. Translators translate `question`, `option
 | current (any state except `completed`) | + pulsing ring + player avatar marker ("you are here") |
 | boss (any state) | Larger, castle/flag icon |
 
-Every node is clickable; nothing is locked.
+A **locked** lesson (§4.6.1) is not a link or button: its node shows a lock on a dashed outline, and its name ends with ", Locked". Every other node is clickable.
 
 - **Caption:** under every node, a small label with the lesson **title** (in the content locale), at most two lines; longer titles end with "…". The full title is in the tooltip or card. The caption always stays inside the map's width: near the left or right edge it shifts inward instead of being cut off.
 
@@ -300,13 +300,13 @@ Every node is clickable; nothing is locked.
 - A floating **"You are here"** button appears when the current node is scrolled out of view, and scrolls back to it.
 
 #### 4.3.4 Automatic layout
-If a lesson has no `map` field, place it with a zigzag: x alternates between 250 and 750 with small deterministic variations (seeded by the lesson ID, so the map never jumps between renders), and y is spread evenly between `220` and `mapHeight − 160` (the extra room keeps the last node's two-line caption clear of the next course's banner). Lessons that **do** have a `map` field keep their position, clamped to the allowed area. The content check warns when `map.y < 220`, `map.y > mapHeight − 80`, or `map.x` is outside 80–920. This lives in a pure function, `computeLayout(courses, lessons) → Map<lessonId, {x, y}>` (absolute coordinates), and has unit tests.
+Positions are always computed; lessons have no position in their content. Each course gets a **serpentine road**: horizontal runs between x = 170 and x = 830, from `y = 220` down to `mapHeight − 160`, one run for about every 4 lessons (at least 2 runs). Runs bow gently up and down, and each turn is rounded: a quarter circle, a short straight part and another quarter circle (radius up to 165 units, never more than half the gap between runs). The lessons sit at **equal distances along the road**, so most of them are on the runs, not on the turns. A single lesson sits at (500, 220). This lives in a pure function, `computeLayout(courses, lessons) → { positions, regions, legs }` (absolute coordinates; `legs` are the road points between consecutive lessons, which the route draws), with unit tests. Everything is deterministic, so the map never jumps between renders.
 
 ### 4.4 Sidebar
 
 - **What it shows follows the URL:** under `/:lang/:courseId/*` (an available course that is not locked) it is that course's **table of contents**; on every other page (home, profile, settings, 404) it is the **course list**. Nothing about it is stored except the collapsed state.
 - **Course list:** every course in order: biome icon, "1. Python Basics", "x / y lessons" and a small progress bar. Planned and locked courses are muted, with a lock and "Coming soon" or "Complete … first", and are not links.
-- **Table of contents:** "← All courses" (to `/:lang`), the course title (`h2`), a "Course map" item (to `/:lang/:courseId`), then the group headings (`h3`, not links) with their lessons, and the boss last. Without `groups`, the lessons are one flat list. Each lesson item shows the ID, title and a status icon (the status is read out); the open page has `aria-current="page"`, and the sidebar scrolls itself (never the page) to keep it in view.
+- **Table of contents:** "← All courses" (to `/:lang`), the course title (`h2`), a "Course map" item (to `/:lang/:courseId`), then the group headings (`h3`, not links) with their lessons, and the boss last. Without `groups`, the lessons are one flat list. Each lesson item shows the ID, the title and, under it, the duration and XP ("45 min · 50 XP", with an "Optional" tag for optional lessons), and a status icon (the status is read out). A locked lesson is not a link: it shows a lock icon (read out as "Locked"); the open page has `aria-current="page"`, and the sidebar scrolls itself (never the page) to keep it in view.
 - **From 1024px:** a column on the left, sticky under the header and scrolling on its own. A button collapses it to a thin rail and back; the choice is saved in the settings store (`sidebarCollapsed`).
 - **Below 1024px:** a modal drawer (native `<dialog>`) from the left, opened by a button in the header. It closes with its close button, Escape, a click on the backdrop, or by navigating.
 
@@ -323,12 +323,12 @@ If a lesson has no `map` field, place it with a zigzag: x alternates between 250
   - Options are shown in a shuffled order, which stays the same during one attempt. The stored `answer` index refers to the original order.
   - After the user picks an answer, show whether it's correct and the explanation.
   - The quiz can be retaken as often as the learner likes. Every finished attempt replaces the saved result (§4.6), and the results card says what changed (XP up or down, completed or not).
-- **Footer:** a completion card (see §4.6: lessons are completed by passing their quiz; boss levels have a "Complete" button), then Previous / Next links within the course (no Previous on its first lesson, no Next after its last). Previous / Next are always links.
+- **Footer:** a completion card (see §4.6: lessons are completed by passing their quiz; boss levels have a "Complete" button), then Previous / Next links within the course (no Previous on its first lesson, no Next after its last). Previous is always a link. Next is a link unless that lesson is locked (§4.6.1): then it is a muted card with a lock and "Locked".
 - Code blocks have a copy button with an "Copied!" confirmation for screen readers.
 
 ### 4.6 Progress and XP
 
-Every lesson is **open from the start**. Nothing is locked. Learners collect XP by passing quizzes, in any order.
+Learners collect XP by passing quizzes. Inside a course, lessons open one after another (§4.6.1).
 
 ```ts
 interface ProgressState {
@@ -344,7 +344,7 @@ interface ProgressState {
 - **Lesson status** (`new` | `in-progress` | `completed`):
   - regular lesson: `new` with no attempt, `in-progress` when the latest attempt isn't perfect, `completed` when it is. A worse retry can turn a completed lesson back into `in-progress`.
   - boss level: `completed` once its "Complete" button was pressed (no undo), otherwise `new`.
-- **Current lesson** ("you are here"): the first lesson in catalog order that isn't `completed`. When everything is done, there's none.
+- **Current lesson** ("you are here"): the first lesson in catalog order that isn't `optional` and isn't `completed`; once all of those are done, the first optional one left. When everything is done, there's none.
 - **XP follows the latest result:**
   - regular lesson: `round(meta.xp × correct / total)` of the latest attempt, so a perfect quiz gives the full `meta.xp` and partial scores give partial XP. XP **can go down** after a worse retry.
   - boss level: `meta.xp` when completed.
@@ -356,6 +356,13 @@ interface ProgressState {
 - **Reset progress** (settings) asks for confirmation first and clears progress only, not settings.
 - **Storage:** localStorage key `pj-progress`, validated with zod when loaded. Invalid data is ignored (progress starts empty) and a warning is logged. Changes made in another browser tab are picked up.
 - All rules live in `src/domain/progress.ts` as **pure functions**. The zustand store only calls them.
+
+#### 4.6.1 Lesson locks
+- Inside a course, a lesson is **locked** until the nearest required lesson before it is `completed` (`lessonLocks`). The first lesson of a course is never locked by this rule; locks never cross courses (that's `requires`, §4.2.1).
+- **Optional** lessons (`optional` in `meta.json`, §3.2) are never locked, and the lessons after them don't wait for them: they wait for the required lesson before the optional one. Optional lessons still count in the course progress.
+- A lesson that already has progress (a saved attempt) stays open, even if a retry turned the lesson before it back into `in-progress`.
+- A locked lesson is shown, but can't be opened from the map, the sidebar or Next. Its URL still works: the page shows the lesson header and a "This lesson is locked" notice, "Complete 1.05 Numbers to open it.", with a link to that lesson, instead of the content.
+- The current lesson is never locked: it is the first required lesson that isn't completed.
 
 ### 4.7 Profile page
 - **Level card:** a large level badge (a shield shape with the level number), total XP, and a progress bar to the next level ("50 XP to level 4").
@@ -440,7 +447,7 @@ interface CourseGroup {
 interface LessonMeta {
   id: LessonId; slug: string; courseId: string; order: number;
   type: 'lesson' | 'boss'; xp: number; durationMin: number;
-  map?: { x: number; y: number };
+  optional: boolean;                   // extra material: never locked, never waited for
   title: string; summary: string; isFallback: boolean;
 }
 
@@ -559,7 +566,7 @@ A Node script (run with `tsx`) that reuses the zod schemas from `src/data/schema
 - the folder prefix doesn't match `number` / `order`
 - an invalid `quiz` block (YAML or schema), or more than one quiz block
 - a regular lesson without a quiz block, or a boss level with one
-- a `map` coordinate outside the course bounds
+- an `optional` boss level
 - a locale file with an unsupported locale code
 - `requires` (§3.2): an unknown course, a course that doesn't come before this one, or the same course twice
 - groups (§3.2): a regular lesson in no group or in two, an unknown lesson slug, the boss in a group, a duplicate group id, a group without an English title, a title for an unknown group, or group titles without `groups` in `course.json`

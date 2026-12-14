@@ -1,4 +1,4 @@
-import { ArrowLeft, Castle, Map as MapIcon } from 'lucide-react';
+import { ArrowLeft, Castle, Lock, Map as MapIcon } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, NavLink, useLocation, useParams } from 'react-router';
@@ -6,7 +6,8 @@ import { useCatalog } from '@/data/hooks';
 import type { Course, LessonMeta } from '@/domain/types';
 import { BIOME_ICONS } from '@/features/lesson/biomeIcons';
 import { biomeStyle } from '@/features/lesson/biomeStyle';
-import { useLessonProgress } from '@/features/progress/hooks';
+import { VisuallyHidden } from '@/components/VisuallyHidden';
+import { useLessonLock, useLessonProgress } from '@/features/progress/hooks';
 import { StatusIcon } from '@/features/progress/StatusIcon';
 import styles from './SidebarNav.module.css';
 
@@ -85,22 +86,51 @@ export function CourseToc({ course }: { course: Course }) {
   );
 }
 
+/** A lesson in the table of contents: ID, title, time and XP, and its status (or a lock). */
 function LessonItem({ lesson }: { lesson: LessonMeta }) {
   const { t } = useTranslation();
   const { lang } = useParams();
   const { status } = useLessonProgress(lesson.id);
+  const before = useLessonLock(lesson.id);
   const isBoss = lesson.type === 'boss';
+  const body = (
+    <>
+      <span className={styles.itemId}>{isBoss ? t('lesson.boss') : lesson.id}</span>
+      <span className={styles.itemText}>
+        <span className={styles.itemTitle}>
+          {isBoss && <Castle size={14} aria-hidden="true" className={styles.bossIcon} />}
+          {lesson.title}
+        </span>
+        <span className={styles.itemFacts}>
+          {lesson.optional && <span className={styles.optional}>{t('sidebar.optional')}</span>}
+          {t('sidebar.facts', { minutes: lesson.durationMin, xp: lesson.xp })}
+        </span>
+      </span>
+    </>
+  );
+  if (before) {
+    return (
+      <span
+        className={styles.item}
+        data-boss={isBoss || undefined}
+        data-locked=""
+        aria-disabled="true"
+      >
+        {body}
+        <span className={styles.lock}>
+          <Lock size={14} aria-hidden="true" />
+          <VisuallyHidden>{t('status.locked')}</VisuallyHidden>
+        </span>
+      </span>
+    );
+  }
   return (
     <NavLink
       to={`/${lang}/${lesson.courseId}/${lesson.slug}`}
       className={styles.item}
       data-boss={isBoss || undefined}
     >
-      <span className={styles.itemId}>{isBoss ? t('lesson.boss') : lesson.id}</span>
-      <span className={styles.itemTitle}>
-        {isBoss && <Castle size={14} aria-hidden="true" className={styles.bossIcon} />}
-        {lesson.title}
-      </span>
+      {body}
       <StatusIcon status={status} />
     </NavLink>
   );

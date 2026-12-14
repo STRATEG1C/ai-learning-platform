@@ -1,7 +1,8 @@
-.progress {
+.line {
   display: grid;
-  gap: var(--space-2);
-  max-inline-size: 28rem;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: center;
 }
 
 .text {

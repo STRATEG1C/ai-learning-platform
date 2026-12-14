@@ -9,8 +9,7 @@ import { bannerKeepOutPx } from './geometry/bannerHeight';
 import { placeDecorations } from './geometry/decorations';
 import { computeLayout } from './geometry/layout';
 import { createProjection, type PixelPoint } from './geometry/projection';
-import { routeSegments } from './geometry/route';
-import { sampleRoute } from './geometry/sampleRoute';
+import { catmullRomPieces, pieceCommand } from './geometry/route';
 
 export interface MapNodeModel {
   lesson: LessonMeta;
@@ -45,8 +44,12 @@ export function useMapModel(
   courses: Course[],
   lessons: LessonMeta[],
   width: number | null,
+  banners = true,
 ): MapModel | null {
-  const layout = useMemo(() => computeLayout(courses, lessons), [courses, lessons]);
+  const layout = useMemo(
+    () => computeLayout(courses, lessons, { banners }),
+    [courses, lessons, banners],
+  );
   const withSummary = useMediaQuery(DESKTOP_QUERY);
   return useMemo(() => {
     if (width === null) return null;
@@ -69,10 +72,13 @@ export function useMapModel(
     });
 
     const route = regions.flatMap((region) => region.nodes);
-    const routePoints: PixelPoint[] = route.map(({ px, py }) => ({ px, py }));
-    const avoid = [...routePoints, ...sampleRoute(routePoints)];
+    const legs = layout.legs.map((leg) => leg.map((point) => projection.project(point)));
+    // Every few points of the road is enough to keep decorations off it.
+    const avoid = legs.flatMap((leg) => leg.filter((_, i) => i % 4 === 0));
     // The banner has a fixed pixel size, so measure it in pixels, not in map units.
-    const bannerPx = Math.max(MAP_BANNER_HEIGHT * projection.sy, bannerKeepOutPx({ withSummary }));
+    const bannerPx = banners
+      ? Math.max(MAP_BANNER_HEIGHT * projection.sy, bannerKeepOutPx({ withSummary }))
+      : 0;
 
     const art = regions.map((region): ArtRegion => ({
       courseId: region.course.id,
@@ -94,7 +100,15 @@ export function useMapModel(
       regions,
       art,
       route,
-      segments: routeSegments(routePoints),
+      segments: legs.map(smoothPath),
     };
-  }, [layout, courses, lessons, width, withSummary]);
+  }, [layout, courses, lessons, width, withSummary, banners]);
+}
+
+/** A smooth SVG path through the points. */
+function smoothPath(points: PixelPoint[]): string {
+  const [first] = points;
+  if (!first) return '';
+  const curves = catmullRomPieces(points).map(pieceCommand).join(' ');
+  return `M ${first.px.toFixed(2)} ${first.py.toFixed(2)} ${curves}`;
 }

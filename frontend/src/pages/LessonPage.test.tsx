@@ -1,7 +1,8 @@
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { makeFixtureRepository } from '@/test/fixtureContent';
 import { renderApp } from '@/test/renderWithProviders';
+import { seedProgress } from '@/test/seedProgress';
 
 const BODY = `## 🎯 Goal
 
@@ -37,6 +38,7 @@ describe('LessonPage', () => {
   });
 
   it('links to the previous lesson and stops at the end of the course', async () => {
+    seedProgress({ quiz: { '1.01': { correct: 3, total: 3 } } });
     renderApp('/en/python-basics/variables');
     const nav = await screen.findByRole('navigation', { name: 'Lesson navigation' });
     expect(within(nav).getByRole('link', { name: /Previous.*1\.01 Setup/ })).toHaveAttribute(
@@ -57,7 +59,31 @@ describe('LessonPage', () => {
     renderApp('/en/python-basics/setup');
     const nav = await screen.findByRole('navigation', { name: 'Lesson navigation' });
     expect(within(nav).queryByRole('link', { name: /Previous/ })).not.toBeInTheDocument();
+    expect(within(nav).queryByRole('link', { name: /Next/ })).not.toBeInTheDocument();
+    expect(
+      within(nav)
+        .getByText(/Variables/)
+        .closest('[aria-disabled="true"]'),
+    ).toHaveTextContent('Locked');
+  });
+
+  it('links to Next once the lesson is completed', async () => {
+    seedProgress({ quiz: { '1.01': { correct: 3, total: 3 } } });
+    renderApp('/en/python-basics/setup');
+    const nav = await screen.findByRole('navigation', { name: 'Lesson navigation' });
     expect(within(nav).getByRole('link', { name: /Next.*1\.02 Variables/ })).toBeInTheDocument();
+  });
+
+  it('shows what to complete first instead of a locked lesson', async () => {
+    renderApp('/en/python-basics/variables');
+    expect(await screen.findByRole('heading', { level: 1, name: 'Variables' })).toBeVisible();
+    const notice = screen.getByRole('region', { name: /locked/i });
+    expect(notice).toHaveTextContent('Complete 1.01 Setup to open it.');
+    expect(within(notice).getByRole('link', { name: 'Go to 1.01 Setup' })).toHaveAttribute(
+      'href',
+      '/en/python-basics/setup',
+    );
+    expect(screen.queryByText(/Variables body EN/)).not.toBeInTheDocument();
   });
 
   it('marks a boss level with the "Boss" label', async () => {
@@ -93,6 +119,7 @@ describe('LessonPage', () => {
   });
 
   it('marks English fallback text with lang="en" on a Ukrainian page', async () => {
+    seedProgress({ quiz: { '1.01': { correct: 3, total: 3 } } });
     renderApp('/uk/python-basics/variables');
     expect(await screen.findByRole('heading', { level: 1, name: 'Variables' })).toBeVisible();
     expect(screen.getByText('Variables body EN').closest('article')).toHaveAttribute('lang', 'en');
@@ -103,7 +130,10 @@ describe('LessonPage', () => {
     Element.prototype.scrollIntoView = scrollIntoView;
     renderApp('/en/python-basics/setup#details', makeFixtureRepository({ setupBody: BODY }));
     await screen.findByText('world');
-    expect(scrollIntoView).toHaveBeenCalled();
-    expect(scrollIntoView.mock.contexts[0]).toHaveProperty('id', 'details');
+    await waitFor(() =>
+      expect(scrollIntoView.mock.contexts.some((el) => (el as Element).id === 'details')).toBe(
+        true,
+      ),
+    );
   });
 });

@@ -1,8 +1,10 @@
 import { expect, test, type Page } from '@playwright/test';
+import { seedProgress, SOME_PROGRESS } from './helpers';
 
 const LESSON = '/en/python-basics/strings';
 
 async function openLesson(page: Page, width: number) {
+  await seedProgress(page, SOME_PROGRESS);
   await page.setViewportSize({ width, height: 800 });
   await page.goto(LESSON);
   await page.getByRole('heading', { level: 1 }).first().waitFor({ state: 'attached' });

@@ -16,11 +16,13 @@ export interface Projection {
 
 /** The smallest vertical scale. On narrow screens the map stretches instead of crowding. */
 export const MIN_SCALE_Y = 0.55;
+/** The largest vertical scale. A wide map gets wider, not much taller. */
+export const MAX_SCALE_Y = 0.8;
 
 /** Turns map units into pixels for a container of the given width (spec §4.3.1). */
 export function createProjection(containerWidth: number): Projection {
   const sx = containerWidth / MAP_WIDTH;
-  const sy = Math.max(sx, MIN_SCALE_Y);
+  const sy = Math.min(Math.max(sx, MIN_SCALE_Y), MAX_SCALE_Y);
   return {
     sx,
     sy,

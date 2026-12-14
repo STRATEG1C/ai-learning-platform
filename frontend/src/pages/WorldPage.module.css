@@ -10,11 +10,3 @@
   position: absolute;
   margin: 0;
 }
-
-/* One full-width row: the count, then the bar filling the rest. */
-.progress {
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: center;
-  gap: var(--space-4);
-  max-inline-size: none;
-}

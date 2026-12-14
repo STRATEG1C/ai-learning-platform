@@ -7,6 +7,7 @@ import {
   lessonStatus,
   quizChanged,
   lessonStatuses,
+  lessonLocks,
   lessonXp,
   courseProgress,
   missingRequirements,
@@ -89,6 +90,18 @@ export function useCourseProgress(courseId: string): { completed: number; total:
     const course = courses.find((s) => s.id === courseId);
     return course ? courseProgress(course, lessons, progress) : { completed: 0, total: 0 };
   }, [courses, lessons, progress, courseId]);
+}
+
+/** For each locked lesson, the lesson to complete first. */
+export function useLessonLocks(): Map<LessonId, LessonMeta> {
+  const { lessons } = useCatalog();
+  const progress = useProgressStore((state) => state.progress);
+  return useMemo(() => lessonLocks(lessons, progress), [lessons, progress]);
+}
+
+/** The lesson to complete before `id` opens, or null when it is open. */
+export function useLessonLock(id: LessonId): LessonMeta | null {
+  return useLessonLocks().get(id) ?? null;
 }
 
 /** For each course, the required courses still to complete. A course with any is locked. */

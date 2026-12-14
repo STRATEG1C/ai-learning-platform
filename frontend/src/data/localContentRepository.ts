@@ -161,7 +161,7 @@ export function createLocalContentRepository(sources: ContentSources): ContentRe
       type: lesson.meta.type,
       xp: lesson.meta.xp,
       durationMin: lesson.meta.durationMin,
-      ...(lesson.meta.map ? { map: lesson.meta.map } : {}),
+      optional: lesson.meta.optional,
       status: lesson.meta.status,
       title: file.frontmatter.title,
       summary: file.frontmatter.summary,

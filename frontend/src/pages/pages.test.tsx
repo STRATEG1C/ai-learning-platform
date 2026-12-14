@@ -1,6 +1,7 @@
 import { screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { renderApp } from '@/test/renderWithProviders';
+import { seedProgress } from '@/test/seedProgress';
 
 const FALLBACK = 'Not translated yet, showing English';
 
@@ -13,6 +14,7 @@ describe('content pages', () => {
   });
 
   it('shows English with a fallback notice for an untranslated lesson', async () => {
+    seedProgress({ quiz: { '1.01': { correct: 3, total: 3 } } });
     renderApp('/uk/python-basics/variables');
     expect(await screen.findByRole('heading', { level: 1, name: 'Variables' })).toBeVisible();
     expect(screen.getByText('Ще не перекладено, показано англійською')).toBeVisible();
@@ -28,10 +30,11 @@ describe('content pages', () => {
     expect(screen.queryByText(FALLBACK)).not.toBeInTheDocument();
   });
 
-  it('shows the course with its intro and its map', async () => {
+  it('shows the course with its intro behind "More details", and its map', async () => {
+    seedProgress({ quiz: { '1.01': { correct: 3, total: 3 } } });
     renderApp('/en/python-basics');
     expect(await screen.findByRole('heading', { level: 1, name: 'Python Basics' })).toBeVisible();
-    expect(screen.getByText(/Intro EN/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'More details' })).toBeVisible();
     const items = within(screen.getByRole('region', { name: 'Course map' })).getAllByRole('link');
     expect(items.map((a) => a.getAttribute('href'))).toEqual([
       '/en/python-basics/setup',

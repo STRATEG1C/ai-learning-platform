@@ -84,9 +84,39 @@ export function lessonStatuses(
   return new Map(lessons.map((lesson) => [lesson.id, lessonStatus(lesson, progress)]));
 }
 
-/** The first lesson in course order that isn't completed, or null when everything is done. */
+/**
+ * The first required lesson in course order that isn't completed; once they are all done, the
+ * first optional one left. Null when everything is done.
+ */
 export function currentLessonId(lessons: LessonMeta[], progress: ProgressState): LessonId | null {
-  return lessons.find((lesson) => lessonStatus(lesson, progress) !== 'completed')?.id ?? null;
+  const open = lessons.filter((lesson) => lessonStatus(lesson, progress) !== 'completed');
+  return (open.find((lesson) => !lesson.optional) ?? open[0])?.id ?? null;
+}
+
+/**
+ * For each locked lesson, the lesson to complete first. Within a course, a lesson waits for the
+ * nearest required lesson before it. Optional lessons never wait and are never waited for, and a
+ * lesson that already has progress stays open.
+ */
+export function lessonLocks(
+  lessons: LessonMeta[],
+  progress: ProgressState,
+): Map<LessonId, LessonMeta> {
+  const locks = new Map<LessonId, LessonMeta>();
+  const previous = new Map<string, LessonMeta>();
+  for (const lesson of lessons) {
+    const before = previous.get(lesson.courseId);
+    if (
+      before &&
+      !lesson.optional &&
+      lessonStatus(lesson, progress) === 'new' &&
+      lessonStatus(before, progress) !== 'completed'
+    ) {
+      locks.set(lesson.id, before);
+    }
+    if (!lesson.optional) previous.set(lesson.courseId, lesson);
+  }
+  return locks;
 }
 
 export function lessonXp(lesson: LessonMeta, progress: ProgressState): number {
@@ -132,7 +162,8 @@ export function courseProgress(course: Course, lessons: LessonMeta[], progress: 
 
 /**
  * The required courses that aren't completed yet; the course is locked while any are left. A
- * required course without lessons (a planned one) never counts as completed.
+ * course counts as completed when its required lessons are; one without lessons (a planned one)
+ * never does.
  */
 export function missingRequirements(
   course: Course,
@@ -143,7 +174,11 @@ export function missingRequirements(
   return course.requires.flatMap((id) => {
     const required = courses.find((c) => c.id === id);
     if (!required) return [];
-    const { completed, total } = courseProgress(required, lessons, progress);
+    const { completed, total } = courseProgress(
+      required,
+      lessons.filter((lesson) => !lesson.optional),
+      progress,
+    );
     return total > 0 && completed === total ? [] : [required];
   });
 }

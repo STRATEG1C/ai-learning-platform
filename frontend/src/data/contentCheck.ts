@@ -1,6 +1,5 @@
 // Relative on purpose: this file also runs under tsx in scripts/check-content.ts.
 import * as z from 'zod/mini';
-import { MAP_BOTTOM_MARGIN, MAP_MAX_X, MAP_MIN_X, MAP_MIN_Y } from '../domain/mapBounds';
 import { parseFrontmatter, FrontmatterError } from './frontmatter';
 import { scanMarkdown } from './markdownScan';
 import { folderOrder, parseContentPath } from './paths';
@@ -399,34 +398,8 @@ export function checkContent(
           if (lm.id !== expected) {
             error(lessonMetaPath, `Lesson id "${lm.id}" should be "${expected}"`);
           }
-          if (lm.map && lm.map.y > meta.mapHeight) {
-            error(
-              lessonMetaPath,
-              `map.y ${lm.map.y} is outside the course (mapHeight ${meta.mapHeight})`,
-            );
-          } else if (lm.map) {
-            // The map moves nodes that are too close to the banner or the edges. Say so here.
-            const { x, y } = lm.map;
-            const maxY = meta.mapHeight - MAP_BOTTOM_MARGIN;
-            if (y < MAP_MIN_Y) {
-              warn(
-                lessonMetaPath,
-                `map.y ${y} is inside the banner area (use ${MAP_MIN_Y} or more); the map will move it`,
-              );
-            } else if (y > maxY) {
-              warn(
-                lessonMetaPath,
-                `map.y ${y} is too close to the bottom (use ${maxY} or less); the map will move it`,
-              );
-            }
-            if (x < MAP_MIN_X || x > MAP_MAX_X) {
-              warn(
-                lessonMetaPath,
-                `map.x ${x} is too close to the edge (use ${MAP_MIN_X} to ${MAP_MAX_X}); the map will move it`,
-              );
-            }
-          }
         }
+        if (lm.type === 'boss' && lm.optional) error(lessonMetaPath, 'A boss cannot be optional');
         if ((lm.type === 'boss') !== (lm.order === 99)) {
           error(lessonMetaPath, 'type "boss" and order 99 must go together');
         }

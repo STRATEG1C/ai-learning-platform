@@ -19,8 +19,9 @@ import { YouAreHereButton } from './YouAreHereButton';
 const nodeSelector = (id: string) => `[data-lesson-id="${id}"]`;
 
 /**
- * Biome regions with a winding route, course banners and lesson nodes: one course's map when
- * `courseId` is given, otherwise every course that has lessons.
+ * Biome regions with a winding route and lesson nodes: one course's map when `courseId` is given
+ * (its page has the title, so no banner), otherwise every course that has lessons, each under a
+ * banner.
  */
 export function MapView({ courseId }: { courseId?: string }) {
   const { t } = useTranslation();
@@ -43,7 +44,8 @@ export function MapView({ courseId }: { courseId?: string }) {
 
   const stageRef = useRef<HTMLDivElement>(null);
   const width = useElementWidth(stageRef);
-  const model = useMapModel(courses, lessons, width);
+  const banners = !courseId;
+  const model = useMapModel(courses, lessons, width, banners);
   const ready = model !== null;
 
   // Route parts: a solid line between two completed lessons, the one into the current lesson moves.
@@ -140,7 +142,7 @@ export function MapView({ courseId }: { courseId?: string }) {
                   className={styles.course}
                   style={{ insetBlockStart: region.top, blockSize: region.height }}
                 >
-                  <CourseBanner course={region.course} withLink={!courseId} />
+                  {banners && <CourseBanner course={region.course} />}
                   <ol className={styles.nodes}>
                     {region.nodes.map(({ lesson, px, py }) => (
                       <MapNode

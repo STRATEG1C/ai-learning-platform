@@ -15,7 +15,6 @@ const lesson = {
   type: 'lesson',
   xp: 50,
   durationMin: 35,
-  map: { x: 620, y: 380 },
 };
 const question = { question: 'Q?', options: ['a', 'b', 'c'], answer: 1 };
 
@@ -42,14 +41,15 @@ describe('schemas', () => {
     expect(lessonMetaSchema.safeParse({ ...lesson, type: 'boss', xp: 301 }).success).toBe(false);
   });
 
-  it('validates ids, slugs, durations and map bounds', () => {
+  it('validates ids, slugs, durations and the map height', () => {
     expect(
       lessonMetaSchema.safeParse({ ...lesson, id: '1.B', type: 'boss', xp: 200 }).success,
     ).toBe(true);
     expect(lessonMetaSchema.safeParse({ ...lesson, id: '1.3' }).success).toBe(false);
     expect(lessonMetaSchema.safeParse({ ...lesson, slug: 'Bad Slug' }).success).toBe(false);
     expect(lessonMetaSchema.safeParse({ ...lesson, durationMin: 4 }).success).toBe(false);
-    expect(lessonMetaSchema.safeParse({ ...lesson, map: { x: 1001, y: 0 } }).success).toBe(false);
+    expect(lessonMetaSchema.safeParse({ ...lesson, map: { x: 100, y: 300 } }).success).toBe(false);
+    expect(lessonMetaSchema.parse(lesson).optional).toBe(false);
     expect(courseMetaSchema.safeParse({ ...course, mapHeight: 399 }).success).toBe(false);
     expect(courseMetaSchema.safeParse({ ...course, biome: 'ocean' }).success).toBe(false);
   });

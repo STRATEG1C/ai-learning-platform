@@ -15,7 +15,7 @@ export function WorldPage() {
       <h1>
         <VisuallyHidden>{t('pages.home.title')}</VisuallyHidden>
       </h1>
-      <OverallProgress className={styles.progress} />
+      <OverallProgress />
       <ContinueCard />
       <WorldMap />
     </div>

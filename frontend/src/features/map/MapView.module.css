@@ -1,7 +1,5 @@
 .map {
   inline-size: 100%;
-  max-inline-size: 55rem;
-  margin-inline: auto;
 }
 
 .title {
@@ -21,9 +19,9 @@
   direction: ltr;
 }
 
-/* sy = max(width / 1000, 0.55), so height = total units * max(width, 550px) / 1000. */
+/* sy = clamp(0.55, width / 1000, 0.8), so height = total units * clamp(550px, width, 800px) / 1000. */
 .skeleton {
-  block-size: calc(max(100cqi, 550px) * var(--total-units) / 1000);
+  block-size: calc(clamp(550px, 100cqi, 800px) * var(--total-units) / 1000);
   background: var(--color-surface);
   border-radius: var(--radius-lg);
 }

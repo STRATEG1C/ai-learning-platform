@@ -55,6 +55,7 @@ describe('sidebar table of contents', () => {
   });
 
   it('lists a course without groups flat, with the boss last', async () => {
+    seedProgress({ quiz: { '2.01': { correct: 3, total: 3 } } });
     await open('/en/mysql-basics');
     const nav = within(await sidebar().findByRole('navigation', { name: '2. MySQL Basics' }));
     const lessons = nav
@@ -63,6 +64,20 @@ describe('sidebar table of contents', () => {
       .filter((href) => href?.split('/').length === 4);
     expect(lessons).toEqual(['/en/mysql-basics/intro', '/en/mysql-basics/boss']);
     expect(nav.queryByRole('heading', { level: 3 })).not.toBeInTheDocument();
+  });
+
+  it('shows a locked lesson without a link until the one before it is completed', async () => {
+    await open('/en/mysql-basics');
+    const nav = within(await sidebar().findByRole('navigation', { name: '2. MySQL Basics' }));
+    expect(nav.queryByRole('link', { name: /Schema boss/ })).not.toBeInTheDocument();
+    const locked = nav.getByText('Schema boss').closest('[aria-disabled="true"]');
+    expect(locked).toHaveTextContent('Locked');
+  });
+
+  it('shows the time and XP of each lesson', async () => {
+    await open('/en/python-basics');
+    const nav = within(await sidebar().findByRole('navigation', { name: '1. Python Basics' }));
+    expect(nav.getByRole('link', { name: /Setup/ })).toHaveTextContent('30 min · 40 XP');
   });
 
   it('translates group titles', async () => {

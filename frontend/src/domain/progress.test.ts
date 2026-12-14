@@ -11,6 +11,7 @@ import {
   bossesCompleted,
   courseXp,
   isUntouched,
+  lessonLocks,
   lessonStatuses,
   lessonXp,
   levelInfo,
@@ -35,6 +36,7 @@ function lesson(id: string, courseId: string, type: 'lesson' | 'boss' = 'lesson'
     type,
     xp,
     durationMin: 10,
+    optional: false,
     status: 'ready',
     title: id,
     summary: '',
@@ -189,6 +191,52 @@ describe('currentLessonId', () => {
 
   it('is null for an empty course', () => {
     expect(currentLessonId([], EMPTY_PROGRESS)).toBeNull();
+  });
+
+  it('skips an optional lesson until the required ones are done', () => {
+    const extra = { ...L2, optional: true };
+    const lessons = [L1, extra, L3];
+    expect(currentLessonId(lessons, withQuiz(EMPTY_PROGRESS, '1.01', 3))).toBe('1.03');
+    const done = withQuiz(withQuiz(EMPTY_PROGRESS, '1.01', 3), '1.03', 3);
+    expect(currentLessonId(lessons, done)).toBe('1.02');
+  });
+});
+
+describe('lessonLocks', () => {
+  const ids = (locks: Map<string, LessonMeta>) =>
+    Object.fromEntries([...locks].map(([id, before]) => [id, before.id]));
+
+  it('locks each lesson until the one before it is completed', () => {
+    expect(ids(lessonLocks(LESSONS, EMPTY_PROGRESS))).toEqual({
+      '1.02': '1.01',
+      '1.03': '1.02',
+      '1.B': '1.03',
+    });
+  });
+
+  it('opens the next lesson once the previous one is completed', () => {
+    const p = withQuiz(EMPTY_PROGRESS, '1.01', 3);
+    expect(ids(lessonLocks(LESSONS, p))).toEqual({ '1.03': '1.02', '1.B': '1.03' });
+  });
+
+  it('keeps the next lesson locked while the previous one is only in progress', () => {
+    const p = withQuiz(EMPTY_PROGRESS, '1.01', 1);
+    expect(ids(lessonLocks(LESSONS, p))['1.02']).toBe('1.01');
+  });
+
+  it('never locks the first lesson of a course', () => {
+    expect(lessonLocks(LESSONS, EMPTY_PROGRESS).has('2.01')).toBe(false);
+  });
+
+  it('leaves a lesson with progress open', () => {
+    const p = withQuiz(EMPTY_PROGRESS, '1.03', 1);
+    expect(lessonLocks(LESSONS, p).has('1.03')).toBe(false);
+  });
+
+  it('never locks an optional lesson, and the next lesson does not wait for it', () => {
+    const extra = { ...L2, optional: true };
+    const locks = ids(lessonLocks([L1, extra, L3, B1], withQuiz(EMPTY_PROGRESS, '1.01', 3)));
+    expect(locks).toEqual({ '1.B': '1.03' });
   });
 });
 

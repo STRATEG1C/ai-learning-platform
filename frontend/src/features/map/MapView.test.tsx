@@ -64,6 +64,7 @@ const lessonLinks = () =>
 
 describe('MapView structure', () => {
   it('has one banner per course and one node per lesson, in course order', async () => {
+    seedProgress({ quiz: { '1.01': perfect, '2.01': perfect } });
     await openMap();
     const titles = within(mapRegion())
       .getAllByRole('heading', { level: 3 })
@@ -75,6 +76,17 @@ describe('MapView structure', () => {
       '/en/mysql-basics/intro',
       '/en/mysql-basics/boss',
     ]);
+  });
+
+  it('shows a locked lesson as a lock, not a link, until the one before it is completed', async () => {
+    await openMap();
+    expect(lessonLinks().map((a) => a.getAttribute('href'))).toEqual([
+      '/en/python-basics/setup',
+      '/en/mysql-basics/intro',
+    ]);
+    expect(
+      within(mapRegion()).getByRole('img', { name: /Lesson 1\.02: Variables.*Locked/ }),
+    ).toBeVisible();
   });
 
   it('lists the courses, and the nodes of each course, as lists', async () => {
@@ -128,7 +140,7 @@ describe('MapView structure', () => {
   });
 
   it('names each node with the full lesson, and the name contains its visible number (WCAG 2.5.3)', async () => {
-    seedProgress({ quiz: { '1.02': { correct: 1, total: 3 } } });
+    seedProgress({ quiz: { '1.02': { correct: 1, total: 3 }, '2.01': perfect } });
     await openMap();
     const names = ['1.01', '1.02', '2.B'].map((id) =>
       node(new RegExp(`${id.replace('.', '\\.')}:`)).getAttribute('aria-label'),
@@ -200,6 +212,7 @@ describe('MapView with a mouse', () => {
 
   it('shows a tooltip on hover and hides it when the mouse leaves', async () => {
     const user = userEvent.setup();
+    seedProgress({ quiz: { '1.01': perfect } });
     await openMap();
     await user.hover(node(/Lesson 1\.02/));
     expect(screen.getByRole('tooltip')).toHaveTextContent('Variables');
@@ -209,6 +222,7 @@ describe('MapView with a mouse', () => {
 
   it('shows only one tooltip at a time', async () => {
     const user = userEvent.setup();
+    seedProgress({ quiz: { '1.01': perfect } });
     await openMap();
     await user.hover(node(/Lesson 1\.01/));
     await user.hover(node(/Lesson 1\.02/));
@@ -224,6 +238,7 @@ describe('MapView with a mouse', () => {
 
   it('opens the lesson from the node', async () => {
     const user = userEvent.setup();
+    seedProgress({ quiz: { '1.01': perfect } });
     const { router } = await openMap();
     await user.click(node(/Lesson 1\.02/));
     await waitFor(() => expect(router.state.location.pathname).toBe('/en/python-basics/variables'));
@@ -262,6 +277,7 @@ describe('MapView on a touch device', () => {
 
   it('says "Open boss level" for a boss', async () => {
     const user = userEvent.setup();
+    seedProgress({ quiz: { '2.01': perfect } });
     await openTouchMap();
     await user.click(node(/Boss level 2\.B/));
     expect(screen.getByRole('link', { name: 'Open boss level' })).toHaveAttribute(
@@ -290,6 +306,7 @@ describe('MapView on a touch device', () => {
 
   it('switches the card when another node is tapped', async () => {
     const user = userEvent.setup();
+    seedProgress({ quiz: { '1.01': perfect } });
     await openTouchMap();
     await user.click(node(/Lesson 1\.01/));
     await user.click(node(/Lesson 1\.02/));
@@ -419,8 +436,8 @@ describe('MapView sizing', () => {
     await openMap();
     const svg = mapRegion().querySelector('svg[aria-hidden="true"]');
     expect(svg).toHaveAttribute('width', '880');
-    // Fixture: 1400 + 1200 units, sy = 0.88.
-    expect(Number(svg?.getAttribute('height'))).toBeCloseTo(2600 * 0.88, 5);
+    // Fixture: 1400 + 1200 units, sy capped at 0.8.
+    expect(Number(svg?.getAttribute('height'))).toBeCloseTo(2600 * 0.8, 5);
   });
 
   it('stretches vertically and keeps the width on a narrow container', async () => {

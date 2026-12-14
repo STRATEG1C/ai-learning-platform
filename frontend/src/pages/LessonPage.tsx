@@ -13,8 +13,13 @@ import { useLessonScroll } from '@/features/lesson/useLessonScroll';
 import type { QuizResult } from '@/features/lesson/quiz/quizMachine';
 import { quizOutcome, type QuizOutcome } from '@/domain/progress';
 import { CompletionCard } from '@/features/progress/CompletionCard';
-import { CourseLockNotice } from '@/features/progress/CourseLockNotice';
-import { useCourseLock, useLessonProgress, useProgressActions } from '@/features/progress/hooks';
+import { CourseLockNotice, LessonLockNotice } from '@/features/progress/CourseLockNotice';
+import {
+  useCourseLock,
+  useLessonLocks,
+  useLessonProgress,
+  useProgressActions,
+} from '@/features/progress/hooks';
 import { StatusBadge } from '@/features/progress/StatusBadge';
 import { useDocumentTitleText } from '@/i18n/useDocumentTitle';
 import { FallbackNotice } from '@/pages/FallbackNotice';
@@ -36,6 +41,8 @@ export function LessonPage() {
   const progress = useLessonProgress(lesson.id);
   const { recordQuiz } = useProgressActions();
   const missing = useCourseLock(lesson.courseId);
+  const lessonLocks = useLessonLocks();
+  const before = lessonLocks.get(lesson.id);
   useDocumentTitleText(lesson.title);
   useLessonScroll(`${locale}/${courseId}/${lessonSlug}`);
 
@@ -78,9 +85,13 @@ export function LessonPage() {
           {lesson.isFallback && <FallbackNotice />}
         </div>
       </header>
-      {missing.length > 0 ? (
+      {missing.length > 0 || before ? (
         <div className={styles.content}>
-          <CourseLockNotice missing={missing} />
+          {before && missing.length === 0 ? (
+            <LessonLockNotice before={before} />
+          ) : (
+            <CourseLockNotice missing={missing} />
+          )}
         </div>
       ) : (
         <>
@@ -99,7 +110,12 @@ export function LessonPage() {
             </div>
           </Panel>
           <CompletionCard lesson={lesson} />
-          <LessonNav locale={locale} previous={previous} next={next} />
+          <LessonNav
+            locale={locale}
+            previous={previous}
+            next={next}
+            nextLocked={next !== undefined && lessonLocks.has(next.id)}
+          />
         </>
       )}
     </div>

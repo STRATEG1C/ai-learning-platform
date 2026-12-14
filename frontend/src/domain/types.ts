@@ -36,7 +36,8 @@ export interface LessonMeta {
   type: 'lesson' | 'boss';
   xp: number;
   durationMin: number;
-  map?: { x: number; y: number };
+  /** Extra material: always open, and never what the next lesson waits for. */
+  optional: boolean;
   status: 'draft' | 'ready';
   title: string;
   summary: string;

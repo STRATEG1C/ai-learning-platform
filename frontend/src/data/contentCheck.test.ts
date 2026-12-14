@@ -41,7 +41,6 @@ const lessonJson = {
   type: 'lesson',
   xp: 40,
   durationMin: 30,
-  map: { x: 100, y: 260 },
 };
 const bossJson = {
   ...lessonJson,
@@ -50,7 +49,6 @@ const bossJson = {
   order: 99,
   type: 'boss',
   xp: 200,
-  map: { x: 500, y: 900 },
 };
 
 /** A valid catalog with one course, a lesson and a boss. Each test overrides one thing. */
@@ -181,49 +179,13 @@ describe('checkContent: errors', () => {
     expect(messages(checkContent(files, LOCALES).errors).join('\n')).toMatch(/More than one boss/);
   });
 
-  it('reports a map.y beyond the course mapHeight', () => {
-    const result = run({ [`${L}/meta.json`]: json({ ...lessonJson, map: { x: 10, y: 1001 } }) });
-    expect(result.errors[0]?.message).toMatch(/map\.y 1001/);
+  it('reports an optional boss', () => {
+    const result = run({ [`${B}/meta.json`]: json({ ...bossJson, optional: true }) });
+    expect(messages(result.errors)).toEqual([`${B}/meta.json: A boss cannot be optional`]);
   });
 
-  describe('map position warnings', () => {
-    const warningsFor = (map: { x: number; y: number }) =>
-      messages(run({ [`${L}/meta.json`]: json({ ...lessonJson, map }) }).warnings).filter((m) =>
-        /map\./.test(m),
-      );
-
-    it('accepts a position inside the allowed area, edges included', () => {
-      expect(warningsFor({ x: 500, y: 500 })).toEqual([]);
-      expect(warningsFor({ x: 80, y: 220 })).toEqual([]);
-      expect(warningsFor({ x: 920, y: 920 })).toEqual([]); // mapHeight 1000 - 80
-    });
-
-    it('warns when map.y is inside the banner area', () => {
-      expect(warningsFor({ x: 500, y: 219 })).toHaveLength(1);
-      expect(warningsFor({ x: 500, y: 219 })[0]).toMatch(/map\.y 219 .*banner/);
-    });
-
-    it('warns when map.y is too close to the bottom', () => {
-      expect(warningsFor({ x: 500, y: 921 })[0]).toMatch(/map\.y 921 .*bottom/);
-    });
-
-    it('warns when map.x is outside 80 to 920', () => {
-      expect(warningsFor({ x: 79, y: 500 })[0]).toMatch(/map\.x 79/);
-      expect(warningsFor({ x: 921, y: 500 })[0]).toMatch(/map\.x 921/);
-    });
-
-    it('reports every problem of one lesson', () => {
-      expect(warningsFor({ x: 10, y: 10 })).toHaveLength(2);
-    });
-
-    it('is a warning only (the content still passes)', () => {
-      const result = run({ [`${L}/meta.json`]: json({ ...lessonJson, map: { x: 10, y: 10 } }) });
-      expect(result.errors).toEqual([]);
-    });
-
-    it('does not warn twice about a y beyond the course (that is an error)', () => {
-      expect(warningsFor({ x: 500, y: 1001 })).toEqual([]);
-    });
+  it('accepts an optional lesson', () => {
+    expect(run({ [`${L}/meta.json`]: json({ ...lessonJson, optional: true }) }).errors).toEqual([]);
   });
 
   it('reports an invalid quiz with its line number', () => {

@@ -17,11 +17,7 @@ export function makeCourse(id: string, mapHeight: number, number = 1): Course {
   };
 }
 
-export function makeLesson(
-  courseId: string,
-  order: number,
-  map?: { x: number; y: number },
-): LessonMeta {
+export function makeLesson(courseId: string, order: number, optional = false): LessonMeta {
   return {
     id: `${courseId}.${order}`,
     slug: `lesson-${order}`,
@@ -30,7 +26,7 @@ export function makeLesson(
     type: 'lesson',
     xp: 10,
     durationMin: 5,
-    ...(map ? { map } : {}),
+    optional,
     status: 'ready',
     title: `Lesson ${order}`,
     summary: '',

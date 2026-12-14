@@ -148,7 +148,8 @@ a.course[aria-current='page'] {
   color: var(--color-accent-contrast);
 }
 
-.item[aria-current='page'] > * {
+.item[aria-current='page'] > *,
+.item[aria-current='page'] .itemFacts {
   color: inherit;
 }
 
@@ -170,12 +171,49 @@ a.course[aria-current='page'] {
   font-variant-numeric: tabular-nums;
 }
 
-.itemTitle {
+.itemText {
+  display: grid;
   flex: 1;
   min-inline-size: 0;
+}
+
+.itemFacts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  align-items: center;
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  font-weight: 400;
+}
+
+.optional {
+  padding-inline: var(--space-1);
+  border: 1px solid currentColor;
+  border-radius: var(--radius-sm);
+}
+
+/* Waits for the lesson before it: shown, but not a link. */
+.item[data-locked] {
+  color: var(--color-text-muted);
+  cursor: not-allowed;
+}
+
+.item[data-locked]:hover {
+  background: none;
+}
+
+.lock {
+  display: inline-flex;
+  flex: none;
+  color: var(--color-text-muted);
 }
 
 .bossIcon {
   margin-inline-end: var(--space-1);
   vertical-align: -0.125em;
+}
+
+.itemTitle {
+  min-inline-size: 0;
 }

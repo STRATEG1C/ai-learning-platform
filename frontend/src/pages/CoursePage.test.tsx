@@ -1,4 +1,5 @@
 import { screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { makeFixtureRepository } from '@/test/fixtureContent';
 import { renderApp } from '@/test/renderWithProviders';
@@ -6,7 +7,6 @@ import { seedProgress } from '@/test/seedProgress';
 
 const perfect = { correct: 3, total: 3 };
 const main = () => within(screen.getByRole('main'));
-const card = () => main().getByRole('region', { name: /Continue learning|You completed/ });
 const courseMap = () => within(main().getByRole('region', { name: 'Course map' }));
 
 async function openCourse(path = '/en/python-basics') {
@@ -19,38 +19,33 @@ describe('CoursePage', () => {
     seedProgress({ quiz: { '1.01': perfect } });
     await openCourse();
     expect(main().getByText('1 / 2 completed')).toBeVisible();
-    // The first bar is in the header; the map's banner has the same one.
-    const [bar] = main().getAllByRole('progressbar', { name: 'Course progress' });
+    // Only the row at the top: the map has no banner of its own on the course page.
+    const bar = main().getByRole('progressbar', { name: 'Course progress' });
     expect(bar).toHaveAttribute('aria-valuenow', '1');
+    expect(courseMap().queryByRole('heading', { level: 3 })).not.toBeInTheDocument();
   });
 
-  it('continues with the first open lesson of this course only', async () => {
-    seedProgress({ quiz: { '1.01': perfect } });
-    await openCourse('/en/mysql-basics');
-    expect(within(card()).getByRole('link', { name: 'Start the journey' })).toHaveAttribute(
-      'href',
-      '/en/mysql-basics/intro',
-    );
-  });
-
-  it('celebrates a finished course and leads back to the world map', async () => {
-    seedProgress({ quiz: { '1.01': perfect, '1.02': perfect } });
+  it('has no Continue card', async () => {
     await openCourse();
-    expect(card()).toHaveTextContent('You completed this course! 🎉');
-    expect(within(card()).getByRole('link', { name: 'Choose the next course' })).toHaveAttribute(
-      'href',
-      '/en',
-    );
+    expect(main().queryByRole('region', { name: /Continue learning/ })).not.toBeInTheDocument();
   });
 
-  it('keeps the intro in a closed "About this course" block', async () => {
+  it('shows the short description and opens the full one with "More details"', async () => {
+    const user = userEvent.setup();
     await openCourse();
-    const summary = main().getByText('About this course');
-    expect(summary.closest('details')).not.toHaveAttribute('open');
-    expect(summary.closest('details')).toHaveTextContent('Intro EN');
+    expect(main().getByText('Intro EN')).not.toBeVisible();
+    const more = main().getByRole('button', { name: 'More details' });
+    expect(more).toHaveAttribute('aria-expanded', 'false');
+    await user.click(more);
+    expect(main().getByText('Intro EN')).toBeVisible();
+    const less = main().getByRole('button', { name: 'Fewer details' });
+    expect(less).toHaveAttribute('aria-expanded', 'true');
+    await user.click(less);
+    expect(main().getByText('Intro EN')).not.toBeVisible();
   });
 
   it('draws only this course on its map, without a link to itself', async () => {
+    seedProgress({ quiz: { '1.01': perfect } });
     await openCourse();
     const hrefs = courseMap()
       .getAllByRole('link')
