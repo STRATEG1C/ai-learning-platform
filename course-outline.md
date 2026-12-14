@@ -229,11 +229,12 @@ Requires Python Intermediate or Golang Intermediate, MySQL Basics and Course Bac
 
 ## Course 8: Golang Basics
 
-Biome `prairie`. Doesn't require another course. Only the first lesson is planned so far; the rest of the list comes later.
+Biome `prairie`. Doesn't require another course. Only the first lessons are planned so far; the rest of the list comes later.
 
 | ID | Lesson |
 |---|---|
 | 8.01 | Installing Go (Go 1.26+, `go version`, PATH, first module and `go run .`, VS Code Go extension) |
+| 8.02 | Variables, constants and types (program parts, `var` and `:=`, zero values, basic types, conversions, `const`, untyped constants, `iota`, defined types) |
 
 ## Course 9: Golang Intermediate
 
