@@ -123,7 +123,7 @@
     "anchor": "Link to this section",
     "locked": {
       "title": "This lesson is locked",
-      "text": "Complete {{lesson}} to open it.",
+      "text": "Take the quiz in {{lesson}} to open it. Any score is enough.",
       "goTo": "Go to {{lesson}}"
     }
   },
@@ -188,7 +188,7 @@
     "new": "Pass the quiz to complete this lesson · up to {{xp}} XP",
     "goToQuiz": "Go to the quiz",
     "quizChanged": "This quiz has changed since your last attempt. Take it again to complete the lesson.",
-    "inProgress": "Latest quiz result: {{correct}} of {{total}} · {{xp}} / {{max}} XP. Get every answer right to complete the lesson.",
+    "inProgress": "Latest quiz result: {{correct}} of {{total}} · {{xp}} / {{max}} XP. Any result opens the next lesson. Get every answer right to complete this one.",
     "completedOn": "Completed on {{date}} · {{xp}} XP",
     "completeBoss": "Complete boss level · +{{xp}} XP",
     "bossAnnouncement": "Boss level completed! +{{xp}} XP"
@@ -255,21 +255,22 @@
     "close": "Close the course menu",
     "collapse": "Collapse the sidebar",
     "expand": "Expand the sidebar",
-    "locked": "Complete {{courses}} first",
+    "locked": "Finish {{courses}} first",
     "facts": "{{minutes}} min · {{xp}} XP",
     "optional": "Optional"
   },
   "course": {
     "locked": {
       "title": "This course is locked",
-      "text": "To open it, complete:",
+      "text": "To open it, finish:",
       "plannedTitle": "Coming soon",
       "plannedText": "This course has no lessons yet.",
-      "plannedRequires": "This course has no lessons yet. Once it is ready, it opens after you complete:",
+      "plannedRequires": "This course has no lessons yet. Once it is ready, it opens after you finish:",
       "or": "or",
       "met": "completed",
       "notMet": "not completed yet",
-      "goTo": "Go to {{course}}"
+      "goTo": "Go to {{course}}",
+      "rule": "A course is finished when every lesson has a quiz result, whatever the score, and its boss level, if it has one, is completed."
     },
     "moreDetails": "More details",
     "lessDetails": "Fewer details"

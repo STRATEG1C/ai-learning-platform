@@ -45,8 +45,18 @@ describe('Continue card', () => {
     expect(card()).toHaveTextContent('Setup');
   });
 
-  it('continues with the first lesson that is not completed', async () => {
-    seedProgress({ quiz: { '1.01': perfect, '1.02': { correct: 2, total: 3 } } });
+  it('continues with the first lesson without a result, even after a low score', async () => {
+    seedProgress({ quiz: { '1.01': { correct: 0, total: 3 } } });
+    await openHome();
+    const link = within(card()).getByRole('link', { name: 'Continue' });
+    expect(link).toHaveAttribute('href', '/en/python-basics/variables');
+  });
+
+  it('comes back to a lesson that is not completed once every lesson has a result', async () => {
+    seedProgress({
+      quiz: { '1.01': perfect, '1.02': { correct: 2, total: 3 }, '2.01': perfect },
+      bosses: { '2.B': true },
+    });
     await openHome();
     const link = within(card()).getByRole('link', { name: 'Continue' });
     expect(link).toHaveAttribute('href', '/en/python-basics/variables');

@@ -66,7 +66,7 @@ describe('lesson completion card', () => {
     await screen.findByRole('heading', { level: 1, name: 'Setup' });
     expect(
       within(card()).getByText(
-        'Latest quiz result: 2 of 3 · 27 / 40 XP. Get every answer right to complete the lesson.',
+        'Latest quiz result: 2 of 3 · 27 / 40 XP. Any result opens the next lesson. Get every answer right to complete this one.',
       ),
     ).toBeVisible();
     expect(within(card()).getByRole('link', { name: 'Go to the quiz' })).toBeVisible();

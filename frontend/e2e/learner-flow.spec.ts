@@ -37,10 +37,10 @@ test('a learner opens a lesson, passes its quiz and keeps the progress', async (
 
   // 2. In the course, every lesson after the first waits for the one before it.
   const sidebar = page.getByRole('complementary', { name: 'Courses' });
-  await sidebar.getByRole('link', { name: /1\. Python Basics/ }).click();
+  await sidebar.getByRole('link', { name: /^Python Basics/ }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Python Basics' })).toBeVisible();
-  await expect(sidebar.getByRole('link', { name: /1\.01/ })).toBeVisible();
-  await expect(sidebar.getByRole('link', { name: /1\.02/ })).toHaveCount(0);
+  await expect(sidebar.getByRole('link', { name: /^Installing Python/ })).toBeVisible();
+  await expect(sidebar.getByRole('link', { name: /^Virtual environments and pip/ })).toHaveCount(0);
 
   // 3. With 1.01–1.05 completed, lesson 1.06 opens from the table of contents.
   const done = { correct: 5, total: 5 };
@@ -50,9 +50,9 @@ test('a learner opens a lesson, passes its quiz and keeps the progress', async (
     progressJson({ quiz }),
   ] as const);
   await page.reload();
-  await sidebar.getByRole('link', { name: /1\.06\s*Strings/ }).click();
+  await sidebar.getByRole('link', { name: /^Strings/ }).click();
   await expect(page.getByRole('heading', { level: 1, name: /Strings/ })).toBeVisible();
-  await expect(sidebar.getByRole('link', { name: /1\.06\s*Strings/ })).toHaveAttribute(
+  await expect(sidebar.getByRole('link', { name: /^Strings/ })).toHaveAttribute(
     'aria-current',
     'page',
   );
@@ -81,16 +81,16 @@ test('a learner opens a lesson, passes its quiz and keeps the progress', async (
     `${QUESTIONS.length - 1} of ${QUESTIONS.length}`,
   );
 
-  // 8. On the course map, 1.06 is in progress, and the "You are here" marker is on it: the first
-  // lesson that is not completed (spec §4.6). The lesson after it is locked.
+  // 8. On the course map, 1.06 is in progress. Any result opens the next lesson, so the "You are
+  // here" marker moves on to 1.07, the first lesson without a result (spec §4.6), and 1.08 is locked.
   await page.goto('/en/python-basics');
   await expect(page.getByRole('link', { name: /Lesson 1\.06/ })).toHaveAccessibleName(
     /in progress/i,
   );
-  await expect(page.getByRole('link', { name: /Lesson 1\.06/ })).toHaveAttribute(
+  await expect(page.getByRole('link', { name: /Lesson 1\.07/ })).toHaveAttribute(
     'aria-current',
     'step',
   );
-  await expect(page.getByRole('img', { name: /Lesson 1\.07.*Locked/ })).toBeVisible();
+  await expect(page.getByRole('img', { name: /Lesson 1\.08.*Locked/ })).toBeVisible();
   await expect(page.getByText('You are here')).toHaveCount(1);
 });

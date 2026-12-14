@@ -85,18 +85,34 @@ export function lessonStatuses(
 }
 
 /**
- * The first required lesson in course order that isn't completed; once they are all done, the
- * first optional one left. Null when everything is done.
+ * True once the lesson has any result: a quiz attempt, whatever the score, or a completed boss
+ * level. That is enough to open the next lesson.
  */
-export function currentLessonId(lessons: LessonMeta[], progress: ProgressState): LessonId | null {
-  const open = lessons.filter((lesson) => lessonStatus(lesson, progress) !== 'completed');
-  return (open.find((lesson) => !lesson.optional) ?? open[0])?.id ?? null;
+export function hasResult(lesson: LessonMeta, progress: ProgressState): boolean {
+  return lessonStatus(lesson, progress) !== 'new';
 }
 
 /**
- * For each locked lesson, the lesson to complete first. Within a course, a lesson waits for the
- * nearest required lesson before it. Optional lessons never wait and are never waited for, and a
- * lesson that already has progress stays open.
+ * The first required lesson in course order without a result; once they all have one, the first
+ * required lesson that isn't completed, then the first optional one left. Null when everything
+ * is done.
+ */
+export function currentLessonId(lessons: LessonMeta[], progress: ProgressState): LessonId | null {
+  const required = lessons.filter((lesson) => !lesson.optional);
+  const open = lessons.filter((lesson) => lessonStatus(lesson, progress) !== 'completed');
+  return (
+    (
+      required.find((lesson) => !hasResult(lesson, progress)) ??
+      open.find((lesson) => !lesson.optional) ??
+      open[0]
+    )?.id ?? null
+  );
+}
+
+/**
+ * For each locked lesson, the lesson to finish first. Within a course, a lesson waits until the
+ * nearest required lesson before it has a result, whatever the score. Optional lessons never wait
+ * and are never waited for, and a lesson that already has progress stays open.
  */
 export function lessonLocks(
   lessons: LessonMeta[],
@@ -109,8 +125,8 @@ export function lessonLocks(
     if (
       before &&
       !lesson.optional &&
-      lessonStatus(lesson, progress) === 'new' &&
-      lessonStatus(before, progress) !== 'completed'
+      !hasResult(lesson, progress) &&
+      !hasResult(before, progress)
     ) {
       locks.set(lesson.id, before);
     }
@@ -180,8 +196,9 @@ export interface Requirement {
 }
 
 /**
- * Every requirement of a course and whether it is met. A course counts as completed when its
- * required lessons are; one without lessons (a planned one) never does.
+ * Every requirement of a course and whether it is met. A required course counts once each of its
+ * required lessons has a result, whatever the score; one without lessons (a planned one) never
+ * does.
  */
 export function courseRequirements(
   course: Course,
@@ -189,10 +206,9 @@ export function courseRequirements(
   lessons: LessonMeta[],
   progress: ProgressState,
 ): Requirement[] {
-  const required = lessons.filter((lesson) => !lesson.optional);
   const isCompleted = (c: Course) => {
-    const { completed, total } = courseProgress(c, required, progress);
-    return total > 0 && completed === total;
+    const own = lessons.filter((lesson) => lesson.courseId === c.id && !lesson.optional);
+    return own.length > 0 && own.every((lesson) => hasResult(lesson, progress));
   };
   return course.requires.flatMap((ids) => {
     const options = ids.flatMap((id) => courses.filter((c) => c.id === id));

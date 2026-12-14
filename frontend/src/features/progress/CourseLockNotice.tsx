@@ -87,6 +87,7 @@ export function CourseLockNotice({ course }: { course: Course }) {
           ))}
         </ul>
       )}
+      {requirements.length > 0 && <p className={styles.rule}>{t('course.locked.rule')}</p>}
     </LockNotice>
   );
 }

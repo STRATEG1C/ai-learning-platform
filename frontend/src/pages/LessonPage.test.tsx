@@ -74,11 +74,20 @@ describe('LessonPage', () => {
     expect(within(nav).getByRole('link', { name: /Next.*1\.02 Variables/ })).toBeInTheDocument();
   });
 
+  it('links to Next and opens it after any result, even with no right answers', async () => {
+    seedProgress({ quiz: { '1.01': { correct: 0, total: 3 } } });
+    renderApp('/en/python-basics/setup');
+    const nav = await screen.findByRole('navigation', { name: 'Lesson navigation' });
+    expect(within(nav).getByRole('link', { name: /Next.*1\.02 Variables/ })).toBeInTheDocument();
+  });
+
   it('shows what to complete first instead of a locked lesson', async () => {
     renderApp('/en/python-basics/variables');
     expect(await screen.findByRole('heading', { level: 1, name: 'Variables' })).toBeVisible();
     const notice = screen.getByRole('region', { name: /locked/i });
-    expect(notice).toHaveTextContent('Complete 1.01 Setup to open it.');
+    expect(notice).toHaveTextContent(
+      'Take the quiz in 1.01 Setup to open it. Any score is enough.',
+    );
     expect(within(notice).getByRole('link', { name: 'Go to 1.01 Setup' })).toHaveAttribute(
       'href',
       '/en/python-basics/setup',

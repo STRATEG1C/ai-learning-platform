@@ -4,7 +4,7 @@ import type { Course } from '@/domain/types';
 import { formatList } from '@/lib/formatList';
 
 /**
- * "Complete Python Basics first", or null when nothing is missing. Each entry of `missing` is one
+ * "Finish Python Basics first", or null when nothing is missing. Each entry of `missing` is one
  * requirement, met by any of its courses: "Complete A or B and C first".
  */
 export function useLockNote(missing: Course[][]): string | null {

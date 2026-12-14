@@ -108,7 +108,7 @@ Rules:
 | `biome` | enum | `meadow` \| `forest` \| `mines` \| `forge` \| `village` \| `sky` \| `castle` \| `prairie` (see §7.3) |
 | `mapHeight` | int | Height of this course's map area in map units. Width is always 1000. |
 | `status` | enum, optional | `available` (default) or `planned`. A planned course has no lessons yet: it shows as a locked "Coming soon" zone, and its page says what it will require (§4.2.1). |
-| `requires` | array, optional | Courses that must be completed first (every lesson, boss included). Each entry is a course id, or a list of ids of which **any one** is enough: `[["python-intermediate", "golang-intermediate"], "mysql-basics"]`. Until every entry is met the course is **locked** (§4.2.1). Default `[]`. Requirements may point to later courses but must not form a cycle. Courses without them are free to start (MySQL Basics, Learn React). |
+| `requires` | array, optional | Courses that must be finished first: every required lesson has a quiz result, whatever the score, and the boss level is completed. Each entry is a course id, or a list of ids of which **any one** is enough: `[["python-intermediate", "golang-intermediate"], "mysql-basics"]`. Until every entry is met the course is **locked** (§4.2.1). Default `[]`. Requirements may point to later courses but must not form a cycle. Courses without them are free to start (MySQL Basics, Learn React). |
 | `world` | object | The course's zone on the world map (§4.2): centre `x` (0–2400), `y` (0–1600) and radius `r` (80–600), in world units. Placed by hand. |
 | `groups` | array, optional | Headings of the course's table of contents (§4.4) and its zones on the course map (§4.3.5): `id` (kebab-case), `icon` (optional, one of `book` (default), `blocks`, `boxes`, `braces`, `code`, `database`, `file`, `globe`, `layers`, `microscope`, `package`, `rocket`, `server`, `wrench`) and `lessons` (lesson **slugs**, which stay stable when ids are renumbered). Every regular lesson is in exactly one group; the boss is in none (it is always listed last). |
 
@@ -244,7 +244,7 @@ A lesson has at most one `quiz` block. Translators translate `question`, `option
 - **App frame:** full screen width, no centred column. The header runs across the top (logo, Profile / Settings, XP / level chip, language and theme) and the footer across the bottom. Between them, the **sidebar** (§4.4) on the left and the **main area** on the right. The main area has only a small padding; pages that are read (lesson, profile, settings) keep a readable maximum width inside it.
 - **Home (`/:lang`):**
   - The overall progress ("12 / 80 lessons · 15%") as one full-width row at the top, the text followed by the bar. The page's `h1` ("Your journey") is for screen readers only.
-  - A **"Continue" button** always goes to the current lesson (§4.6): the first one that isn't completed. It sits in a **Continue card**, one thin row: course, lesson ID and title, and its status, with the button at the end (it wraps on narrow screens). Labels: "Start the journey" (no progress yet), "Continue" (some progress), and when every lesson is completed, a "You completed every course!" message instead of the button.
+  - A **"Continue" button** always goes to the current lesson (§4.6): the first one without a result. It sits in a **Continue card**, one thin row: course, lesson ID and title, and its status, with the button at the end (it wraps on narrow screens). Labels: "Start the journey" (no progress yet), "Continue" (some progress), and when every lesson is completed, a "You completed every course!" message instead of the button.
   - The **world map**.
 - **World map:**
   - One solid land with no sea; each course is a **zone** in its biome (§7.3), placed by hand with `world` in `course.json` (§3.2) inside a fixed box of 2400 × 1600 world units. Zones have no gaps between them: each point goes to the nearest zone (power distance, measured through a few overlapping waves so borders meander instead of running straight), so neighbours share one border, while the outer edges stay wavy. Open zones are slightly muted and light up, with a soft transition, while the pointer is over the zone or its label; a click on any zone opens its course too. Around the zones the land goes on: hills, woods and rocks laid out on a fixed grid of the world (never from the course list), under **mist**. The mist lifts around available courses and between neighbouring ones; planned courses show faintly through it. So a new course, planned or available, clears mist off land that was already there instead of appearing from nowhere. There is no road between zones: the journey is not a fixed order. Shapes and decorations are seeded by the course id, so they never jump between renders. All of this is pure geometry in `features/world/geometry/`, with unit tests.
@@ -253,10 +253,10 @@ A lesson has at most one `quiz` block. Translators translate `question`, `option
   - DOM: a visually hidden `h2` "World map", then an `<ol>` of zone labels in course order, positioned over an `aria-hidden` SVG.
 
 #### 4.2.1 Locked courses
-- A course with `requires` (§3.2) is locked while any requirement isn't met; a choice is met by completing any one of its courses. A required course without lessons (planned) never counts as completed.
+- A course with `requires` (§3.2) is locked while any requirement isn't met; a choice is met by finishing any one of its courses. A course is **finished** when each of its required lessons has a result (any quiz score, or a completed boss level); the notice says so under the list. A required course without lessons (planned) never counts as finished.
 - Locked and planned courses are links in the course list and on the world map, with a lock and what to complete first (or "Coming soon").
 - The course page of a locked course shows the progress row, the header (with "More details") and a "This course is locked" notice: "To open it, complete:", then every requirement with a check mark when met (alternatives joined by "or", each course a link), and a button to the first course still to complete, but no map. A planned course shows the header without progress or "More details", and a "Coming soon" notice with the same list when it has requirements. A lesson URL shows the lesson header and the same notice instead of the lesson. The sidebar shows the course list, not its table of contents.
-- The current lesson is the first required lesson that isn't completed, in course order. While every available course only requires earlier ones it is always in an open course; otherwise Continue leads to the lock notice, which says what to finish.
+- The current lesson is the first required lesson without a result, in course order (§4.6). While every available course only requires earlier ones it is always in an open course; otherwise Continue leads to the lock notice, which says what to finish.
 
 ### 4.3 Course map
 
@@ -350,7 +350,7 @@ interface ProgressState {
 - **Lesson status** (`new` | `in-progress` | `completed`):
   - regular lesson: `new` with no attempt, `in-progress` when the latest attempt isn't perfect, `completed` when it is. A worse retry can turn a completed lesson back into `in-progress`.
   - boss level: `completed` once its "Complete" button was pressed (no undo), otherwise `new`.
-- **Current lesson** ("you are here"): the first lesson in catalog order that isn't `optional` and isn't `completed`; once all of those are done, the first optional one left. When everything is done, there's none.
+- **Current lesson** ("you are here"): the first lesson in catalog order that isn't `optional` and has no result yet (status `new`), so any quiz result, even 0 correct, moves it on. Once every required lesson has a result, the first required one that isn't `completed` (to get it right), then the first optional one left. When everything is done, there's none.
 - **XP follows the latest result:**
   - regular lesson: `round(meta.xp × correct / total)` of the latest attempt, so a perfect quiz gives the full `meta.xp` and partial scores give partial XP. XP **can go down** after a worse retry.
   - boss level: `meta.xp` when completed.
@@ -364,11 +364,11 @@ interface ProgressState {
 - All rules live in `src/domain/progress.ts` as **pure functions**. The zustand store only calls them.
 
 #### 4.6.1 Lesson locks
-- Inside a course, a lesson is **locked** until the nearest required lesson before it is `completed` (`lessonLocks`). The first lesson of a course is never locked by this rule; locks never cross courses (that's `requires`, §4.2.1).
+- Inside a course, a lesson is **locked** until the nearest required lesson before it has a **result** (`hasResult`, `lessonLocks`): any quiz attempt, whatever the score, or a completed boss level. A perfect score is still needed to complete a lesson and earn its full XP, but not to move on. The first lesson of a course is never locked by this rule; locks never cross courses (that's `requires`, §4.2.1).
 - **Optional** lessons (`optional` in `meta.json`, §3.2) are never locked, and the lessons after them don't wait for them: they wait for the required lesson before the optional one. Optional lessons still count in the course progress.
 - A lesson that already has progress (a saved attempt) stays open, even if a retry turned the lesson before it back into `in-progress`.
-- A locked lesson is shown, but can't be opened from the map, the sidebar or Next. Its URL still works: the page shows the lesson header and a "This lesson is locked" notice, "Complete 1.05 Numbers to open it.", with a link to that lesson, instead of the content.
-- The current lesson is never locked: it is the first required lesson that isn't completed.
+- A locked lesson is shown, but can't be opened from the map, the sidebar or Next. Its URL still works: the page shows the lesson header and a "This lesson is locked" notice, "Take the quiz in 1.05 Numbers to open it. Any score is enough.", with a link to that lesson, instead of the content.
+- The current lesson is never locked: it is the first required lesson without a result.
 
 ### 4.7 Profile page
 - **Level card:** a large level badge (a shield shape with the level number), total XP, and a progress bar to the next level ("50 XP to level 4").

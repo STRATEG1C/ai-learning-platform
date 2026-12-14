@@ -21,10 +21,10 @@ describe('a course that requires another one', () => {
     const worldMap = within(main().getByRole('region', { name: 'World map' }));
     const zone = worldMap.getByRole('link', { name: /MySQL Basics/ });
     expect(zone).toHaveAttribute('data-locked');
-    expect(zone).toHaveTextContent('Complete Python Basics first');
+    expect(zone).toHaveTextContent('Finish Python Basics first');
     const item = await sidebar().findByRole('link', { name: /MySQL Basics/ });
     expect(item).toHaveAttribute('data-locked');
-    expect(item).toHaveTextContent('Complete Python Basics first');
+    expect(item).toHaveTextContent('Finish Python Basics first');
   });
 
   it('opens once every lesson of the required course is completed', async () => {
@@ -39,7 +39,7 @@ describe('a course that requires another one', () => {
   it('shows what to complete on its page, without the map', async () => {
     await open('/en/mysql-basics', 'MySQL Basics');
     const notice = within(main().getByRole('region', { name: 'This course is locked' }));
-    expect(notice.getByText('To open it, complete:')).toBeVisible();
+    expect(notice.getByText('To open it, finish:')).toBeVisible();
     expect(notice.getByRole('listitem')).toHaveTextContent('Python Basics (not completed yet)');
     expect(notice.getByRole('link', { name: 'Go to Python Basics' })).toHaveAttribute(
       'href',

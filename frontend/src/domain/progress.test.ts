@@ -180,8 +180,15 @@ describe('currentLessonId', () => {
     expect(currentLessonId(LESSONS, p)).toBe('1.02');
   });
 
-  it('counts an in-progress lesson as current', () => {
-    expect(currentLessonId(LESSONS, withQuiz(EMPTY_PROGRESS, '1.01', 2))).toBe('1.01');
+  it('moves on after any result, even a low score', () => {
+    expect(currentLessonId(LESSONS, withQuiz(EMPTY_PROGRESS, '1.01', 0))).toBe('1.02');
+  });
+
+  it('comes back to a lesson that is not completed once every lesson has a result', () => {
+    let p = EMPTY_PROGRESS;
+    for (const l of [L1, L3, M1]) p = withQuiz(p, l.id, 3);
+    p = completeBoss(withQuiz(p, '1.02', 1), '1.B', NOW);
+    expect(currentLessonId(LESSONS, p)).toBe('1.02');
   });
 
   it('is null when everything is done', () => {
@@ -246,9 +253,9 @@ describe('lessonLocks', () => {
     expect(ids(lessonLocks(LESSONS, p))).toEqual({ '1.03': '1.02', '1.B': '1.03' });
   });
 
-  it('keeps the next lesson locked while the previous one is only in progress', () => {
-    const p = withQuiz(EMPTY_PROGRESS, '1.01', 1);
-    expect(ids(lessonLocks(LESSONS, p))['1.02']).toBe('1.01');
+  it('opens the next lesson after any result, even with no right answers', () => {
+    const p = withQuiz(EMPTY_PROGRESS, '1.01', 0);
+    expect(ids(lessonLocks(LESSONS, p))).toEqual({ '1.03': '1.02', '1.B': '1.03' });
   });
 
   it('never locks the first lesson of a course', () => {
@@ -468,6 +475,15 @@ describe('course requirements', () => {
       [a],
     ]);
     expect(missingRequirements(b, courses, LESSONS, allOfA)).toEqual([]);
+  });
+
+  it('counts a required course once every lesson has a result, whatever the score', () => {
+    const lowScores = completeBoss(
+      withQuiz(withQuiz(withQuiz(EMPTY_PROGRESS, '1.01', 0), '1.02', 1), '1.03', 2),
+      '1.B',
+      NOW,
+    );
+    expect(missingRequirements(b, courses, LESSONS, lowScores)).toEqual([]);
   });
 
   it('never counts a course without lessons as completed', () => {

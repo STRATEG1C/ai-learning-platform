@@ -45,7 +45,8 @@ const done = { correct: 5, total: 5 };
 
 /**
  * Progress that touches every state: completed, in progress, new and locked lessons. 1.01–1.05 are
- * completed, so 1.06 (strings), the lesson most specs open, is not locked.
+ * completed and 1.06 (strings), the lesson most specs open, is in progress, so 1.07 is open and
+ * 1.08 is locked.
  */
 export const SOME_PROGRESS: SeedProgress = {
   quiz: {
