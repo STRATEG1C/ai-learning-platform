@@ -26,6 +26,10 @@ export const GROUP_ICON_NAMES = [
 ] as const;
 export type GroupIcon = (typeof GROUP_ICON_NAMES)[number];
 
+/** Icons a course can pick instead of its biome's: the group icons and two database mascots. */
+export const COURSE_ICON_NAMES = [...GROUP_ICON_NAMES, 'dolphin', 'elephant'] as const;
+export type CourseIcon = (typeof COURSE_ICON_NAMES)[number];
+
 export interface CourseGroup {
   id: string;
   title: string;
@@ -38,6 +42,8 @@ export interface Course {
   id: string;
   number: number;
   biome: Biome;
+  /** Shown instead of the biome's icon; null for the biome's. */
+  icon: CourseIcon | null;
   /** Id of the category the course is listed under. */
   category: string;
   mapHeight: number;

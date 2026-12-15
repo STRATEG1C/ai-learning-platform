@@ -5,7 +5,7 @@ import { useParams } from 'react-router';
 import { ProgressLine } from '@/components/ProgressLine';
 import { ContentNotFoundError } from '@/data/contentRepository';
 import { useCatalog, useCourseIntro } from '@/data/hooks';
-import { BIOME_ICONS } from '@/features/lesson/biomeIcons';
+import { COURSE_ICONS } from '@/features/lesson/courseIcons';
 import { biomeStyle } from '@/features/lesson/biomeStyle';
 import { MarkdownContent } from '@/features/lesson/markdown/MarkdownContent';
 import { MapView } from '@/features/map/MapView';
@@ -30,7 +30,7 @@ export function CoursePage() {
   const [detailsOpen, setDetailsOpen] = useState(false);
   useDocumentTitleText(course?.title ?? '');
   if (!course) throw new ContentNotFoundError(`Unknown course "${courseId}"`);
-  const Icon = BIOME_ICONS[course.biome];
+  const Icon = COURSE_ICONS[course.icon ?? course.biome];
   const planned = course.status === 'planned';
 
   return (

@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { ButtonLink } from '@/components/ButtonLink';
 import { useContentLocale, useCatalog } from '@/data/hooks';
 import type { LessonMeta } from '@/domain/types';
-import { BIOME_ICONS } from '@/features/lesson/biomeIcons';
+import { COURSE_ICONS } from '@/features/lesson/courseIcons';
 import { biomeStyle } from '@/features/lesson/biomeStyle';
 import { IdBadge } from '@/features/lesson/IdBadge';
 import {
@@ -65,7 +65,7 @@ function CurrentLesson({ lesson }: { lesson: LessonMeta }) {
   const { courses } = useCatalog();
   const progress = useLessonProgress(lesson.id);
   const course = courses.find((s) => s.id === lesson.courseId);
-  const Icon = course ? BIOME_ICONS[course.biome] : null;
+  const Icon = course ? COURSE_ICONS[course.icon ?? course.biome] : null;
   return (
     <div className={styles.lesson} style={biomeStyle(course?.biome)}>
       {course && Icon && (

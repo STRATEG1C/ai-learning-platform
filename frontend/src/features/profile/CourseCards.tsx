@@ -3,7 +3,7 @@ import { Link } from 'react-router';
 import { ProgressBar } from '@/components/ProgressBar';
 import { useContentLocale } from '@/data/hooks';
 import type { ProfileSummary } from '@/domain/profile';
-import { BIOME_ICONS } from '@/features/lesson/biomeIcons';
+import { COURSE_ICONS } from '@/features/lesson/courseIcons';
 import { biomeStyle } from '@/features/lesson/biomeStyle';
 import styles from './CourseCards.module.css';
 
@@ -14,7 +14,7 @@ export function CourseCards({ courses }: { courses: ProfileSummary['courses'] })
   return (
     <ul className={styles.grid}>
       {courses.map(({ course, lessons, xp }) => {
-        const Icon = BIOME_ICONS[course.biome];
+        const Icon = COURSE_ICONS[course.icon ?? course.biome];
         return (
           <li key={course.id} className={styles.card} style={biomeStyle(course.biome)}>
             <h3 className={styles.title}>

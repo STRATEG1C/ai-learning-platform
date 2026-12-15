@@ -15,7 +15,7 @@ import { VisuallyHidden } from '@/components/VisuallyHidden';
 import { useCatalog, useContentLocale } from '@/data/hooks';
 import { WORLD_HEIGHT, WORLD_WIDTH } from '@/data/schemas';
 import type { Course } from '@/domain/types';
-import { BIOME_ICONS } from '@/features/lesson/biomeIcons';
+import { COURSE_ICONS } from '@/features/lesson/courseIcons';
 import { biomeStyle } from '@/features/lesson/biomeStyle';
 import { MapDecoration } from '@/features/map/art/MapDecoration';
 import { useCourseLocks, useCourseProgress, useLastCourseId } from '@/features/progress/hooks';
@@ -307,7 +307,7 @@ function ZoneLink({
   const { t } = useTranslation();
   const locale = useContentLocale();
   const { completed, total } = useCourseProgress(course.id);
-  const Icon = BIOME_ICONS[course.biome];
+  const Icon = COURSE_ICONS[course.icon ?? course.biome];
   const fraction = total > 0 ? completed / total : 0;
   return (
     <Link

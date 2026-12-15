@@ -112,6 +112,7 @@ Rules:
 | `id` | string | kebab-case, unique |
 | `number` | int | 1..n, unique, must match the folder prefix |
 | `biome` | enum | `meadow` \| `forest` \| `mines` \| `forge` \| `village` \| `sky` \| `castle` \| `prairie` (see §7.3) |
+| `icon` | enum, optional | Shown instead of the biome's icon wherever the course appears (course list, table of contents, world map, course page, Continue card, profile): one of the group icons, or `dolphin` (MySQL) or `elephant` (PostgreSQL), two icons drawn in the Lucide style. |
 | `category` | string | Id of the category (§3.2.1) the course is listed under in the course list (§4.4). |
 | `mapHeight` | int | Height of this course's map area in map units. Width is always 1000. |
 | `status` | enum, optional | `available` (default) or `planned`. A planned course has no lessons yet: it shows as a locked "Coming soon" zone, and its page says what it will require (§4.2.1). |

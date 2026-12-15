@@ -1,7 +1,7 @@
 // `zod/mini` keeps the runtime bundle small (spec §2). It has no default error messages:
 // `content:check` loads the English ones (see contentCheck.ts) for readable reports.
 import * as z from 'zod/mini';
-import { GROUP_ICON_NAMES } from '../domain/types.ts';
+import { COURSE_ICON_NAMES, GROUP_ICON_NAMES } from '../domain/types.ts';
 
 const kebab = z.string().check(z.regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, 'must be kebab-case'));
 
@@ -24,6 +24,8 @@ export const courseMetaSchema = z.strictObject({
   id: kebab,
   number: z.int().check(z.minimum(1)),
   biome: z.enum(BIOMES),
+  /** Shown instead of the biome's icon. */
+  icon: z.optional(z.enum(COURSE_ICON_NAMES)),
   /** Id of the category (content/categories) the course is listed under. */
   category: kebab,
   mapHeight: z.int().check(z.minimum(400), z.maximum(5000)),

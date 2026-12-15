@@ -270,6 +270,7 @@ export function createLocalContentRepository(sources: ContentSources): ContentRe
             id: entry.meta.id,
             number: entry.meta.number,
             biome: entry.meta.biome,
+            icon: entry.meta.icon ?? null,
             category: entry.meta.category,
             mapHeight: entry.meta.mapHeight,
             status: entry.meta.status,

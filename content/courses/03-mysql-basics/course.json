@@ -2,6 +2,7 @@
   "id": "mysql-basics",
   "number": 3,
   "biome": "mines",
+  "icon": "dolphin",
   "category": "databases",
   "mapHeight": 2400,
   "world": { "x": 1260, "y": 1150, "r": 240 },

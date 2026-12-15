@@ -2,6 +2,7 @@
   "id": "postgresql-basics",
   "number": 10,
   "biome": "mines",
+  "icon": "elephant",
   "category": "databases",
   "mapHeight": 1900,
   "world": { "x": 1230, "y": 1610, "r": 230 },

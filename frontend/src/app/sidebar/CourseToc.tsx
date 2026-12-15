@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Link, NavLink, useLocation, useParams } from 'react-router';
 import { useCatalog } from '@/data/hooks';
 import type { Course, GroupIcon, LessonMeta } from '@/domain/types';
-import { BIOME_ICONS } from '@/features/lesson/biomeIcons';
+import { COURSE_ICONS } from '@/features/lesson/courseIcons';
 import { GROUP_ICONS } from '@/features/lesson/groupIcons';
 import { biomeStyle } from '@/features/lesson/biomeStyle';
 import { VisuallyHidden } from '@/components/VisuallyHidden';
@@ -19,7 +19,7 @@ export function CourseToc({ course }: { course: Course }) {
   const { pathname } = useLocation();
   const { lessons } = useCatalog();
   const navRef = useRef<HTMLElement>(null);
-  const Icon = BIOME_ICONS[course.biome];
+  const Icon = COURSE_ICONS[course.icon ?? course.biome];
 
   const own = lessons.filter((l) => l.courseId === course.id);
   const byId = new Map(own.map((l) => [l.id, l]));

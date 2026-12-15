@@ -5,7 +5,7 @@ import { ProgressBar } from '@/components/ProgressBar';
 import { useCatalog } from '@/data/hooks';
 import { coursesByCategory } from '@/domain/categories';
 import type { Category, Course } from '@/domain/types';
-import { BIOME_ICONS } from '@/features/lesson/biomeIcons';
+import { COURSE_ICONS } from '@/features/lesson/courseIcons';
 import { GROUP_ICONS } from '@/features/lesson/groupIcons';
 import { biomeStyle } from '@/features/lesson/biomeStyle';
 import { useCourseLock, useCourseProgress } from '@/features/progress/hooks';
@@ -64,7 +64,7 @@ function CourseLink({ course }: { course: Course }) {
   const { t } = useTranslation();
   const { lang } = useParams();
   const { completed, total } = useCourseProgress(course.id);
-  const Icon = BIOME_ICONS[course.biome];
+  const Icon = COURSE_ICONS[course.icon ?? course.biome];
   return (
     <NavLink
       to={`/${lang}/${course.id}`}

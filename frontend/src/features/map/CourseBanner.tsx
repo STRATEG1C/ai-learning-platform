@@ -3,7 +3,7 @@ import { Link } from 'react-router';
 import { ProgressBar } from '@/components/ProgressBar';
 import { useContentLocale } from '@/data/hooks';
 import type { Course } from '@/domain/types';
-import { BIOME_ICONS } from '@/features/lesson/biomeIcons';
+import { COURSE_ICONS } from '@/features/lesson/courseIcons';
 import { biomeStyle } from '@/features/lesson/biomeStyle';
 import { useCourseProgress } from '@/features/progress/hooks';
 import styles from './CourseBanner.module.css';
@@ -13,7 +13,7 @@ export function CourseBanner({ course }: { course: Course }) {
   const { t } = useTranslation();
   const locale = useContentLocale();
   const { completed, total } = useCourseProgress(course.id);
-  const Icon = BIOME_ICONS[course.biome];
+  const Icon = COURSE_ICONS[course.icon ?? course.biome];
   const titleId = `map-course-${course.id}`;
 
   return (

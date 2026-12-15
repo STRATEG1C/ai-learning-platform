@@ -59,6 +59,8 @@ describe('schemas', () => {
     expect(courseMetaSchema.safeParse({ ...course, mapHeight: 399 }).success).toBe(false);
     expect(courseMetaSchema.safeParse({ ...course, biome: 'ocean' }).success).toBe(false);
     expect(courseMetaSchema.safeParse({ ...course, category: 'Misc Stuff' }).success).toBe(false);
+    expect(courseMetaSchema.safeParse({ ...course, icon: 'dolphin' }).success).toBe(true);
+    expect(courseMetaSchema.safeParse({ ...course, icon: 'whale' }).success).toBe(false);
   });
 
   it('rejects a quiz answer outside the options', () => {
