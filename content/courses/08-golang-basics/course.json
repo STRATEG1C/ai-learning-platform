@@ -2,6 +2,7 @@
   "id": "golang-basics",
   "number": 8,
   "biome": "prairie",
+  "category": "languages",
   "mapHeight": 1000,
   "world": { "x": 320, "y": 580, "r": 220 },
   "groups": [

@@ -1,0 +1,9 @@
+{
+  "id": "tdd",
+  "number": 16,
+  "biome": "meadow",
+  "category": "design",
+  "mapHeight": 1000,
+  "status": "planned",
+  "world": { "x": 2860, "y": 580, "r": 200 }
+}

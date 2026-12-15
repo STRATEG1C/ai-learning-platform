@@ -18,6 +18,7 @@ import {
   levelInfo,
   quizOutcome,
   recordQuizAttempt,
+  renameLessonIds,
   courseProgress,
   courseRequirements,
   missingRequirements,
@@ -504,5 +505,40 @@ describe('course requirements', () => {
     expect(courseRequirements(either, courses, LESSONS, allOfA)).toEqual([
       { courses: [planned, a], met: true },
     ]);
+  });
+});
+
+const renamedAt = '2026-11-12T12:00:00.000Z';
+
+describe('renameLessonIds', () => {
+  it('moves records to their new ids and leaves the others', () => {
+    const progress = {
+      version: 1 as const,
+      quiz: {
+        '1.01': { correct: 1, total: 3, at: renamedAt },
+        '3.14': { correct: 2, total: 3, at: renamedAt },
+      },
+      bosses: { '3.B': { completedAt: renamedAt } },
+    };
+    const result = renameLessonIds(progress, { '3.14': '10.01' });
+    expect(result.quiz).toEqual({
+      '1.01': { correct: 1, total: 3, at: renamedAt },
+      '10.01': { correct: 2, total: 3, at: renamedAt },
+    });
+    expect(result.bosses).toEqual(progress.bosses);
+  });
+
+  it('keeps a result already saved under the new id', () => {
+    const progress = {
+      version: 1 as const,
+      quiz: {
+        '3.14': { correct: 1, total: 3, at: renamedAt },
+        '10.01': { correct: 3, total: 3, at: renamedAt },
+      },
+      bosses: {},
+    };
+    expect(renameLessonIds(progress, { '3.14': '10.01' }).quiz).toEqual({
+      '10.01': { correct: 3, total: 3, at: renamedAt },
+    });
   });
 });

@@ -26,6 +26,8 @@ import styles from './WorldMap.module.css';
 
 /** Used until the stage has a size (and in tests, where nothing has one). */
 const FALLBACK_VIEW: View = { scale: 0.25, x: 0, y: 0 };
+/** A planned zone smaller than this on screen (radius in px) shows only its lock, not its label. */
+const COMPACT_BELOW = 110;
 
 const WORLD: Bounds = { minX: 0, minY: 0, maxX: WORLD_WIDTH, maxY: WORLD_HEIGHT };
 /** The ground and the mist reach far past anything you can pan to. */
@@ -194,6 +196,7 @@ export function WorldMap() {
                   <LockedZone
                     course={course}
                     missing={locks.get(course.id) ?? []}
+                    compact={course.status === 'planned' && zone.r * shown.scale < COMPACT_BELOW}
                     onFocus={() => reveal(zone.x, zone.y)}
                   />
                 ) : (
@@ -265,10 +268,13 @@ function ZoneLink({
 function LockedZone({
   course,
   missing,
+  compact,
   onFocus,
 }: {
   course: Course;
   missing: Course[][];
+  /** Only the lock shows; the title appears on hover or focus. */
+  compact: boolean;
   onFocus: () => void;
 }) {
   const { t } = useTranslation();
@@ -279,6 +285,7 @@ function LockedZone({
       to={`/${locale}/${course.id}`}
       className={styles.label}
       data-locked=""
+      data-compact={compact || undefined}
       onFocus={onFocus}
       draggable={false}
     >

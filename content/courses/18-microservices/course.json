@@ -1,0 +1,9 @@
+{
+  "id": "microservices",
+  "number": 18,
+  "biome": "castle",
+  "category": "architecture",
+  "mapHeight": 1000,
+  "status": "planned",
+  "world": { "x": 2920, "y": 1040, "r": 200 }
+}

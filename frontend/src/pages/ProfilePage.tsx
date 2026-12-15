@@ -25,7 +25,7 @@ export function ProfilePage() {
             <h2 id="profile-courses" className={styles.groupTitle}>
               {t('profile.courses.title')}
             </h2>
-            <CourseCards courses={summary.courses} />
+            <CourseCards courses={summary.courses.filter((c) => c.course.status !== 'planned')} />
           </section>
           {summary.bossBadges.length > 0 && (
             <section className={styles.group} aria-labelledby="profile-bosses">

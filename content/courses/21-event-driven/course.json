@@ -1,0 +1,9 @@
+{
+  "id": "event-driven",
+  "number": 21,
+  "biome": "castle",
+  "category": "architecture",
+  "mapHeight": 1000,
+  "status": "planned",
+  "world": { "x": 3460, "y": 1260, "r": 200 }
+}

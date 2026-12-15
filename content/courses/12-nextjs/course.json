@@ -1,0 +1,9 @@
+{
+  "id": "nextjs",
+  "number": 12,
+  "biome": "sky",
+  "category": "frameworks",
+  "mapHeight": 1000,
+  "status": "planned",
+  "world": { "x": 2400, "y": 700, "r": 200 }
+}

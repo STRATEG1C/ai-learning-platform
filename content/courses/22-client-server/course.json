@@ -1,0 +1,9 @@
+{
+  "id": "client-server",
+  "number": 22,
+  "biome": "castle",
+  "category": "architecture",
+  "mapHeight": 1000,
+  "status": "planned",
+  "world": { "x": 3500, "y": 1720, "r": 200 }
+}

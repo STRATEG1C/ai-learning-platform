@@ -263,6 +263,17 @@
     "facts": "{{minutes}} min · {{xp}} XP",
     "optional": "Optional"
   },
+  "categories": {
+    "languages": "Programming languages",
+    "frameworks": "Frameworks and libraries",
+    "practice": "Practice",
+    "databases": "Databases",
+    "platform": "Platform knowledge",
+    "design": "Design principles",
+    "architecture": "Architectural principles",
+    "dsa": "Data structures and algorithms",
+    "tools": "Tools"
+  },
   "course": {
     "locked": {
       "title": "This course is locked",

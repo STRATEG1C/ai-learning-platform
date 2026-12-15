@@ -1,0 +1,9 @@
+{
+  "id": "layered-architecture",
+  "number": 20,
+  "biome": "castle",
+  "category": "architecture",
+  "mapHeight": 1000,
+  "status": "planned",
+  "world": { "x": 3040, "y": 1490, "r": 200 }
+}

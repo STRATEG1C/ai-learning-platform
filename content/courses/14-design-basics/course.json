@@ -1,0 +1,9 @@
+{
+  "id": "design-basics",
+  "number": 14,
+  "biome": "meadow",
+  "category": "design",
+  "mapHeight": 1000,
+  "status": "planned",
+  "world": { "x": 2420, "y": 230, "r": 200 }
+}

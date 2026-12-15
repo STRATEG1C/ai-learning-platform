@@ -17,20 +17,26 @@ async function open(path: string) {
 }
 
 describe('sidebar course list', () => {
-  it('lists every course with its progress, planned ones as coming soon', async () => {
+  it('lists every course under its category, planned ones as coming soon', async () => {
     seedProgress({ quiz: { '1.01': { correct: 3, total: 3 } } });
     await open('/en');
     const nav = within(await sidebar().findByRole('navigation', { name: 'Courses' }));
     const links = nav.getAllByRole('link');
     expect(links.map((a) => a.getAttribute('href'))).toEqual([
       '/en/python-basics',
-      '/en/mysql-basics',
       '/en/fastapi',
+      '/en/mysql-basics',
     ]);
     expect(links[0]).toHaveTextContent(/^Python Basics/);
     expect(links[0]).toHaveTextContent('1 / 2 lessons');
-    expect(links[2]).toHaveTextContent('FastAPI');
-    expect(links[2]).toHaveTextContent('Coming soon');
+    expect(links[1]).toHaveTextContent('FastAPI');
+    expect(links[1]).toHaveTextContent('Coming soon');
+    expect(nav.getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual([
+      'Programming languages',
+      'Frameworks and libraries',
+      'Databases',
+    ]);
+    expect(nav.getByRole('list', { name: 'Databases' })).toHaveTextContent('MySQL Basics');
   });
 
   it('is shown on pages outside a course too', async () => {

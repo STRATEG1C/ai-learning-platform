@@ -29,6 +29,22 @@ export interface LevelInfo {
 
 // ---- facts ----
 
+/** Moves results saved under old lesson ids to the new ids. A result already under a new id wins. */
+export function renameLessonIds(
+  progress: ProgressState,
+  renames: Record<LessonId, LessonId>,
+): ProgressState {
+  const rename = <T>(records: Record<LessonId, T>): Record<LessonId, T> => {
+    const result: Record<LessonId, T> = {};
+    for (const [id, record] of Object.entries(records)) {
+      const target = renames[id] ?? id;
+      if (target === id || !(target in records)) result[target] = record;
+    }
+    return result;
+  };
+  return { ...progress, quiz: rename(progress.quiz), bosses: rename(progress.bosses) };
+}
+
 /** Every finished attempt replaces the saved result, even a lower one. */
 export function recordQuizAttempt(
   progress: ProgressState,

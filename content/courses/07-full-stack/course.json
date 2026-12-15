@@ -2,6 +2,7 @@
   "id": "full-stack",
   "number": 7,
   "biome": "castle",
+  "category": "practice",
   "mapHeight": 1000,
   "status": "planned",
   "requires": [

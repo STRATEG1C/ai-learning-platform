@@ -2,6 +2,7 @@
   "id": "python-basics",
   "number": 1,
   "biome": "meadow",
+  "category": "languages",
   "mapHeight": 4300,
   "world": { "x": 420, "y": 1180, "r": 240 },
   "groups": [

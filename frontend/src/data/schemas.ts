@@ -1,7 +1,7 @@
 // `zod/mini` keeps the runtime bundle small (spec §2). It has no default error messages:
 // `content:check` loads the English ones (see contentCheck.ts) for readable reports.
 import * as z from 'zod/mini';
-import { GROUP_ICON_NAMES } from '../domain/types.ts';
+import { COURSE_CATEGORIES, GROUP_ICON_NAMES } from '../domain/types.ts';
 
 const kebab = z.string().check(z.regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, 'must be kebab-case'));
 
@@ -17,13 +17,15 @@ export const BIOMES = [
 ] as const;
 
 /** The world map is a fixed box of these units; zones are placed in it by hand. */
-export const WORLD_WIDTH = 2400;
-export const WORLD_HEIGHT = 1600;
+export const WORLD_WIDTH = 4000;
+export const WORLD_HEIGHT = 2200;
 
 export const courseMetaSchema = z.strictObject({
   id: kebab,
   number: z.int().check(z.minimum(1)),
   biome: z.enum(BIOMES),
+  /** The heading the course is listed under. */
+  category: z.enum(COURSE_CATEGORIES),
   mapHeight: z.int().check(z.minimum(400), z.maximum(5000)),
   /** A planned course has no lessons yet: it shows as a locked zone. */
   status: z._default(z.enum(['available', 'planned']), 'available'),

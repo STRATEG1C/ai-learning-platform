@@ -1,9 +1,0 @@
-{
-  "id": "3.20",
-  "slug": "postgresql-indexes-and-explain",
-  "order": 20,
-  "type": "lesson",
-  "xp": 70,
-  "durationMin": 85,
-  "status": "draft"
-}

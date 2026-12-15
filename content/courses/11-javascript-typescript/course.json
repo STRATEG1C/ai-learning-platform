@@ -1,0 +1,9 @@
+{
+  "id": "javascript-typescript",
+  "number": 11,
+  "biome": "forest",
+  "category": "languages",
+  "mapHeight": 1000,
+  "status": "planned",
+  "world": { "x": 680, "y": 1640, "r": 200 }
+}

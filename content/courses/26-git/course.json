@@ -1,0 +1,9 @@
+{
+  "id": "git",
+  "number": 26,
+  "biome": "forge",
+  "category": "tools",
+  "mapHeight": 1000,
+  "status": "planned",
+  "world": { "x": 1780, "y": 1620, "r": 200 }
+}

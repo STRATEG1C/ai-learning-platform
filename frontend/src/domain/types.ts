@@ -3,6 +3,20 @@ export type Biome =
 export type LessonId = string; // "1.03", "1.B"
 export type LessonStatus = 'new' | 'in-progress' | 'completed';
 
+/** Headings of the course list, in the order shown. Titles are in the app locale files. */
+export const COURSE_CATEGORIES = [
+  'languages',
+  'frameworks',
+  'practice',
+  'databases',
+  'platform',
+  'design',
+  'architecture',
+  'dsa',
+  'tools',
+] as const;
+export type CourseCategory = (typeof COURSE_CATEGORIES)[number];
+
 export const GROUP_ICON_NAMES = [
   'book',
   'blocks',
@@ -33,6 +47,7 @@ export interface Course {
   id: string;
   number: number;
   biome: Biome;
+  category: CourseCategory;
   mapHeight: number;
   /** A planned course has no lessons yet: its page says "Coming soon". */
   status: 'available' | 'planned';

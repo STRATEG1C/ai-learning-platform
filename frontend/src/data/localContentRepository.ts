@@ -223,6 +223,7 @@ export function createLocalContentRepository(sources: ContentSources): ContentRe
             id: entry.meta.id,
             number: entry.meta.number,
             biome: entry.meta.biome,
+            category: entry.meta.category,
             mapHeight: entry.meta.mapHeight,
             status: entry.meta.status,
             requires: entry.meta.requires.map((r) => (typeof r === 'string' ? [r] : r)),

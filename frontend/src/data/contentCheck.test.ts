@@ -31,6 +31,7 @@ const courseJson = {
   id: 'basics',
   number: 1,
   biome: 'meadow',
+  category: 'languages',
   mapHeight: 1000,
   world: { x: 500, y: 500, r: 200 },
 };

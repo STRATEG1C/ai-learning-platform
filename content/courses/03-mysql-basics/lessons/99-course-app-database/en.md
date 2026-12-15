@@ -85,7 +85,7 @@ The database is called `course_app` and runs in the `journey-mysql` container of
 
 ### What MySQL 8.4 gives you
 
-The queries use **window functions** (`ROW_NUMBER() OVER (...)`) and **CTEs** (`WITH name AS (...)`). Lessons 3.16 and 3.17 teach them on PostgreSQL. MySQL 8.4 has both, with the same syntax, so you can use them here. You also use what Section 3 taught about keys (3.06), joins (3.07), indexes (3.08), transactions (3.09), schema design (3.10), SQLAlchemy (3.12) and Alembic (3.13), and pytest (2.15).
+The queries use **window functions** (`ROW_NUMBER() OVER (...)`) and **CTEs** (`WITH name AS (...)`). Lessons 10.03 and 10.04 of PostgreSQL Basics teach them. MySQL 8.4 has both, with the same syntax, so you can use them here. You also use what this course taught about keys (3.06), joins (3.07), indexes (3.08), transactions (3.09), schema design (3.10), SQLAlchemy (3.12) and Alembic (3.13), and pytest (2.15).
 
 The output in this level comes from MySQL 8.4.13, Python 3.13, SQLAlchemy 2.1.10, Alembic 1.20.1, mypy 2.4.1 and pytest 9.2.0. Yours may be newer. The whole level takes about three hours.
 
@@ -624,7 +624,7 @@ Add the next queries to `queries.sql`, each one after `SET @user_id = 1;`. Befor
 Run the file for Ada (`@user_id = 1`) and for Ben (`@user_id = 2`). Also check `ROUND` itself: what does MySQL give for 12.5, and how does it compare with the `round()` of Python, and with the `Math.round()` that the app's own TypeScript uses?
 
 :::tip
-Hint: `lesson_state` starts from `lessons`, joins `sections` for the course order, and uses `LEFT JOIN` for the latest attempts and for `boss_completions` (the boss row only for this user, in the `ON` condition). One `CASE` gives the status, and a second one gives the XP, with the boss rule first. Keep `xp * correct / total` as it is, with integers only. Lesson 3.05 has `CASE` and `GROUP BY`, and 3.17 has `ROW_NUMBER()`.
+Hint: `lesson_state` starts from `lessons`, joins `sections` for the course order, and uses `LEFT JOIN` for the latest attempts and for `boss_completions` (the boss row only for this user, in the `ON` condition). One `CASE` gives the status, and a second one gives the XP, with the boss rule first. Keep `xp * correct / total` as it is, with integers only. Lesson 3.05 has `CASE` and `GROUP BY`, and 10.04 has `ROW_NUMBER()`.
 :::
 
 :::solution
@@ -3234,6 +3234,6 @@ Set `COURSE_DB_PASSWORD` in the terminal where you run `pytest` or `alembic`. Th
 
 These extras have no solutions: you are ready to design them yourself.
 
-- **Run the schema on PostgreSQL.** Start `journey-postgres` (lesson 3.14), write `schema_pg.sql` for a database `course_app` (identity columns, `TIMESTAMP`, `TEXT`), load the same seed, and rewrite query 2 with `DISTINCT ON` (lesson 3.16). Do both queries give the same rows?
-- **A `user_xp` view.** Make the CTE `lesson_state` a view that takes the user from a column, so the queries do not repeat it (lesson 3.22 shows views on PostgreSQL, and MySQL has them too). What does the view need, so that it covers every user at once?
+- **Run the schema on PostgreSQL.** Start `journey-postgres` (lesson 10.01), write `schema_pg.sql` for a database `course_app` (identity columns, `TIMESTAMP`, `TEXT`), load the same seed, and rewrite query 2 with `DISTINCT ON` (lesson 10.03). Do both queries give the same rows?
+- **A `user_xp` view.** Make the CTE `lesson_state` a view that takes the user from a column, so the queries do not repeat it (lesson 10.09 shows views on PostgreSQL, and MySQL has them too). What does the view need, so that it covers every user at once?
 - **An import program.** Write a script that reads the `content/` folders of this repository (`section.json`, each `meta.json` and the frontmatter of `en.md` and `uk.md`) and fills `sections`, `lessons` and the two translation tables. Run it twice: the second run must not fail or duplicate anything.

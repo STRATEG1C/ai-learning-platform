@@ -11,6 +11,22 @@
 - **Lesson length:** 30–45 minutes of reading + practice.
 - **Boss level:** a mini-project at the end of a course, combining its lessons.
 
+## Course categories
+
+The course list (sidebar) groups courses under these headings, in this order; inside a heading, courses go by number. The category is `category` in `course.json` (technical-spec.md §3.2).
+
+| Category | Courses |
+|---|---|
+| Programming languages | 1 Python Basics, 2 Python Intermediate, 8 Golang Basics, 9 Golang Intermediate, 11 JavaScript + TypeScript |
+| Frameworks and libraries | 4 FastAPI, 6 Learn React, 12 Next.js |
+| Practice | 7 Full Stack Application |
+| Databases | 3 MySQL Basics, 10 PostgreSQL Basics |
+| Platform knowledge | 5 Course Backend, 13 API Design |
+| Design principles | 14 Design Basics, 15 MVC Pattern, 16 TDD, 17 DDD |
+| Architectural principles | 18 Microservices … 24 Feature-Sliced Design |
+| Data structures and algorithms | 25 DSA Basics |
+| Tools | 26 Git, 27 Centralized Logging, 28 Jenkins |
+
 ## Multi-language strategy
 
 Two separate layers:
@@ -130,19 +146,25 @@ No requirements.
 | 3.11 | Python + PyMySQL, preventing SQL injection |
 | 3.12 | SQLAlchemy ORM |
 | 3.13 | Migrations with Alembic |
-| | **PostgreSQL** (builds on 3.01–3.13: what PostgreSQL does differently or adds; later courses keep MySQL) |
-| 3.14 | PostgreSQL: first steps (Docker, `psql`, schemas and roles, types, the travel journal schema) |
-| 3.15 | Writing & reading data the PostgreSQL way: `RETURNING`, sequences, upserts, case-sensitive text, dates and intervals, `FILTER` |
-| 3.16 | CTEs, recursive queries, `generate_series`, `DISTINCT ON` |
-| 3.17 | Window functions |
-| 3.18 | JSONB and arrays |
-| 3.19 | Your own types and constraints: enums, domains, generated columns, ranges and exclusion constraints |
-| 3.20 | Indexes in PostgreSQL & `EXPLAIN ANALYZE`: B-tree, GIN, partial and expression indexes |
-| 3.21 | Transactions & MVCC: isolation levels, `VACUUM`, transactional DDL |
-| 3.22 | Views, materialized views, functions and triggers |
-| 3.23 | Full-text search |
-| 3.24 | Python + psycopg 3; SQLAlchemy and Alembic on PostgreSQL |
 | 3.B | 🏆 Boss: design the course app's database schema |
+
+## Course 10: PostgreSQL Basics
+
+Biome `mines`, like Course 3. No requirements, but it builds on MySQL Basics (3.01–3.13): what PostgreSQL does differently or adds, on the same travel journal. Later courses keep MySQL. Saved results of the old ids 3.14–3.24 move to 10.01–10.11 when progress is loaded.
+
+| ID | Lesson |
+|---|---|
+| 10.01 | PostgreSQL: first steps (Docker, `psql`, schemas and roles, types, the travel journal schema) |
+| 10.02 | Writing & reading data the PostgreSQL way: `RETURNING`, sequences, upserts, case-sensitive text, dates and intervals, `FILTER` |
+| 10.03 | CTEs, recursive queries, `generate_series`, `DISTINCT ON` |
+| 10.04 | Window functions |
+| 10.05 | JSONB and arrays |
+| 10.06 | Your own types and constraints: enums, domains, generated columns, ranges and exclusion constraints |
+| 10.07 | Indexes in PostgreSQL & `EXPLAIN ANALYZE`: B-tree, GIN, partial and expression indexes |
+| 10.08 | Transactions & MVCC: isolation levels, `VACUUM`, transactional DDL |
+| 10.09 | Views, materialized views, functions and triggers |
+| 10.10 | Full-text search |
+| 10.11 | Python + psycopg 3; SQLAlchemy and Alembic on PostgreSQL |
 
 ## Course 4: Python Framework (FastAPI)
 
@@ -243,6 +265,31 @@ Biome `prairie`. Doesn't require another course. Only the first lessons are plan
 
 Biome `prairie`, like Course 8. Requires Golang Basics. Planned: shown as "Coming soon" on the world map; no lessons yet.
 
+## Courses 11–28: planned
+
+Shown as "Coming soon" on the world map and in the course list; no lessons yet.
+
+| # | Course | Category |
+|---|---|---|
+| 11 | JavaScript + TypeScript | Programming languages |
+| 12 | Next.js | Frameworks and libraries |
+| 13 | API Design (REST, GraphQL, gRPC) | Platform knowledge |
+| 14 | Design Basics (OOP, clean code, CAP theorem, ACID, GoF patterns) | Design principles |
+| 15 | MVC Pattern | Design principles |
+| 16 | TDD | Design principles |
+| 17 | DDD | Design principles |
+| 18 | Microservices | Architectural principles |
+| 19 | Publish-Subscribe | Architectural principles |
+| 20 | Layered Architecture | Architectural principles |
+| 21 | Event-Driven Architecture | Architectural principles |
+| 22 | Client-Server | Architectural principles |
+| 23 | Hexagonal Architecture | Architectural principles |
+| 24 | Feature-Sliced Design | Architectural principles |
+| 25 | DSA Basics (Big O, sorting, trees, graphs) | Data structures and algorithms |
+| 26 | Git | Tools |
+| 27 | Centralized Logging (ELK, Loki, Grafana) | Tools |
+| 28 | Jenkins | Tools |
+
 ---
 
 ## Open decisions
@@ -252,4 +299,5 @@ Biome `prairie`, like Course 8. Requires Golang Basics. Planned: shown as "Comin
 - [x] Overlaps with Course 4: keep 4.01 (HTTP & REST) and 4.02 (async / await) as deeper, FastAPI-focused versions of 2.17–2.18
 - [x] Python framework: FastAPI
 - [ ] Second language(s) for translation
+- [ ] React 6.01 (JavaScript refresher) overlaps JavaScript + TypeScript (Course 11): drop it or keep it short once Course 11 exists
 - [x] Styling approach for the course app: CSS Modules + design tokens (see technical-spec.md §2)

@@ -2,6 +2,7 @@
   "id": "course-backend",
   "number": 5,
   "biome": "village",
+  "category": "platform",
   "mapHeight": 1000,
   "status": "planned",
   "requires": ["python-intermediate", "mysql-basics"],

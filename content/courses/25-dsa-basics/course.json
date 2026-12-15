@@ -1,0 +1,9 @@
+{
+  "id": "dsa-basics",
+  "number": 25,
+  "biome": "forest",
+  "category": "dsa",
+  "mapHeight": 1000,
+  "status": "planned",
+  "world": { "x": 1080, "y": 60, "r": 200 }
+}

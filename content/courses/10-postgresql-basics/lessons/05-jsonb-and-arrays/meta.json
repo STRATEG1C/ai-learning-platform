@@ -1,0 +1,9 @@
+{
+  "id": "10.05",
+  "slug": "jsonb-and-arrays",
+  "order": 5,
+  "type": "lesson",
+  "xp": 65,
+  "durationMin": 60,
+  "status": "draft"
+}

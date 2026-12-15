@@ -5,6 +5,7 @@ const course = {
   id: 'python-basics',
   number: 1,
   biome: 'meadow',
+  category: 'languages',
   mapHeight: 1400,
   world: { x: 400, y: 1100, r: 240 },
 };
@@ -57,6 +58,7 @@ describe('schemas', () => {
     expect(lessonMetaSchema.parse(lesson).optional).toBe(false);
     expect(courseMetaSchema.safeParse({ ...course, mapHeight: 399 }).success).toBe(false);
     expect(courseMetaSchema.safeParse({ ...course, biome: 'ocean' }).success).toBe(false);
+    expect(courseMetaSchema.safeParse({ ...course, category: 'misc' }).success).toBe(false);
   });
 
   it('rejects a quiz answer outside the options', () => {

@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { NavLink, useParams } from 'react-router';
 import { ProgressBar } from '@/components/ProgressBar';
 import { useCatalog } from '@/data/hooks';
+import { coursesByCategory } from '@/domain/categories';
 import type { Course } from '@/domain/types';
 import { BIOME_ICONS } from '@/features/lesson/biomeIcons';
 import { biomeStyle } from '@/features/lesson/biomeStyle';
@@ -10,7 +11,7 @@ import { useCourseLock, useCourseProgress } from '@/features/progress/hooks';
 import { useLockNote } from '@/features/progress/useLockNote';
 import styles from './SidebarNav.module.css';
 
-/** Every course in order. Planned and locked courses open a page with what to complete first. */
+/** Every course, under its category heading. Planned and locked courses open a page with what to complete first. */
 export function CourseList() {
   const { t } = useTranslation();
   const { courses } = useCatalog();
@@ -19,13 +20,20 @@ export function CourseList() {
       <h2 id="sidebar-courses" className={styles.heading}>
         {t('sidebar.courses')}
       </h2>
-      <ol className={styles.list}>
-        {courses.map((course) => (
-          <li key={course.id}>
-            <CourseItem course={course} />
-          </li>
-        ))}
-      </ol>
+      {coursesByCategory(courses).map(({ category, courses: inCategory }) => (
+        <div key={category} className={styles.category}>
+          <h3 id={`sidebar-category-${category}`} className={styles.categoryTitle}>
+            {t(`categories.${category}`)}
+          </h3>
+          <ol className={styles.list} aria-labelledby={`sidebar-category-${category}`}>
+            {inCategory.map((course) => (
+              <li key={course.id}>
+                <CourseItem course={course} />
+              </li>
+            ))}
+          </ol>
+        </div>
+      ))}
     </nav>
   );
 }
