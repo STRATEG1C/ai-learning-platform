@@ -31,6 +31,35 @@ export const Elephant = createLucideIcon('elephant', [
   ['circle', { cx: '6.3', cy: '9.6', r: '.6', fill: 'currentColor', key: 'eye' }],
 ]);
 
+/** Two snakes, head to tail, like the Python logo. */
+export const PythonSnakes = createLucideIcon('python', [
+  [
+    'path',
+    {
+      d: 'M12 2.5H9.8C8 2.5 7.2 3.4 7.2 5v2.3H12V8H5.2C3.4 8 2.5 9.6 2.5 12s.9 4 2.7 4h1.9v-2.3c0-1.8 1-2.8 2.8-2.8h4.2c1.6 0 2.6-1 2.6-2.6V5c0-1.6-1-2.5-2.8-2.5z',
+      key: 'top',
+    },
+  ],
+  [
+    'path',
+    {
+      d: 'M12 21.5h2.2c1.8 0 2.6-.9 2.6-2.5v-2.3H12V16h6.8c1.8 0 2.7-1.6 2.7-4s-.9-4-2.7-4h-1.9v2.3c0 1.8-1 2.8-2.8 2.8H9.9c-1.6 0-2.6 1-2.6 2.6V19c0 1.6 1 2.5 2.8 2.5z',
+      key: 'bottom',
+    },
+  ],
+  ['circle', { cx: '9.7', cy: '5', r: '.6', fill: 'currentColor', key: 'top-eye' }],
+  ['circle', { cx: '14.3', cy: '19', r: '.6', fill: 'currentColor', key: 'bottom-eye' }],
+]);
+
+/** The Go gopher: round head, big eyes and two front teeth. */
+export const Gopher = createLucideIcon('gopher', [
+  ['path', { d: 'M5 10c0-4 3-6.5 7-6.5s7 2.5 7 6.5v6c0 3.2-3 5-7 5s-7-1.8-7-5z', key: 'head' }],
+  ['path', { d: 'M5.6 6.4a1.5 1.5 0 1 1 1.9-1.9M18.4 6.4a1.5 1.5 0 1 0-1.9-1.9', key: 'ears' }],
+  ['circle', { cx: '9', cy: '9.5', r: '2.2', key: 'left-eye' }],
+  ['circle', { cx: '15', cy: '9.5', r: '2.2', key: 'right-eye' }],
+  ['path', { d: 'M10.8 14h2.4v2.4h-2.4zM12 14v2.4', key: 'teeth' }],
+]);
+
 /**
  * Every icon a course can show: its own (`icon` in course.json) or its biome's. Look it up with
  * `COURSE_ICONS[course.icon ?? course.biome]`; the two sets of names don't overlap.
@@ -40,4 +69,6 @@ export const COURSE_ICONS: Record<CourseIcon | Biome, LucideIcon> = {
   ...GROUP_ICONS,
   dolphin: Dolphin,
   elephant: Elephant,
+  gopher: Gopher,
+  python: PythonSnakes,
 };

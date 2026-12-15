@@ -2,6 +2,7 @@
   "id": "python-intermediate",
   "number": 2,
   "biome": "forest",
+  "icon": "python",
   "category": "languages",
   "mapHeight": 3100,
   "requires": ["python-basics"],

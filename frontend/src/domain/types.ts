@@ -26,8 +26,14 @@ export const GROUP_ICON_NAMES = [
 ] as const;
 export type GroupIcon = (typeof GROUP_ICON_NAMES)[number];
 
-/** Icons a course can pick instead of its biome's: the group icons and two database mascots. */
-export const COURSE_ICON_NAMES = [...GROUP_ICON_NAMES, 'dolphin', 'elephant'] as const;
+/** Icons a course can pick instead of its biome's: the group icons, and icons for languages and databases. */
+export const COURSE_ICON_NAMES = [
+  ...GROUP_ICON_NAMES,
+  'dolphin',
+  'elephant',
+  'gopher',
+  'python',
+] as const;
 export type CourseIcon = (typeof COURSE_ICON_NAMES)[number];
 
 export interface CourseGroup {

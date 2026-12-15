@@ -2,6 +2,7 @@
   "id": "golang-intermediate",
   "number": 9,
   "biome": "prairie",
+  "icon": "gopher",
   "category": "languages",
   "mapHeight": 1000,
   "status": "planned",
