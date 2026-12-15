@@ -36,6 +36,17 @@ describe('zoneOwner', () => {
       expect([a, b]).toContain(owner);
     }
   });
+
+  it('fills the hole where four zones meet, but not the open land outside them', () => {
+    const square: Zone[] = [
+      { id: 'nw', x: 0, y: 0, r: 200 },
+      { id: 'ne', x: 700, y: 0, r: 200 },
+      { id: 'sw', x: 0, y: 700, r: 200 },
+      { id: 'se', x: 700, y: 700, r: 200 },
+    ];
+    expect(square).toContain(zoneOwner(350, 350, square));
+    expect(zoneOwner(350, -500, square)).toBeNull();
+  });
 });
 
 describe('zonePaths', () => {

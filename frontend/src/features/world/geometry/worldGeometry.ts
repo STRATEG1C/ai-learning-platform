@@ -41,6 +41,12 @@ const NEAR = 1.3;
 const STRIP = 2.12;
 /** The same for the corner where three zones meet. */
 const CORNER = 3.45;
+/**
+ * A point with zones this close (as a share of their reach) on every side is a hole where several
+ * zones meet: it is land too. "Every side" means no gap wider than OPEN_SIDE between their directions.
+ */
+const ENCLOSE = 1.7;
+const OPEN_SIDE = Math.PI * 0.8;
 
 /**
  * The terrain beyond the zones is laid out on this fixed grid of the world, never from the
@@ -91,10 +97,23 @@ export function zoneOwner(px: number, py: number, zones: Zone[]): Zone | null {
   let third = Infinity;
   let best: Zone | null = null;
   let bestPower = Infinity;
+  // Zones close enough to enclose the point: their directions, and the nearest by power distance.
+  const around: number[] = [];
+  let enclosing: Zone | null = null;
+  let enclosingPower = Infinity;
   for (const zone of zones) {
     const dx = px - zone.x;
     const dy = py - zone.y;
-    const ratio = Math.hypot(dx, dy) / reach(zone, Math.atan2(dy, dx));
+    const angle = Math.atan2(dy, dx);
+    const ratio = Math.hypot(dx, dy) / reach(zone, angle);
+    if (ratio <= ENCLOSE) {
+      around.push(angle);
+      const power = (wx - zone.x) ** 2 + (wy - zone.y) ** 2 - zone.r ** 2;
+      if (power < enclosingPower) {
+        enclosingPower = power;
+        enclosing = zone;
+      }
+    }
     if (ratio > NEAR) continue;
     if (ratio < first) {
       third = second;
@@ -111,7 +130,16 @@ export function zoneOwner(px: number, py: number, zones: Zone[]): Zone | null {
     }
   }
   const between = first + second <= STRIP || first + second + third <= CORNER;
-  return first <= 1 || between ? best : null;
+  if (first <= 1 || between) return best;
+  return isSurrounded(around) ? enclosing : null;
+}
+
+/** True when the directions leave no side open wider than OPEN_SIDE. */
+function isSurrounded(angles: number[]): boolean {
+  if (angles.length < 3) return false;
+  const sorted = [...angles].sort((a, b) => a - b);
+  const gaps = sorted.map((angle, i) => (sorted[i + 1] ?? (sorted[0] ?? 0) + Math.PI * 2) - angle);
+  return Math.max(...gaps) < OPEN_SIDE;
 }
 
 /**
