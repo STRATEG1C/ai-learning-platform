@@ -43,6 +43,13 @@ func main() {
 - **`func main() { ... }`.** A **function** is a named block of code. The program starts by running `main`, and it ends when `main` ends. The code goes between the curly braces `{` and `}`.
 - **`strings.ToUpper(name)`.** To use something from another package, you write the package name, a dot, and the name of the function. `name := "gopher"` stores a value in a variable; you will learn all about variables in the next lesson.
 
+```check
+question: "Where does a Go program start running?"
+options: ["At the first line of `main.go`", "In the function `main` of `package main`", "In the first package it imports"]
+answer: 1
+explanation: "The program starts by running `main` in `package main`, and it ends when `main` ends."
+```
+
 ### Running and building
 
 You have used `go run .`, which compiles the program into a temporary file and runs it straight away. To get a real program file, use `go build`:
@@ -65,7 +72,26 @@ Output:
 Hello, GOPHER
 ```
 
-`go build` names the program after the module, here `hello` (`hello.exe` on Windows). Use `go run .` while you work, and `go build` when you want a program to keep, copy or give to someone else.
+`go build` names the program after the module, here `hello` (`hello.exe` on Windows). Which one should you use?
+
+```tabs
+label: Compare the commands
+tabs:
+  - title: go run .
+    body: |
+      Use it **while you work**.
+
+      - Compiles the program into a temporary file
+      - Runs it straight away
+      - Keeps no program file
+  - title: go build
+    body: |
+      Use it for a program to **keep, copy or give to someone else**.
+
+      - Compiles the program into a file named after the module: `hello` (`hello.exe` on Windows)
+      - Doesn't run it: you start the file yourself
+      - The file runs on computers without Go
+```
 
 ### A program in several files
 
@@ -137,11 +163,35 @@ func main() {
 }
 ```
 
+This is how `main.go` finds the package:
+
+```flow
+- icon: file
+  title: "`go.mod`"
+  text: "Names the module: `module hello`"
+- icon: layers
+  title: "Folder `greet`"
+  text: "Holds `greet.go`, which starts with `package greet`"
+- icon: package
+  title: "`import \"hello/greet\"`"
+  text: Module name, a slash, then the folder
+- icon: code
+  title: "`greet.Hello()`"
+  text: Package name, a dot, an exported name
+```
+
 Three things make this work:
 
 1. **The import path** is the module name from `go.mod` (`hello`) followed by the folder: `"hello/greet"`. A package in a deeper folder, such as `hello/store/db`, is imported as `"hello/store/db"`, and you use it by its last part: `db.Save(...)`.
 2. **The capital letter.** Only names that start with a capital letter are **exported**: visible to other packages. `Hello` can be used from `main`; a function called `hello` could only be used inside `greet`. Go has no `public` or `private` keywords; the first letter decides.
 3. **The blank line** between `"fmt"` and `"hello/greet"` is a convention: standard packages first, then your own. `gofmt` keeps each group sorted.
+
+```check
+question: "Your module `hello` has a package in the folder `store/db`. After `import \"hello/store/db\"`, how do you call its function `Save`?"
+options: ["`store.db.Save()`", "`db.Save()`", "`hello.store.db.Save()`"]
+answer: 1
+explanation: "You use a package by the last part of its import path: `db`."
+```
 
 :::tip
 A folder called `internal` is special: packages inside it can only be imported by code in the folder that contains `internal`. Use it, for example `hello/internal/store`, for code that other projects shouldn't depend on.
@@ -256,6 +306,23 @@ step 3
 not a number: strconv.Atoi: parsing "42x": invalid syntax
 ```
 
+Go's syntax in four numbers:
+
+```facts
+- value: 0
+  label: semicolons to type at the end of lines
+  icon: code
+- value: 1
+  label: "loop keyword: `for`, no `while`"
+  icon: zap
+- value: 0
+  label: "exceptions: errors are ordinary values"
+  icon: shield
+- value: 1
+  label: "code style for everyone, set by `gofmt`"
+  icon: sparkles
+```
+
 What may look unusual if you know other languages:
 
 - **No semicolons.** Go adds them at the end of lines by itself. That's why the opening `{` must stay on the same line as `func`, `if` or `for` (see "Common mistakes").
@@ -267,6 +334,13 @@ What may look unusual if you know other languages:
 - **Capital letters export**, as you saw with `greet.Hello`.
 - **Unused imports and variables are errors**, not warnings.
 - **One style for everyone.** `gofmt` decides indentation (tabs) and spacing, so there are no style debates.
+
+```check
+question: "Go has no `while`. How do you write a loop that runs while `x < 10`?"
+options: ["`while x < 10 {`", "`for x < 10 {`", "`loop (x < 10) {`"]
+answer: 1
+explanation: "`for` is Go's only loop. With just a condition, it works like `while` in other languages."
+```
 
 ## 🛠 Try it
 
