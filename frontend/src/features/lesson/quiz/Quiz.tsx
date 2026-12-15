@@ -3,7 +3,16 @@ import { useTranslation } from 'react-i18next';
 import type { QuizOutcome } from '@/domain/progress';
 import { parseQuiz } from '@/data/quiz';
 import type { QuizQuestion } from '@/data/schemas';
-import { check, createQuiz, next, retry, score, select, type QuizResult } from './quizMachine';
+import {
+  check,
+  createQuiz,
+  currentQuestion,
+  next,
+  retry,
+  score,
+  select,
+  type QuizResult,
+} from './quizMachine';
 import { QuizQuestionCard } from './QuizQuestionCard';
 import { QuizResults } from './QuizResults';
 import { QUIZ_ELEMENT_ID } from './quizElementId';
@@ -83,11 +92,11 @@ function QuizRunner({
         <QuizQuestionCard
           // A new card per question, so focus and feedback start fresh.
           key={`${state.attempt}-${state.current}`}
-          question={questions[state.current] as QuizQuestion}
+          question={questions[currentQuestion(state)] as QuizQuestion}
           index={state.current}
           total={questions.length}
           focusOnMount={state.current > 0 || state.attempt > 1}
-          order={state.order[state.current] ?? []}
+          order={state.order[currentQuestion(state)] ?? []}
           selected={state.selected}
           checked={state.checked}
           onSelect={(original) => setState(select(state, original))}

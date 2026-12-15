@@ -326,7 +326,7 @@ When a course has `groups` (§3.2), its map is split into one zone per group:
 - **Table of contents:** built from `##`/`###` headings, highlighting the section currently being read (decided from the heading positions while scrolling). In the right column (≥ 1440px), it **stays visible while the page scrolls** (sticky, a small gap below the top of the screen). If it's taller than the screen, it scrolls on its own.
 - **Quiz component:**
   - One question at a time, on a card with "Question 2 of 3". The learner picks an option (radio group), presses **Check**, sees the feedback, then **Next**. After the last question: the score, 1–3 stars, and **Try again**.
-  - Options are shown in a shuffled order, which stays the same during one attempt. The stored `answer` index refers to the original order.
+  - Questions are asked in a shuffled order, and the options of each question are shuffled too. Both orders stay the same during one attempt and change on "Try again". "Question 2 of 5" counts the questions as they are asked. The stored `answer` index refers to the original order, and the score doesn't depend on the order.
   - After the user picks an answer, show whether it's correct and the explanation.
   - The quiz can be retaken as often as the learner likes. Every finished attempt replaces the saved result (§4.6), and the results card says what changed (XP up or down, completed or not).
 - **Footer:** a completion card (see §4.6: lessons are completed by passing their quiz; boss levels have a "Complete" button), then Previous / Next links within the course (no Previous on its first lesson, no Next after its last). Previous is always a link. Next is a link unless that lesson is locked (§4.6.1): then it is a muted card with a lock and "Locked".

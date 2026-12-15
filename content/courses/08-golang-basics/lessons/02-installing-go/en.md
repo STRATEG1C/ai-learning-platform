@@ -5,7 +5,7 @@ summary: Install Go 1.26 or newer, check it in the terminal, run your first tiny
 
 ## 🎯 Goal
 
-Before you can write Go, your computer needs the Go toolchain and a good editor. You set this up once, and you will use these tools in every lesson of this course.
+Before you can write Go programs on your own computer, it needs the Go toolchain and a good editor. You set this up once, and you will use these tools in every lesson of this course.
 
 In this lesson you will learn:
 
@@ -17,15 +17,11 @@ In this lesson you will learn:
 
 ## 📖 Explanation
 
-### What Go is
+### What you are installing
 
-Go (often called **Golang**, which is also easier to search for) is a programming language created at Google. It is known for being simple, fast, and good at doing many things at the same time. Docker, Kubernetes and many web servers are written in Go.
+In the last lesson you ran Go in the browser, on the Playground's servers. To build your own programs, you need Go on your computer.
 
-Go is a **compiled** language. A tool called the **compiler** reads your code and turns it into a program file that your computer can run directly. When people say "install Go", they mean the Go **toolchain**: the compiler, the standard library (a large set of ready-made packages), and the `go` command that runs all of it.
-
-:::note
-The gopher you see on this map is a nod to Go's mascot. Gophers really live in the prairies of North and Central America.
-:::
+As you learned, Go is a **compiled** language: the compiler turns your code into a program file. When people say "install Go", they mean the Go **toolchain**: the compiler, the standard library (a large set of ready-made packages), and the `go` command that runs all of it.
 
 ### Why the version matters
 

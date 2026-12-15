@@ -9,7 +9,6 @@ Every program keeps data while it runs: a name, a price, a score. In Go, each va
 
 In this lesson you will learn:
 
-- read the parts of a Go program: `package`, `import` and `func main`
 - declare variables with `var` and `:=`, and know their zero values
 - choose between Go's basic types: numbers, text and true/false
 - convert a value from one type to another
@@ -17,29 +16,7 @@ In this lesson you will learn:
 
 ## 📖 Explanation
 
-### How a Go program is built
-
-In the last lesson you ran this program. Here is what each line means:
-
-```go
-package main
-
-import "fmt"
-
-func main() {
-	fmt.Println("Hello from Go!") // Hello from Go!
-	fmt.Println("Go has types.")  // Go has types.
-}
-```
-
-- `package main`: every Go file belongs to a **package**, a group of files that work together. The package `main` is special: it is a program you can run.
-- `import "fmt"`: this loads the `fmt` package (short for "format") from the standard library. It has the functions that print text.
-- `func main() { ... }`: a **function** is a named block of code. The function `main` is where the program starts. Its code goes between the curly braces `{` and `}`.
-- `fmt.Println(...)`: calls the `Println` function from the `fmt` package. It prints its values and then a new line.
-
-A `//` starts a **comment**: text for people that Go ignores. In this course, a comment after a print shows what it prints.
-
-Every example in this lesson is a complete program. To try one, put it in `main.go` in your `hello` module and run `go run .`.
+Every example in this lesson is a complete program, built as you learned in the last lesson. To try one, put it in `main.go` in your `hello` module and run `go run .`. A comment after a print shows what it prints.
 
 ### Declaring a variable with `var`
 
@@ -511,8 +488,8 @@ float64
 
 ## 🧾 Recap
 
-- A program is `package main` with a `func main()`; `import "fmt"` brings in `fmt.Println` and `fmt.Printf`.
 - `var name string = "Ana"` declares a variable with a type; `name := "Ana"` lets Go infer it, and works only inside functions. `=` changes an existing variable.
+- `fmt.Printf` prints a text with verbs: `%T` shows the type, `%q` a quoted string, `%d` a whole number and `%.2f` a number with 2 decimals.
 - A variable without a value gets its zero value (`0`, `false`, `""`), and every variable inside a function must be used.
 - Use `int`, `float64`, `string` and `bool` by default; `rune` is one character and `len` counts bytes.
 - Go never mixes types by itself: convert with `float64(count)` or `int(price)`, which cuts off the fraction.

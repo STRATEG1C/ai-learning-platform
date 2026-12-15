@@ -8,6 +8,6 @@ groups:
 
 Welcome to the prairie, home of the gopher, Go's mascot. Go is a small, fast language made at Google for building servers, network services and command-line tools.
 
-You start by installing Go and VS Code, and checking that everything works with a tiny program. Step by step, the next lessons will teach you the language itself: how a Go program is built, its types and functions, and how Go handles errors.
+You start by learning where Go comes from and why, then install Go and VS Code, and check that everything works with a tiny program. Step by step, the next lessons will teach you the language itself: how a Go program is built, its types and functions, and how Go handles errors.
 
 This course doesn't need any other course first. If you already know some Python, you will see familiar ideas, and you will also meet things Go does differently on purpose.

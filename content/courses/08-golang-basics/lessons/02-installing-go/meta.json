@@ -1,7 +1,7 @@
 {
-  "id": "8.01",
+  "id": "8.02",
   "slug": "installing-go",
-  "order": 1,
+  "order": 2,
   "type": "lesson",
   "xp": 30,
   "durationMin": 40,

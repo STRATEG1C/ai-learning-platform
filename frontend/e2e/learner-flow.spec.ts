@@ -4,18 +4,24 @@ import { expect, test, type Page } from '@playwright/test';
 import { extractQuizBlocks, parseQuiz } from '../src/data/quiz.ts';
 import { PROGRESS_KEY, progressJson } from './helpers';
 
-// The test learns the right answers from the lesson file. Options are shuffled in the app, so it
-// clicks the option whose text matches instead of relying on a position.
+// The test learns the right answers from the lesson file. Questions and options are shuffled in
+// the app, so it finds the question by its text and clicks the option whose text matches.
 const LESSON_FILE = fileURLToPath(
   new URL('../../content/courses/01-python-basics/lessons/06-strings/en.md', import.meta.url),
 );
 const [block] = extractQuizBlocks(readFileSync(LESSON_FILE, 'utf8'));
 const QUESTIONS = parseQuiz(block?.source ?? '');
 
-/** Plays the whole quiz. `wrong` is the number of questions to answer incorrectly (from the end). */
+/** Question text as shown on the page: inline code and emphasis marks removed. */
+const plain = (markdown: string) => markdown.replace(/[`*]/g, '').trim();
+
+/** Plays the whole quiz. `wrong` is the number of questions to answer incorrectly (the last ones asked). */
 async function takeQuiz(page: Page, wrong = 0) {
   const quiz = page.getByRole('region', { name: 'Quiz' });
-  for (const [index, question] of QUESTIONS.entries()) {
+  for (let index = 0; index < QUESTIONS.length; index += 1) {
+    const shown = plain(await quiz.locator('legend').innerText());
+    const question = QUESTIONS.find((q) => plain(q.question) === shown);
+    if (!question) throw new Error(`Question not found in the lesson: ${shown}`);
     const right = question.options[question.answer] ?? '';
     const other = question.options.find((_, i) => i !== question.answer) ?? '';
     const missIt = index >= QUESTIONS.length - wrong;
