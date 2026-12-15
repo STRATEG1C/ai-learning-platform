@@ -218,6 +218,19 @@ print(f"Hello, {name}!")
 
 A lesson has at most one `quiz` block. Translators translate `question`, `options` and `explanation`, but must keep `answer`.
 
+**Lesson blocks** (fenced code blocks with a YAML body, like the quiz) make the explanation more visual and interactive. They are drawn in the course's biome colors. `content:check` validates each one and reports errors with their line; in the app an invalid block shows a short "This block couldn't be loaded" note.
+
+| Language | Body | Shows |
+|---|---|---|
+| `scene` | `biome`, `caption` | A strip of the biome's map art with a caption (the art is hidden from screen readers) |
+| `timeline` | 2–12 items: `when` (year or text), `title`, `text?`, `icon?` | Events on a vertical line |
+| `facts` | 2–6 items: `value`, `label`, `icon?` | Big figures in cards |
+| `flow` | 2–6 items: `icon`, `title`, `text?` | Steps joined by arrows: across on wide screens, down on narrow ones |
+| `tabs` | `label` (name of the tab list), 2–6 `tabs`: `title`, `body` (Markdown) | One panel at a time; arrow keys, Home and End switch tabs |
+| `check` | One quiz question (same fields as above) | A "Quick check" with instant feedback and Try again. Not scored |
+
+`icon` is one of: book, calendar, cloud, code, cpu, file, flag, gauge, globe, laptop, layers, package, rocket, server, shield, sparkles, terminal, timer, users, wrench, zap. Timeline, facts and flow items rise into view while scrolling where the browser supports scroll-driven animations, and never with reduced motion.
+
 **Code blocks:** fenced, with a language (`python`, `sql`, `bash`, `tsx`, `ts`, `json`, ...). Each has a copy button. A first-line comment like `# file: main.py` is shown as a filename label and removed from the displayed code.
 
 ---

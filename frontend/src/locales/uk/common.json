@@ -78,6 +78,10 @@
       "copied": "Скопійовано!",
       "copyFailed": "Не вдалося скопіювати"
     },
+    "blocks": {
+      "quickCheck": "Швидка перевірка",
+      "loadError": "Не вдалося показати цей блок"
+    },
     "quiz": {
       "label": "Вікторина",
       "question": "Питання {{current}} з {{total}}",

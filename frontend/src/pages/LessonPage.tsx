@@ -4,6 +4,7 @@ import { useParams } from 'react-router';
 import { Panel } from '@/components/Panel';
 import { useContentLocale, useCatalog, useLesson } from '@/data/hooks';
 import { Breadcrumbs } from '@/features/lesson/Breadcrumbs';
+import { biomeStyle } from '@/features/lesson/biomeStyle';
 import { IdBadge } from '@/features/lesson/IdBadge';
 import { LessonFacts } from '@/features/lesson/LessonFacts';
 import { LessonNav } from '@/features/lesson/LessonNav';
@@ -98,7 +99,7 @@ export function LessonPage() {
           <div className={styles.toc}>
             <Toc contentRef={contentRef} contentKey={`${locale}/${lesson.id}`} />
           </div>
-          <Panel className={styles.content}>
+          <Panel className={styles.content} style={biomeStyle(course?.biome)}>
             <div ref={contentRef}>
               <Suspense fallback={<MarkdownSkeleton />}>
                 <MarkdownContent

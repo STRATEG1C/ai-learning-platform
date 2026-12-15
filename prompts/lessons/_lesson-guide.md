@@ -109,6 +109,15 @@ The main part of the lesson. It must cover **everything the outline lists for th
 - `:::warning`: a trap that causes bugs
 - `:::note`: background or a side detail
 
+**Lesson blocks** (optional; spec §3.6 lists every field). Use them where they make an idea easier to see, not as decoration. A good lesson has 2–4 of them plus 1–3 quick checks:
+- ````timeline`: dates and events (a history, versions)
+- ````facts`: 2–6 key figures
+- ````flow`: steps a thing goes through (code → compiler → program)
+- ````tabs`: the same idea for different cases (Go compared with Python, Java, …)
+- ````check`: one quick question in 📖 Explanation, right after the idea it tests. It isn't scored and doesn't count toward the 5 quiz questions; don't repeat a quiz question
+
+Quote YAML text that starts with a backtick or contains `: `. `npm run content:check` reports invalid blocks.
+
 ```markdown
 ## 📖 Explanation
 

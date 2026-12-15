@@ -10,7 +10,9 @@ import {
 import { useTranslation } from 'react-i18next';
 import type { ExtraProps } from 'react-markdown';
 import { VisuallyHidden } from '@/components/VisuallyHidden';
+import { LessonBlock } from '@/features/lesson/blocks/LessonBlock';
 import { Quiz } from '@/features/lesson/quiz/Quiz';
+import { isBlockKind } from '@/data/blocks';
 import { CodeBlock } from './CodeBlock';
 import { QuizFinishContext } from './quizFinishContext';
 import { nodeText, omitNode } from './reactText';
@@ -96,7 +98,7 @@ interface CodeElementProps {
   'data-language'?: string;
 }
 
-/** A fenced block arrives as `<pre><code/></pre>`: render a CodeBlock, or the quiz. */
+/** A fenced block arrives as `<pre><code/></pre>`: render a CodeBlock, the quiz or a lesson block. */
 export function MarkdownPre(props: Props<'pre'>) {
   const onFinish = useContext(QuizFinishContext);
   const child = Children.toArray(props.children).find(isValidElement);
@@ -108,6 +110,8 @@ export function MarkdownPre(props: Props<'pre'>) {
   }
   const language =
     code['data-language'] ?? /(?:^|\s)language-(\S+)/.exec(className)?.[1] ?? undefined;
+  if (isBlockKind(language))
+    return <LessonBlock kind={language} source={nodeText(code.children)} />;
   return (
     <CodeBlock
       text={nodeText(code.children).replace(/\n$/, '')}

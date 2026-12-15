@@ -76,6 +76,10 @@
       "copied": "Copied!",
       "copyFailed": "Couldn't copy"
     },
+    "blocks": {
+      "quickCheck": "Quick check",
+      "loadError": "This block couldn't be loaded"
+    },
     "quiz": {
       "label": "Quiz",
       "question": "Question {{current}} of {{total}}",

@@ -89,7 +89,7 @@ export const indexedFrontmatterSchema = z.extend(frontmatterSchema, {
   quizSize: z.optional(z.int().check(z.minimum(0))),
 });
 
-const quizQuestionSchema = z
+export const quizQuestionSchema = z
   .strictObject({
     question: z.string().check(z.minLength(1)),
     options: z.array(z.string().check(z.minLength(1))).check(z.minLength(2), z.maxLength(5)),

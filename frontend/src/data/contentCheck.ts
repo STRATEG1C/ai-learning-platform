@@ -3,6 +3,7 @@ import * as z from 'zod/mini';
 import { parseFrontmatter, FrontmatterError } from './frontmatter';
 import { scanMarkdown } from './markdownScan';
 import { folderOrder, parseContentPath } from './paths';
+import { BLOCK_KINDS, extractFencedBlocks, parseBlock } from './blocks';
 import { extractQuizBlocks, parseQuiz } from './quiz';
 import {
   courseFrontmatterSchema,
@@ -232,6 +233,19 @@ export function checkContent(
             `Invalid quiz: ${e instanceof Error ? e.message : String(e)}`,
             first.line + offset,
           );
+        }
+      }
+      for (const blockKind of BLOCK_KINDS) {
+        for (const block of extractFencedBlocks(parsed.body, blockKind)) {
+          try {
+            parseBlock(blockKind, block.source);
+          } catch (e) {
+            error(
+              path,
+              `Invalid ${blockKind} block: ${e instanceof Error ? e.message : String(e)}`,
+              block.line + offset,
+            );
+          }
         }
       }
       for (const d of scan.directives) {

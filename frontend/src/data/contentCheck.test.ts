@@ -197,6 +197,19 @@ describe('checkContent: errors', () => {
     expect(result.errors[0]?.message).toMatch(/answer/);
   });
 
+  it('reports an invalid lesson block with its line number', () => {
+    const bad = lessonBody('\n```facts\n- value: 1\n  label: only one\n```\n');
+    const result = run({ [`${L}/en.md`]: md(bad) });
+    expect(result.errors).toHaveLength(1);
+    expect(result.errors[0]?.message).toMatch(/Invalid facts block/);
+    expect(result.errors[0]?.line).toBeGreaterThan(3);
+  });
+
+  it('accepts valid lesson blocks', () => {
+    const good = lessonBody('\n```scene\nbiome: prairie\ncaption: C\n```\n');
+    expect(run({ [`${L}/en.md`]: md(good) }).errors).toEqual([]);
+  });
+
   it('reports quiz YAML errors and more than one quiz block', () => {
     const yamlBad = lessonBody('', '```quiz\n- question: [oops\n```');
     expect(run({ [`${L}/en.md`]: md(yamlBad) }).errors[0]?.message).toMatch(/Invalid quiz/);

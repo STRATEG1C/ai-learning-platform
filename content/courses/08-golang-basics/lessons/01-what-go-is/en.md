@@ -24,6 +24,46 @@ Google released Go as an open-source project in November 2009. **Go 1.0** follow
 
 Today Go is developed in the open, by the Go team at Google and many contributors. A new version comes out every six months.
 
+Here is Go's story at a glance:
+
+```timeline
+- when: 2007
+  icon: flag
+  title: The design starts
+  text: Griesemer, Pike and Thompson sketch a new language at Google.
+- when: Nov 2009
+  icon: globe
+  title: Go goes open source
+  text: Anyone can read the code, try Go and help build it.
+- when: Mar 2012
+  icon: shield
+  title: Go 1.0 and the compatibility promise
+  text: Code written for Go 1 keeps working with every later Go 1 version.
+- when: Aug 2015
+  icon: wrench
+  title: Go 1.5 is built with Go
+  text: The compiler, first written in C, is now written in Go itself.
+- when: Aug 2018
+  icon: package
+  title: Go 1.11 adds modules
+  text: A built-in way to download and version the libraries a project uses.
+- when: Mar 2022
+  icon: layers
+  title: Go 1.18 adds generics
+  text: Code that works with many types, the biggest change since Go 1.0.
+- when: Feb 2026
+  icon: rocket
+  title: Go 1.26
+  text: The version this course uses. Two new versions come out every year.
+```
+
+```check
+question: "Before Go, Ken Thompson co-created a famous operating system. Which one?"
+options: ["Windows", "Unix", "Android"]
+answer: 1
+explanation: "Ken Thompson co-created Unix in 1969. Linux and macOS are both based on its ideas."
+```
+
 ### Why Go was made
 
 At Google, the three designers saw the same problems every day:
@@ -37,6 +77,23 @@ Go was designed as an answer to each one. The goal was a language that a large t
 
 ### What makes Go different
 
+A few numbers say a lot about Go:
+
+```facts
+- value: 25
+  label: keywords in the whole language
+  icon: book
+- value: 1
+  label: program file to copy to a server
+  icon: file
+- value: 6 months
+  label: between new Go versions
+  icon: calendar
+- value: Seconds
+  label: to build most programs
+  icon: timer
+```
+
 - **Fast compiling.** Go is a **compiled** language: a tool called the **compiler** turns your code into a program file that the computer runs directly. Go's design (for example, how packages are imported) lets even large programs compile in seconds.
 - **One file to deploy.** `go build` produces a single program file with everything inside. You copy it to a server and run it, with no runtime to install. Go can also build for another system: from a Mac, you can build a program for Linux or Windows.
 - **A small language.** Go has only 25 keywords. A new team member can learn all of it, and code written by others looks familiar.
@@ -45,16 +102,71 @@ Go was designed as an answer to each one. The goal was a language that a large t
 - **Tools included.** The `go` command formats code (`gofmt`), runs tests (`go test`), finds suspicious code (`go vet`) and downloads libraries. Every Go project uses the same tools.
 - **A rich standard library.** It includes a production-ready web server, JSON, cryptography and much more.
 
-Compared with other languages:
+This is the trip your code takes from your editor to a server:
 
-- **Python** is quicker to write short scripts in, but Go programs usually run many times faster, catch type mistakes before running, and ship as one file.
-- **Java** and **C#** run on a virtual machine that must be installed; a Go program is a single file and starts at once.
-- **C** and **C++** give more control over memory and hardware, but Go is much safer and simpler, and compiles far faster.
-- **Rust** also compiles to fast single files and has no garbage collector, which gives it more control; Go is much easier to learn and to read.
+```flow
+- icon: code
+  title: Your code
+  text: One or more `.go` files
+- icon: cpu
+  title: The compiler
+  text: "`go build` checks every type and compiles"
+- icon: file
+  title: One program file
+  text: Everything inside, nothing to install
+- icon: server
+  title: It runs
+  text: On Linux, macOS or Windows
+```
+
+```check
+question: "Your server has no Go installed. What do you need to copy to it to run your Go program?"
+options: ["The Go compiler and all .go files", "Only the program file made by go build", "A virtual machine and the program file"]
+answer: 1
+explanation: "The program file from go build has everything inside, so the server needs nothing else."
+```
+
+How does Go compare with a language you may already know? Pick one:
+
+```tabs
+label: Compare Go with
+tabs:
+  - title: Python
+    body: |
+      **Python** is quicker to write short scripts in, but Go programs usually run many times faster, catch type mistakes before running, and ship as one file.
+
+      - Python: run with an interpreter, types checked while running
+      - Go: compiled, types checked before running
+  - title: Java and C#
+    body: |
+      **Java** and **C#** run on a virtual machine that must be installed; a Go program is a single file and starts at once.
+
+      - Java and C#: classes, inheritance and many features
+      - Go: no classes, a small language that is quick to learn
+  - title: C and C++
+    body: |
+      **C** and **C++** give more control over memory and hardware, but Go is much safer and simpler, and compiles far faster.
+
+      - C and C++: you free memory yourself
+      - Go: the garbage collector frees it for you
+  - title: Rust
+    body: |
+      **Rust** also compiles to fast single files and has no garbage collector, which gives it more control; Go is much easier to learn and to read.
+
+      - Rust: the most control and speed, a steep learning curve
+      - Go: fast enough for most servers, quick to learn
+```
 
 Go also has trade-offs. Its error handling is explicit, so you write `if err != nil` checks often. It has fewer features on purpose: generics, for example, only arrived in Go 1.18 (2022). And it is not the usual choice for phone apps, desktop interfaces or data science.
 
 Where Go shines is servers, web APIs, command-line tools and cloud infrastructure. **Docker**, **Kubernetes**, **Terraform**, **Prometheus** and **Hugo** are all written in Go.
+
+```check
+question: "Which of these is a real trade-off of Go?"
+options: ["Programs need a virtual machine to run", "Large programs take close to an hour to build", "You write if err != nil checks often"]
+answer: 2
+explanation: "Go handles errors explicitly, so error checks are common. Builds are fast, and no virtual machine is needed."
+```
 
 ### Trying Go in your browser
 

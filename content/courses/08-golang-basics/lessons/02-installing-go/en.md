@@ -15,6 +15,23 @@ In this lesson you will learn:
 - run a tiny Go program to check that everything works
 - install VS Code with its Go extension
 
+This is the whole setup, step by step:
+
+```flow
+- icon: terminal
+  title: Open a terminal
+  text: Type commands as text
+- icon: package
+  title: Install Go
+  text: Version 1.26 or newer
+- icon: zap
+  title: Run a program
+  text: Check that Go works
+- icon: laptop
+  title: Set up VS Code
+  text: With the Go extension
+```
+
 ## 📖 Explanation
 
 ### What you are installing
@@ -27,17 +44,36 @@ As you learned, Go is a **compiled** language: the compiler turns your code into
 
 A Go version looks like `1.26.3`. The `1` has stayed the same since 2012. The middle number is the **release**: a new one comes out about every six months. The last number is a small bug-fix update.
 
+```facts
+- value: 1
+  label: The same since Go 1.0 in 2012
+  icon: shield
+- value: 26
+  label: The release, a new one every six months
+  icon: calendar
+- value: 3
+  label: A small bug-fix update
+  icon: wrench
+```
+
 This course uses **Go 1.26 or newer**. Go is careful about compatibility, so code from older lessons keeps working on newer versions.
 
 ### Opening a terminal
 
 The **terminal** is a window where you type commands as text instead of clicking. A program that runs inside it is called a **shell**. You will use the terminal to check Go, create projects and run programs.
 
-Open it like this:
+Open it like this, on your system:
 
-- **macOS:** press `Cmd + Space`, type `Terminal`, press `Enter`.
-- **Windows:** press the `Windows` key, type `Terminal` (or `PowerShell`), press `Enter`.
-- **Linux:** press `Ctrl + Alt + T`, or search for "Terminal" in your applications.
+```tabs
+label: Open a terminal on
+tabs:
+  - title: macOS
+    body: Press `Cmd + Space`, type `Terminal`, press `Enter`.
+  - title: Windows
+    body: Press the `Windows` key, type `Terminal` (or `PowerShell`), press `Enter`.
+  - title: Linux
+    body: Press `Ctrl + Alt + T`, or search for "Terminal" in your applications.
+```
 
 You will see a line that ends with a symbol such as `%`, `$` or `>`. This is the **prompt**: the shell is waiting for a command. Type a command, then press `Enter` to run it. Try this one:
 
@@ -68,6 +104,13 @@ go version go1.26.3 windows/amd64
 ```
 
 If the version is `go1.26` or higher, you are ready, and you can skip to "Checking that Go can run a program". If it's lower, or you see a message like `command not found` (macOS/Linux) or `is not recognized` (Windows), install Go as described below.
+
+```check
+question: "`go version` prints `go version go1.24.2 linux/amd64`. What should you do?"
+options: ["Nothing, you are ready", "Install Go 1.26 or newer", "Run `go --version` to be sure"]
+answer: 1
+explanation: "Go 1.24 is older than 1.26, the version this course needs. Install a newer Go as described below."
+```
 
 :::tip
 The command is `go version`, with no dashes. Many other tools use `--version`, but `go --version` only prints an error.
@@ -136,9 +179,33 @@ Output (on Windows, the paths look different):
 
 `GOROOT` is where Go itself lives. `GOPATH` is a folder in your home directory where Go stores downloaded packages and the tools you install. You don't need to create or change it.
 
+```check
+question: "Where does Go keep the packages you download?"
+options: ["In `GOROOT`, next to Go itself", "In `GOPATH`, a `go` folder in your home directory", "In the `go.mod` file"]
+answer: 1
+explanation: "`GOROOT` holds Go itself. Downloaded packages and installed tools go to `GOPATH`."
+```
+
 ### Checking that Go can run a program
 
 Go has no interactive mode for trying single lines. Instead, you write a small program and run it. Every Go program lives in a **module**: a folder with a `go.mod` file that names the project.
+
+These are the four steps, and each one is explained below:
+
+```flow
+- icon: terminal
+  title: mkdir hello
+  text: A folder for the program
+- icon: package
+  title: go mod init hello
+  text: Makes the folder a module
+- icon: code
+  title: main.go
+  text: The code of the program
+- icon: zap
+  title: go run .
+  text: Compiles and runs it
+```
 
 Create a folder for the program, go into it, and create the module:
 
@@ -182,6 +249,13 @@ Hello from Go!
 ```
 
 The `.` means "the program in this folder". `go run` compiles your code and runs it straight away. You will learn what each line of the program means in the next lesson. For now, the message tells you that Go works.
+
+```check
+question: "Which file makes a folder a Go module?"
+options: ["`main.go`", "`go.mod`", "`hello.go`"]
+answer: 1
+explanation: "`go mod init` creates `go.mod`, which names the module. `main.go` holds the code of the program."
+```
 
 ### Installing VS Code
 
