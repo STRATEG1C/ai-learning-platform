@@ -132,6 +132,11 @@
 
 .zoneItem {
   position: absolute;
+  transform: translate(-50%, -50%) scale(var(--label-scale, 1));
+}
+
+.zoneItem:is(:hover, :focus-within) {
+  z-index: 1;
   transform: translate(-50%, -50%);
 }
 
@@ -215,10 +220,6 @@ a.label[data-locked]:hover {
   block-size: 1px;
   overflow: hidden;
   clip-path: inset(50%);
-}
-
-.zoneItem:has(.label[data-compact]:is(:hover, :focus-visible)) {
-  z-index: 1;
 }
 
 .labelTitle {

@@ -52,6 +52,18 @@ describe('Continue card', () => {
     expect(link).toHaveAttribute('href', '/en/python-basics/variables');
   });
 
+  it('continues in the course the learner worked in last', async () => {
+    seedProgress({
+      quiz: {
+        '1.01': { ...perfect, at: '2026-11-01T10:00:00.000Z' },
+        '2.01': { ...perfect, at: '2026-11-02T10:00:00.000Z' },
+      },
+    });
+    await openHome();
+    const link = within(card()).getByRole('link', { name: 'Continue' });
+    expect(link).toHaveAttribute('href', '/en/mysql-basics/boss');
+  });
+
   it('comes back to a lesson that is not completed once every lesson has a result', async () => {
     seedProgress({
       quiz: { '1.01': perfect, '1.02': { correct: 2, total: 3 }, '2.01': perfect },

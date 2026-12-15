@@ -1,5 +1,14 @@
-import { Lock, Maximize, Minus, Plus } from 'lucide-react';
-import { useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
+import { Clock, Lock, Maximize, Minus, Plus } from 'lucide-react';
+import {
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+  type KeyboardEvent,
+  type ReactNode,
+  type RefObject,
+} from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router';
 import { VisuallyHidden } from '@/components/VisuallyHidden';
@@ -18,6 +27,7 @@ import {
   zoneDecorations,
   zonePaths,
   zonesBounds,
+  ZONE_REACH,
   type Bounds,
   type Zone,
 } from './geometry/worldGeometry';
@@ -26,8 +36,10 @@ import styles from './WorldMap.module.css';
 
 /** Used until the stage has a size (and in tests, where nothing has one). */
 const FALLBACK_VIEW: View = { scale: 0.25, x: 0, y: 0 };
-/** A planned zone smaller than this on screen (radius in px) shows only its lock, not its label. */
+/** A planned zone smaller than this on screen (radius in px) shows only its icon, not its label. */
 const COMPACT_BELOW = 110;
+/** A label shrinks with the map so it takes at most this share of its zone's drawn width; it never grows. */
+const LABEL_SHARE = 0.7;
 
 const WORLD: Bounds = { minX: 0, minY: 0, maxX: WORLD_WIDTH, maxY: WORLD_HEIGHT };
 /** The ground and the mist reach far past anything you can pan to. */
@@ -179,24 +191,21 @@ export function WorldMap() {
           {courses.map((course, i) => {
             const zone = zones[i];
             if (!zone) return null;
-            const style = {
-              insetInlineStart: zone.x * shown.scale + shown.x,
-              insetBlockStart: zone.y * shown.scale + shown.y,
-            } as CSSProperties;
+            const radius = zone.r * shown.scale;
             return (
-              <li
+              <ZoneItem
                 key={course.id}
-                className={styles.zoneItem}
-                style={style}
-                data-hovered={hovered === course.id || undefined}
-                onPointerEnter={isLocked(course) ? undefined : () => setHovered(course.id)}
-                onPointerLeave={isLocked(course) ? undefined : () => setHovered(null)}
+                left={zone.x * shown.scale + shown.x}
+                top={zone.y * shown.scale + shown.y}
+                maxWidth={radius * 2 * ZONE_REACH * LABEL_SHARE}
+                hovered={hovered === course.id}
+                onHover={isLocked(course) ? undefined : (on) => setHovered(on ? course.id : null)}
               >
                 {isLocked(course) ? (
                   <LockedZone
                     course={course}
                     missing={locks.get(course.id) ?? []}
-                    compact={course.status === 'planned' && zone.r * shown.scale < COMPACT_BELOW}
+                    compact={course.status === 'planned' && radius < COMPACT_BELOW}
                     onFocus={() => reveal(zone.x, zone.y)}
                   />
                 ) : (
@@ -206,7 +215,7 @@ export function WorldMap() {
                     onFocus={() => reveal(zone.x, zone.y)}
                   />
                 )}
-              </li>
+              </ZoneItem>
             );
           })}
         </ol>
@@ -227,6 +236,63 @@ export function WorldMap() {
       </div>
     </section>
   );
+}
+
+/**
+ * One zone's label, centred on the zone. It keeps its own size until the zone gets too small for
+ * it, then shrinks with the map. Hover or focus shows it at full size.
+ */
+function ZoneItem({
+  left,
+  top,
+  maxWidth,
+  hovered,
+  onHover,
+  children,
+}: {
+  left: number;
+  top: number;
+  maxWidth: number;
+  hovered: boolean;
+  onHover?: (on: boolean) => void;
+  children: ReactNode;
+}) {
+  const ref = useRef<HTMLLIElement>(null);
+  const width = useLayoutWidth(ref);
+  const scale = width > 0 ? Math.min(1, maxWidth / width) : 1;
+  const style = {
+    insetInlineStart: left,
+    insetBlockStart: top,
+    '--label-scale': scale,
+  } as CSSProperties;
+  return (
+    <li
+      ref={ref}
+      className={styles.zoneItem}
+      style={style}
+      data-hovered={hovered || undefined}
+      onPointerEnter={onHover && (() => onHover(true))}
+      onPointerLeave={onHover && (() => onHover(false))}
+    >
+      {children}
+    </li>
+  );
+}
+
+/** The layout width of an element: unlike its bounding box, a CSS scale doesn't change it. */
+function useLayoutWidth(ref: RefObject<HTMLElement | null>): number {
+  const [width, setWidth] = useState(0);
+  useLayoutEffect(() => {
+    const element = ref.current;
+    if (!element) return;
+    const update = () => setWidth(element.offsetWidth);
+    update();
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(update);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [ref]);
+  return width;
 }
 
 function ZoneLink({
@@ -290,7 +356,11 @@ function LockedZone({
       draggable={false}
     >
       <span className={styles.ring}>
-        <Lock size={18} aria-hidden="true" />
+        {course.status === 'planned' ? (
+          <Clock size={18} aria-hidden="true" />
+        ) : (
+          <Lock size={18} aria-hidden="true" />
+        )}
       </span>
       <span className={styles.labelText}>
         <span className={styles.labelTitle}>{course.title}</span>

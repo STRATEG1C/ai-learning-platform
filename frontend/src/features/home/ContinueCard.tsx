@@ -6,16 +6,27 @@ import type { LessonMeta } from '@/domain/types';
 import { BIOME_ICONS } from '@/features/lesson/biomeIcons';
 import { biomeStyle } from '@/features/lesson/biomeStyle';
 import { IdBadge } from '@/features/lesson/IdBadge';
-import { useCurrentLesson, useLessonProgress, useLessonStatuses } from '@/features/progress/hooks';
+import {
+  useCurrentLesson,
+  useLastCourseId,
+  useLessonProgress,
+  useLessonStatuses,
+} from '@/features/progress/hooks';
 import { StatusBadge } from '@/features/progress/StatusBadge';
 import styles from './ContinueCard.module.css';
 
-/** One thin row that leads to the current lesson, or celebrates when every lesson is completed. */
+/**
+ * One thin row that leads to the next lesson of the course the learner worked in last (or, once
+ * that course is completed, the first lesson not completed anywhere), or celebrates when every
+ * lesson is completed.
+ */
 export function ContinueCard() {
   const { t } = useTranslation();
   const locale = useContentLocale();
   const { lessons } = useCatalog();
-  const current = useCurrentLesson();
+  const inLastCourse = useCurrentLesson(useLastCourseId() ?? undefined);
+  const anywhere = useCurrentLesson();
+  const current = inLastCourse ?? anywhere;
   const statuses = useLessonStatuses();
 
   if (!current) {

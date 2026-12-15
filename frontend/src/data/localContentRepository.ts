@@ -1,6 +1,13 @@
 import type * as z from 'zod/mini';
 import { isLocale, SUPPORTED_LOCALES, type Locale } from '../i18n/locales';
-import type { Catalog, Course, CourseGroup, LessonContent, LessonMeta } from '../domain/types';
+import type {
+  Catalog,
+  Category,
+  Course,
+  CourseGroup,
+  LessonContent,
+  LessonMeta,
+} from '../domain/types';
 import {
   ContentNotFoundError,
   ContentValidationError,
@@ -9,17 +16,23 @@ import {
 import { stripFrontmatter } from './frontmatterBlock';
 import { parseContentPath } from './paths';
 import {
+  categoryFrontmatterSchema,
+  categoryMetaSchema,
   courseFrontmatterSchema,
   courseMetaSchema,
   indexedFrontmatterSchema,
   lessonMetaSchema,
   type CourseFrontmatter,
+  type CategoryMetaFile,
   type CourseMetaFile,
   type Frontmatter,
   type LessonMetaFile,
 } from './schemas';
 
 export interface ContentSources {
+  /** Eager category.json and category locale frontmatter, keyed by path. */
+  categoryMeta: Record<string, unknown>;
+  categoryFrontmatter: Record<string, unknown>;
   /** Eager JSON, keyed by path. */
   courseMeta: Record<string, unknown>;
   lessonMeta: Record<string, unknown>;
@@ -84,6 +97,35 @@ export function createLocalContentRepository(sources: ContentSources): ContentRe
   }
 
   let base: CourseEntry[] | null = null;
+  let categoryBase: Array<{ meta: CategoryMetaFile; titles: Map<Locale, string> }> | null = null;
+
+  /** Validates every category once; titles by locale. */
+  function loadCategories() {
+    if (categoryBase) return categoryBase;
+    const titles = new Map<string, Map<Locale, string>>();
+    for (const [path, data] of Object.entries(sources.categoryFrontmatter)) {
+      const parsed = parseContentPath(path);
+      if (parsed?.kind !== 'categoryLocale' || !isLocale(parsed.locale)) continue;
+      const { title } = validate(categoryFrontmatterSchema, data, path);
+      const byLocale = titles.get(parsed.categoryDir) ?? new Map<Locale, string>();
+      byLocale.set(parsed.locale, title);
+      titles.set(parsed.categoryDir, byLocale);
+    }
+    const entries = Object.entries(sources.categoryMeta).flatMap(([path, data]) => {
+      const parsed = parseContentPath(path);
+      if (parsed?.kind !== 'categoryMeta') return [];
+      const byLocale = titles.get(parsed.categoryDir);
+      if (!byLocale?.has('en')) {
+        throw new ContentValidationError(
+          `categories/${parsed.categoryDir}/en.md`,
+          'required English file is missing',
+        );
+      }
+      return [{ meta: validate(categoryMetaSchema, data, path), titles: byLocale }];
+    });
+    categoryBase = entries.sort((a, b) => a.meta.number - b.meta.number);
+    return categoryBase;
+  }
 
   function loadFiles(courseDir: string, lessonDir: string): Map<Locale, LocaleFile> {
     const files = new Map<Locale, LocaleFile>();
@@ -99,6 +141,7 @@ export function createLocalContentRepository(sources: ContentSources): ContentRe
   /** Validates the whole catalog once and caches the result. */
   function loadBase(): CourseEntry[] {
     if (base) return base;
+    const categoryIds = new Set(loadCategories().map((c) => c.meta.id));
     const courses = new Map<string, CourseEntry>();
     for (const [path, data] of Object.entries(sources.courseMeta)) {
       const parsed = parseContentPath(path);
@@ -110,8 +153,12 @@ export function createLocalContentRepository(sources: ContentSources): ContentRe
           'required English file is missing',
         );
       }
+      const meta = validate(courseMetaSchema, data, path);
+      if (!categoryIds.has(meta.category)) {
+        throw new ContentValidationError(path, `unknown category "${meta.category}"`);
+      }
       courses.set(parsed.courseDir, {
-        meta: validate(courseMetaSchema, data, path),
+        meta,
         dir: parsed.courseDir,
         files,
         lessons: [],
@@ -236,7 +283,17 @@ export function createLocalContentRepository(sources: ContentSources): ContentRe
           });
           lessons.push(...courseLessons);
         }
-        return { courses, lessons };
+        const categories: Category[] = loadCategories().map(({ meta, titles }) => {
+          const own = titles.get(locale);
+          return {
+            id: meta.id,
+            number: meta.number,
+            icon: meta.icon,
+            title: own ?? titles.get('en') ?? meta.id,
+            isFallback: own === undefined,
+          };
+        });
+        return { categories, courses, lessons };
       });
     },
 

@@ -263,17 +263,6 @@
     "facts": "{{minutes}} min · {{xp}} XP",
     "optional": "Optional"
   },
-  "categories": {
-    "languages": "Programming languages",
-    "frameworks": "Frameworks and libraries",
-    "practice": "Practice",
-    "databases": "Databases",
-    "platform": "Platform knowledge",
-    "design": "Design principles",
-    "architecture": "Architectural principles",
-    "dsa": "Data structures and algorithms",
-    "tools": "Tools"
-  },
   "course": {
     "locked": {
       "title": "This course is locked",
@@ -285,7 +274,8 @@
       "met": "completed",
       "notMet": "not completed yet",
       "goTo": "Go to {{course}}",
-      "rule": "A course is finished when every lesson has a quiz result, whatever the score, and its boss level, if it has one, is completed."
+      "rule": "A course is finished when every lesson has a quiz result, whatever the score, and its boss level, if it has one, is completed.",
+      "backToMap": "Back to the world map"
     },
     "moreDetails": "More details",
     "lessDetails": "Fewer details"

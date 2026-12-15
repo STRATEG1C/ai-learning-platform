@@ -2,6 +2,8 @@
 const LOCALE_FILE = /^([a-z]{2,3}(?:-[A-Za-z]{2,4})?)\.md$/;
 
 export type ContentPath =
+  | { kind: 'categoryMeta'; categoryDir: string }
+  | { kind: 'categoryLocale'; categoryDir: string; locale: string }
   | { kind: 'courseMeta'; courseDir: string }
   | { kind: 'courseLocale'; courseDir: string; locale: string }
   | { kind: 'lessonMeta'; courseDir: string; lessonDir: string }
@@ -10,6 +12,13 @@ export type ContentPath =
 /** Parses a content file path (glob key or file-system path) into its parts. */
 export function parseContentPath(path: string): ContentPath | null {
   const clean = path.replace(/[?#].*$/, '').replace(/\\/g, '/');
+  const category = /(?:^|\/)categories\/([^/]+)\/([^/]+)$/.exec(clean);
+  if (category?.[1] && category[2]) {
+    const [, categoryDir, file] = category;
+    if (file === 'category.json') return { kind: 'categoryMeta', categoryDir };
+    const locale = LOCALE_FILE.exec(file)?.[1];
+    return locale ? { kind: 'categoryLocale', categoryDir, locale } : null;
+  }
   const match = /(?:^|\/)courses\/(.+)$/.exec(clean);
   if (!match || !match[1]) return null;
   const parts = match[1].split('/');

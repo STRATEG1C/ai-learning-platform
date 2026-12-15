@@ -13,7 +13,7 @@
 
 ## Course categories
 
-The course list (sidebar) groups courses under these headings, in this order; inside a heading, courses go by number. The category is `category` in `course.json` (technical-spec.md §3.2).
+The course list (sidebar) groups courses under these headings, in this order; inside a heading, courses go by number. Each category is a folder in `content/categories/` (`category.json` with id, number and icon, plus a title per locale); a course names it in `category` in `course.json` (technical-spec.md §3.2.1).
 
 | Category | Courses |
 |---|---|

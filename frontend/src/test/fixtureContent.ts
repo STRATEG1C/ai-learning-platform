@@ -65,7 +65,21 @@ export function makeFixtureSources({
       quizSize: block && setupBody !== undefined ? parseQuiz(block.source).length : 3,
     };
   };
+  const categories = [
+    ['01-languages', 'languages', 'code', 'Programming languages'],
+    ['02-frameworks', 'frameworks', 'layers', 'Frameworks and libraries'],
+    ['03-databases', 'databases', 'database', 'Databases'],
+  ] as const;
   return {
+    categoryMeta: Object.fromEntries(
+      categories.map(([dir, id, icon], i) => [
+        `categories/${dir}/category.json`,
+        { id, number: i + 1, icon },
+      ]),
+    ),
+    categoryFrontmatter: Object.fromEntries(
+      categories.map(([dir, , , title]) => [`categories/${dir}/en.md`, { title }]),
+    ),
     courseMeta: {
       [`${base}/course.json`]: {
         id: 'python-basics',

@@ -6,6 +6,8 @@ import { folderOrder, parseContentPath } from './paths';
 import { BLOCK_KINDS, extractFencedBlocks, parseBlock } from './blocks';
 import { extractQuizBlocks, parseQuiz } from './quiz';
 import {
+  categoryFrontmatterSchema,
+  categoryMetaSchema,
   courseFrontmatterSchema,
   frontmatterSchema,
   lessonMetaSchema,
@@ -97,6 +99,8 @@ export function checkContent(
     return course;
   };
   const localeFiles = new Map<string, { path: string; text: string; locale: string }>();
+  /** Category folders: the text of category.json and of each locale file, by path. */
+  const categoryDirs = new Map<string, { meta: string | null; locales: Map<string, string> }>();
   const lessonKey = (s: string, l: string) => `${s}/${l}`;
 
   // 1. Classify every file.
@@ -107,6 +111,13 @@ export function checkContent(
     if (!parsed) {
       if (!IGNORED_FILES.test(path))
         warn(path, 'Unrecognized file (not part of the content model)');
+      continue;
+    }
+    if (parsed.kind === 'categoryMeta' || parsed.kind === 'categoryLocale') {
+      const category = categoryDirs.get(parsed.categoryDir) ?? { meta: null, locales: new Map() };
+      categoryDirs.set(parsed.categoryDir, category);
+      if (parsed.kind === 'categoryMeta') category.meta = text;
+      else category.locales.set(parsed.locale, path);
       continue;
     }
     if (parsed.kind === 'courseMeta') {
@@ -166,7 +177,52 @@ export function checkContent(
     course.lessons = [...byDir.values()];
   }
 
-  // 2. Per-course and per-lesson rules.
+  // 2. Categories, then per-course and per-lesson rules.
+  const categoryIds = new Set<string>();
+  const unusedCategories = new Map<string, string>();
+  const seenCategoryNumbers = new Map<number, string>();
+  for (const [dir, category] of [...categoryDirs].sort(([a], [b]) => a.localeCompare(b))) {
+    const base = `categories/${dir}`;
+    const metaPath = `${base}/category.json`;
+    if (category.meta === null) error(metaPath, 'Missing category.json');
+    else {
+      const json = parseJson(category.meta);
+      const result = json.ok ? categoryMetaSchema.safeParse(json.value) : null;
+      if (!json.ok) error(metaPath, json.message);
+      else if (result && !result.success) error(metaPath, jsonIssues(result.error));
+      else if (result?.success) {
+        const { id, number } = result.data;
+        if (folderOrder(dir) !== number) {
+          error(
+            metaPath,
+            `Folder prefix ${folderOrder(dir) ?? '(none)'} does not match number ${number}`,
+          );
+        }
+        if (categoryIds.has(id)) error(metaPath, `Duplicate category id "${id}"`);
+        categoryIds.add(id);
+        unusedCategories.set(id, metaPath);
+        const dup = seenCategoryNumbers.get(number);
+        if (dup) error(metaPath, `Duplicate category number ${number} (also in ${dup})`);
+        else seenCategoryNumbers.set(number, dir);
+      }
+    }
+    if (!category.locales.has('en')) error(`${base}/en.md`, 'Missing required en.md');
+    for (const [locale, path] of category.locales) {
+      if (!supportedLocales.includes(locale)) {
+        error(path, `Unsupported locale "${locale}" (supported: ${supportedLocales.join(', ')})`);
+        continue;
+      }
+      try {
+        const fm = categoryFrontmatterSchema.safeParse(
+          parseFrontmatter(files.get(path) ?? '').data,
+        );
+        if (!fm.success) error(path, `Invalid frontmatter: ${jsonIssues(fm.error)}`);
+      } catch (e) {
+        error(path, e instanceof FrontmatterError ? e.message : String(e));
+      }
+    }
+  }
+
   const seenCourseIds = new Map<string, string>();
   const seenCourseNumbers = new Map<number, string>();
   const seenLessonIds = new Map<string, string>();
@@ -357,6 +413,10 @@ export function checkContent(
       if (dupNumber)
         error(metaPath, `Duplicate course number ${meta.number} (also in ${dupNumber})`);
       else seenCourseNumbers.set(meta.number, course.dir);
+      if (!categoryIds.has(meta.category)) {
+        error(metaPath, `Unknown category "${meta.category}"`);
+      }
+      unusedCategories.delete(meta.category);
       const required = meta.requires.flat();
       for (const id of new Set(required)) {
         if (!requiresById.has(id)) error(metaPath, `Requires unknown course "${id}"`);
@@ -446,6 +506,8 @@ export function checkContent(
       }
     }
   }
+
+  for (const metaPath of unusedCategories.values()) warn(metaPath, 'Category has no courses');
 
   // 3. Coverage: share of course + lesson .md files present per locale.
   const coverage: CheckResult['coverage'] = {};

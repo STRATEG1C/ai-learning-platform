@@ -45,6 +45,10 @@ describe('a course that requires another one', () => {
       'href',
       '/en/python-basics',
     );
+    expect(notice.getByRole('link', { name: 'Back to the world map' })).toHaveAttribute(
+      'href',
+      '/en',
+    );
     expect(main().queryByRole('region', { name: 'Course map' })).toBeNull();
     // The sidebar lists the courses instead of a table of contents of a locked course.
     expect(await sidebar().findByRole('navigation', { name: 'Courses' })).toBeVisible();

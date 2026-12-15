@@ -4,11 +4,15 @@ import {
   Boxes,
   Braces,
   Code,
+  Compass,
   Database,
   FileText,
   Globe,
+  Hammer,
+  Landmark,
   Layers,
   Microscope,
+  Network,
   Package,
   Rocket,
   Server,
@@ -17,18 +21,22 @@ import {
 } from 'lucide-react';
 import type { GroupIcon } from '@/domain/types';
 
-/** The icons a group of lessons can pick in course.json (`groups[].icon`). */
+/** The icons of lesson groups (`groups[].icon` in course.json) and of categories (category.json). */
 export const GROUP_ICONS: Record<GroupIcon, LucideIcon> = {
   book: BookOpen,
   blocks: Blocks,
   boxes: Boxes,
   braces: Braces,
   code: Code,
+  compass: Compass,
   database: Database,
   file: FileText,
   globe: Globe,
+  hammer: Hammer,
+  landmark: Landmark,
   layers: Layers,
   microscope: Microscope,
+  network: Network,
   package: Package,
   rocket: Rocket,
   server: Server,

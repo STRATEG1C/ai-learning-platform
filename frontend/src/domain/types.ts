@@ -3,31 +3,22 @@ export type Biome =
 export type LessonId = string; // "1.03", "1.B"
 export type LessonStatus = 'new' | 'in-progress' | 'completed';
 
-/** Headings of the course list, in the order shown. Titles are in the app locale files. */
-export const COURSE_CATEGORIES = [
-  'languages',
-  'frameworks',
-  'practice',
-  'databases',
-  'platform',
-  'design',
-  'architecture',
-  'dsa',
-  'tools',
-] as const;
-export type CourseCategory = (typeof COURSE_CATEGORIES)[number];
-
+/** Icons that lesson groups and course categories can pick. */
 export const GROUP_ICON_NAMES = [
   'book',
   'blocks',
   'boxes',
   'braces',
   'code',
+  'compass',
   'database',
   'file',
   'globe',
+  'hammer',
+  'landmark',
   'layers',
   'microscope',
+  'network',
   'package',
   'rocket',
   'server',
@@ -47,7 +38,8 @@ export interface Course {
   id: string;
   number: number;
   biome: Biome;
-  category: CourseCategory;
+  /** Id of the category the course is listed under. */
+  category: string;
   mapHeight: number;
   /** A planned course has no lessons yet: its page says "Coming soon". */
   status: 'available' | 'planned';
@@ -87,7 +79,18 @@ export interface LessonContent extends LessonMeta {
   body: string;
 }
 
+/** A heading of the course list (content/categories). */
+export interface Category {
+  id: string;
+  number: number;
+  icon: GroupIcon;
+  title: string;
+  isFallback: boolean;
+}
+
 export interface Catalog {
+  /** In order of `number`. */
+  categories: Category[];
   courses: Course[];
   lessons: LessonMeta[];
 }

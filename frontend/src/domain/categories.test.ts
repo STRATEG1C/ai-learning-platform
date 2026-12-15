@@ -1,18 +1,26 @@
 import { describe, expect, it } from 'vitest';
 import { makeCourse } from '@/features/map/geometry/testData';
 import { coursesByCategory } from './categories';
+import type { Category } from './types';
+
+const category = (id: string, number: number): Category => ({
+  id,
+  number,
+  icon: 'code',
+  title: id,
+  isFallback: false,
+});
 
 describe('coursesByCategory', () => {
   it('groups courses in category order and keeps their order inside a group', () => {
-    const tools = { ...makeCourse('git', 1000, 4), category: 'tools' as const };
-    const mysql = { ...makeCourse('mysql', 1000, 3), category: 'databases' as const };
+    const categories = [category('languages', 1), category('databases', 2), category('tools', 3)];
     const python = makeCourse('python', 1000, 1);
     const go = makeCourse('go', 1000, 2);
-    const groups = coursesByCategory([python, go, mysql, tools]);
-    expect(groups.map((g) => [g.category, g.courses.map((c) => c.id)])).toEqual([
+    const mysql = { ...makeCourse('mysql', 1000, 3), category: 'databases' };
+    const groups = coursesByCategory(categories, [python, mysql, go]);
+    expect(groups.map((g) => [g.category.id, g.courses.map((c) => c.id)])).toEqual([
       ['languages', ['python', 'go']],
       ['databases', ['mysql']],
-      ['tools', ['git']],
     ]);
   });
 });

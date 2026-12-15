@@ -55,6 +55,8 @@ const bossJson = {
 /** A valid catalog with one course, a lesson and a boss. Each test overrides one thing. */
 function makeCatalog(overrides: Record<string, string | null> = {}): Map<string, string> {
   const files: Record<string, string> = {
+    ['categories/01-languages/category.json']: json({ id: 'languages', number: 1, icon: 'code' }),
+    ['categories/01-languages/en.md']: '---\ntitle: Programming languages\n---\n',
     [`${S}/course.json`]: json(courseJson),
     [`${S}/en.md`]: md('Intro'),
     [`${L}/meta.json`]: json(lessonJson),
@@ -422,11 +424,13 @@ describe('checkContent: planned courses', () => {
   const planned = { ...courseJson, status: 'planned' };
 
   it('accepts a planned course without lessons and does not warn', () => {
-    const files = new Map([
-      [`${S}/course.json`, json(planned)],
-      [`${S}/en.md`, md('Soon')],
-    ]);
-    const result = checkContent(files, LOCALES);
+    const result = run({
+      [`${S}/course.json`]: json(planned),
+      [`${L}/meta.json`]: null,
+      [`${L}/en.md`]: null,
+      [`${B}/meta.json`]: null,
+      [`${B}/en.md`]: null,
+    });
     expect(result.errors).toEqual([]);
     expect(result.warnings).toEqual([]);
   });
@@ -466,6 +470,27 @@ describe('checkContent: course requirements', () => {
       `${S}/course.json: Requirements form a cycle: basics → next → basics`,
       `${S2}/course.json: Requires unknown course "nope"`,
       `${S2}/course.json: Requirements form a cycle: next → basics → next`,
+    ]);
+  });
+});
+
+describe('checkContent: categories', () => {
+  const C = 'categories/01-languages';
+
+  it('reports a course in an unknown category', () => {
+    const result = run({ [`${S}/course.json`]: json({ ...courseJson, category: 'misc' }) });
+    expect(messages(result.errors)).toEqual([`${S}/course.json: Unknown category "misc"`]);
+    expect(messages(result.warnings)).toEqual([`${C}/category.json: Category has no courses`]);
+  });
+
+  it('reports a category without an English file, a bad title or a wrong number', () => {
+    expect(messages(run({ [`${C}/en.md`]: null }).errors)).toEqual([
+      `${C}/en.md: Missing required en.md`,
+    ]);
+    expect(run({ [`${C}/uk.md`]: '---\ntitle: ""\n---\n' }).errors[0]?.path).toBe(`${C}/uk.md`);
+    const wrongNumber = json({ id: 'languages', number: 2, icon: 'code' });
+    expect(messages(run({ [`${C}/category.json`]: wrongNumber }).errors)).toEqual([
+      `${C}/category.json: Folder prefix 1 does not match number 2`,
     ]);
   });
 });

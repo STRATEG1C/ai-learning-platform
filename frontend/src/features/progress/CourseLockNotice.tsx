@@ -1,4 +1,4 @@
-import { Check, Hourglass, Lock } from 'lucide-react';
+import { ArrowLeft, Check, Clock, Lock } from 'lucide-react';
 import { Fragment, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
@@ -15,10 +15,19 @@ interface LockNoticeProps {
   icon?: ReactNode;
   children?: ReactNode;
   action?: { to: string; text: string };
+  /** A secondary link back, after the action. */
+  back?: { to: string; text: string };
 }
 
 /** A locked or planned course, or a locked lesson: what to complete first, with a link to it. */
-function LockNotice({ title, text, icon = <Lock size={24} />, children, action }: LockNoticeProps) {
+function LockNotice({
+  title,
+  text,
+  icon = <Lock size={24} />,
+  children,
+  action,
+  back,
+}: LockNoticeProps) {
   return (
     <section className={styles.notice} aria-labelledby="lock-title">
       <span className={styles.icon} aria-hidden="true">
@@ -30,10 +39,16 @@ function LockNotice({ title, text, icon = <Lock size={24} />, children, action }
         </h2>
         <p className={styles.text}>{text}</p>
         {children}
-        {action && (
-          <ButtonLink to={action.to} className={styles.action}>
-            {action.text}
-          </ButtonLink>
+        {(action || back) && (
+          <div className={styles.actions}>
+            {action && <ButtonLink to={action.to}>{action.text}</ButtonLink>}
+            {back && (
+              <ButtonLink to={back.to} variant="secondary">
+                <ArrowLeft size={18} aria-hidden="true" />
+                {back.text}
+              </ButtonLink>
+            )}
+          </div>
         )}
       </div>
     </section>
@@ -57,13 +72,14 @@ export function CourseLockNotice({ course }: { course: Course }) {
     <LockNotice
       title={t(planned ? 'course.locked.plannedTitle' : 'course.locked.title')}
       text={text}
-      icon={planned ? <Hourglass size={24} /> : undefined}
+      icon={planned ? <Clock size={24} /> : undefined}
       action={
         next && {
           to: `/${locale}/${next.id}`,
           text: t('course.locked.goTo', { course: next.title }),
         }
       }
+      back={{ to: `/${locale}`, text: t('course.locked.backToMap') }}
     >
       {requirements.length > 0 && (
         <ul className={styles.requirements}>
