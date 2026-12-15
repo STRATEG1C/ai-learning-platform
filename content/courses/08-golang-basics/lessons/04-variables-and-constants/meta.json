@@ -1,9 +1,9 @@
 {
   "id": "8.04",
-  "slug": "variables-and-types",
+  "slug": "variables-and-constants",
   "order": 4,
   "type": "lesson",
-  "xp": 60,
-  "durationMin": 50,
+  "xp": 45,
+  "durationMin": 35,
   "status": "draft"
 }

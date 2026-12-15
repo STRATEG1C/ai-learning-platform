@@ -1,18 +1,18 @@
 ---
-title: Variables, constants and types
-summary: Store values in variables and constants, meet Go's basic types and zero values, convert between types, and number constants with iota.
+title: Variables and constants
+summary: Store values in variables and constants, learn var and :=, zero values, untyped constants, and how iota numbers constants for you.
 ---
 
 ## 🎯 Goal
 
-Every program keeps data while it runs: a name, a price, a score. In Go, each value has a **type**, and the compiler checks the types before the program runs, so many mistakes never reach your users.
+Every program keeps data while it runs: a name, a price, a score. In Go, you keep it in **variables**, and values that never change in **constants**. Each one has a **type**, and the compiler checks the types before the program runs, so many mistakes never reach your users.
 
 In this lesson you will learn:
 
-- declare variables with `var` and `:=`, and know their zero values
-- choose between Go's basic types: numbers, text and true/false
-- convert a value from one type to another
-- declare constants, number them with `iota`, and define your own types
+- declare variables with `var` and `:=`, and know when to use each
+- know the zero value a variable starts with
+- declare constants, and use untyped constants
+- number constants with `iota`
 
 ## 📖 Explanation
 
@@ -39,7 +39,7 @@ func main() {
 
 `var name string = "Gopher"` reads as: create a variable called `name`, of type `string` (text), with the value `"Gopher"`. In Go, the type comes **after** the name.
 
-`age = 13` puts a new value into a variable that already exists. This is an **assignment**. The new value must have the same type: `age = "old"` doesn't compile, because `age` holds whole numbers.
+`age = 13` puts a new value into a variable that already exists. This is an **assignment**.
 
 `fmt.Println` accepts several values and prints them with a space between them.
 
@@ -67,10 +67,10 @@ func main() {
 
 `fmt.Printf` prints a text with placeholders. Each placeholder, called a **verb**, starts with `%` and is replaced by the next value. The verb `%T` prints the type of a value, and `\n` starts a new line (`Printf` doesn't add one itself).
 
-A whole number such as `3` gives an `int`, a number with a dot such as `4.5` gives a `float64`, and `true` or `false` gives a `bool`.
+A whole number such as `3` gives an `int`, a number with a dot such as `4.5` gives a `float64`, and `true` or `false` gives a `bool`. These four types, with `string`, are the ones you will use most. The next lesson looks at all of Go's types in detail.
 
 :::tip
-Use `:=` when you have a value to start with. Use `var` with a type when you want to start from the default value (see the next section), or when the type Go would pick isn't the one you want: `var price float64 = 5`.
+Use `:=` when you have a value to start with. Use `var` with a type when you want to start from the default value (see "Zero values"), or when the type Go would pick isn't the one you want: `var price float64 = 5`.
 :::
 
 `:=` always **creates** a variable. To change an existing one, use `=`. You can also declare several variables at once:
@@ -90,6 +90,41 @@ func main() {
 ```
 
 `:=` works only inside a function. Outside functions, for example above `func main`, you must write `var`.
+
+Here are the three ways side by side:
+
+```tabs
+label: Ways to declare a variable
+tabs:
+  - title: ":="
+    body: |
+      `count := 3`
+
+      - Go infers the type: `int`
+      - Only inside a function
+      - The usual choice when you have a starting value
+  - title: var with a value
+    body: |
+      `var count = 3`
+
+      - Go infers the type: `int`
+      - Works inside and outside functions
+      - Use it outside functions, where `:=` isn't allowed
+  - title: var with a type
+    body: |
+      `var count int` or `var price float64 = 5`
+
+      - You choose the type yourself
+      - Without a value, the variable starts at its zero value
+      - Use it to start from zero, or when Go would pick another type
+```
+
+```check
+question: "`score := 10` already exists. Which line changes it to 20?"
+options: ["`score := 20`", "`score = 20`", "`var score = 20`"]
+answer: 1
+explanation: "`=` changes an existing variable. `:=` and `var` would try to create a second `score`, which Go doesn't allow in the same function."
+```
 
 ### Zero values
 
@@ -112,6 +147,18 @@ func main() {
 ```
 
 The zero value is `0` for numbers, `false` for `bool`, and `""` (the empty string) for `string`. The verb `%q` prints a string in quotes, so you can see that it is empty.
+
+```facts
+- value: 0
+  label: "for numbers: `int`, `float64` and the others"
+  icon: gauge
+- value: "false"
+  label: "for `bool`"
+  icon: flag
+- value: '""'
+  label: "for `string`: the empty string"
+  icon: book
+```
 
 Zero values mean a Go variable always holds a valid value. You can declare a counter with `var total int` and start adding to it at once.
 
@@ -139,28 +186,9 @@ You'll see an error like this:
 
 The error points to line 7, column 2 of `main.go`. An unused variable is often a sign of a bug: maybe you meant to print `age` too. Use the variable, or delete it.
 
-### Go's basic types
+### A variable keeps its type
 
-These are the types you will use most:
-
-| Type | Holds | Example | Zero value |
-|---|---|---|---|
-| `bool` | `true` or `false` | `done := false` | `false` |
-| `string` | text | `name := "Ana"` | `""` |
-| `int` | whole numbers | `count := 42` | `0` |
-| `float64` | numbers with a fraction | `price := 9.99` | `0` |
-| `rune` | one character | `letter := 'G'` | `0` |
-| `byte` | one byte, 0 to 255 | `var b byte = 65` | `0` |
-
-On today's computers, an `int` has 64 bits, so it holds numbers up to about 9 quintillion (9 with 18 zeros). That is enough for nearly everything.
-
-Go also has integer types with a fixed size: `int8`, `int16`, `int32` and `int64`, and the **unsigned** ones (no negative numbers) `uint8`, `uint16`, `uint32`, `uint64` and `uint`. `byte` is another name for `uint8`, and `rune` is another name for `int32`. There are also `float32` (less precise than `float64`) and the rarely used `complex64` and `complex128`.
-
-:::tip
-Use `int` for whole numbers, `float64` for fractions, `string` for text and `bool` for yes/no. Pick another size only when you have a reason, for example a file format that needs exactly 8 bits.
-:::
-
-A value that doesn't fit is a problem. For a fixed number like `300` in a `uint8`, Go stops you at compile time. But when a calculation goes past the limit while the program runs, the value **wraps around** without any warning:
+Once a variable has a type, it keeps it for its whole life. You can put a new value into it, but only a value of the same type:
 
 ```go
 package main
@@ -168,65 +196,19 @@ package main
 import "fmt"
 
 func main() {
-	var level uint8 = 255
-	level = level + 1
-	fmt.Println(level) // 0
+	age := 12
+	age = "twelve"
+	fmt.Println(age)
 }
 ```
 
-A `uint8` holds 0 to 255, so `255 + 1` wraps to `0`.
+You'll see an error like this:
 
-A `rune` is written in single quotes, a string in double quotes. A rune is stored as a number, its Unicode **code point**. The verb `%c` prints it as a character:
-
-```go
-package main
-
-import "fmt"
-
-func main() {
-	letter := 'G'
-	fmt.Println(letter)        // 71
-	fmt.Printf("%c\n", letter) // G
-
-	word := "héllo"
-	fmt.Println(len(word)) // 6
-}
+```text
+cannot use "twelve" (untyped string constant) as int value in assignment
 ```
 
-`len` gives the length of a string in **bytes**, not in characters. Go stores text as UTF-8, where `é` takes 2 bytes, so `"héllo"` has 5 characters but 6 bytes.
-
-:::note
-Strings in Go can't be changed once created. `"Go" + "pher"` doesn't change either string: it makes a new one, `"Gopher"`.
-:::
-
-### Converting between types
-
-Go never mixes types by itself. If you multiply a `float64` by an `int`, the program doesn't compile (see "Common mistakes"). You convert a value yourself, by writing the type name like a function: `T(x)`.
-
-```go
-package main
-
-import "fmt"
-
-func main() {
-	count := 3
-	price := 4.5
-	total := price * float64(count)
-	fmt.Println(total) // 13.5
-
-	rating := 4.99
-	fmt.Println(int(rating)) // 4
-
-	debt := -4.99
-	fmt.Println(int(debt)) // -4
-}
-```
-
-`float64(count)` gives the value of `count` as a `float64`, so both sides of `*` have the same type. `count` itself stays an `int`.
-
-Converting a `float64` to an `int` cuts off the fraction. It doesn't round: `4.99` becomes `4`, and `-4.99` becomes `-4`.
-
-Why so strict? In languages that convert silently, a price can quietly lose its cents, or a number can turn into text. In Go, every conversion is visible in the code, where you can see it and check it.
+`age` holds whole numbers, so it can't hold text. If you need text, use another variable of type `string`. This is how Go catches mix-ups before the program even runs.
 
 ### Constants
 
@@ -301,7 +283,16 @@ func main() {
 
 `price * factor` works with a `float64`, and `count * factor` works with an `int`: the untyped `2` adapts to the other side. Only when you store it in a variable without a type does it get its **default type**: `int` for whole numbers, `float64` for numbers with a fraction, `string` for text, `bool` for `true` and `false`, and `rune` for a character in single quotes.
 
+An untyped constant adapts only if its value fits. `2` can be an `int` or a `float64`, but `0.5` can't be an `int`, because an `int` has no fraction.
+
 You can also give a constant a type: `const factor int = 2`. Then it behaves like an `int` everywhere, and `price * factor` no longer compiles.
+
+```check
+question: "`const half = 0.5` and `count := 3`. What happens with `count * half`?"
+options: ["It gives `1.5`", "It gives `1`", "It doesn't compile: `0.5` can't become an `int`"]
+answer: 2
+explanation: "`count` is an `int`, so `half` would have to become an `int` too. `0.5` has a fraction, so Go stops with `half (untyped float constant 0.5) truncated to int`."
+```
 
 :::note
 Untyped number constants are exact and can be much bigger than any variable: `const huge = 1 << 100` is fine (`<<` shifts the bits left, so this is 2 to the power of 100). Only when you use it as a value of some type must it fit into that type.
@@ -338,45 +329,26 @@ Inside a `const ( ... )` group, `iota` is `0` on the first line, `1` on the seco
 
 `iota + 1` starts the numbering at `1` instead of `0`. Each new `const` group starts `iota` at `0` again.
 
-### Defining your own types
+Step by step, this is how Go numbers the second group:
 
-You can create a new type from an existing one with `type`:
-
-```go
-package main
-
-import "fmt"
-
-type Celsius float64
-
-type Level int
-
-const (
-	Beginner Level = iota + 1
-	Intermediate
-	Advanced
-)
-
-func main() {
-	var outside Celsius = 21.5
-	fmt.Println(outside)        // 21.5
-	fmt.Printf("%T\n", outside) // main.Celsius
-
-	level := Intermediate
-	fmt.Println(level)        // 2
-	fmt.Printf("%T\n", level) // main.Level
-}
+```flow
+- icon: flag
+  title: "`Bronze = iota + 1`"
+  text: "`iota` is 0, so `Bronze` is 1"
+- icon: layers
+  title: "`Silver`"
+  text: "Repeats `iota + 1`; `iota` is 1, so 2"
+- icon: sparkles
+  title: "`Gold`"
+  text: "Repeats it again; `iota` is 2, so 3"
 ```
 
-`type Celsius float64` makes a **new type** that stores numbers like a `float64`. The `main.` in `main.Celsius` is the package where the type is defined.
-
-A new type is different from the type it is made from. You can't put a `Celsius` into a `float64` variable without a conversion, `float64(outside)`. This protects you from mixing up values that are both numbers but mean different things, like degrees and prices.
-
-In the `const` group, `Beginner Level = iota + 1` gives the first constant the type `Level`, and the lines below repeat both the type and the expression. So all three are `Level` values.
-
-:::note
-Go also has **aliases**, written with `=`: `type Text = string` is only a second name for `string`, not a new type. That's how `byte` and `rune` are defined. You will rarely write one yourself.
-:::
+```check
+question: "What is `C` in `const ( A = iota * 10; B; C )`?"
+options: ["`2`", "`10`", "`20`"]
+answer: 2
+explanation: "`B` and `C` repeat `iota * 10`. On the third line `iota` is 2, so `C` is 20."
+```
 
 ### Putting it together
 
@@ -387,10 +359,8 @@ package main
 
 import "fmt"
 
-type Level int
-
 const (
-	Beginner Level = iota + 1
+	Beginner = iota + 1
 	Intermediate
 	Advanced
 )
@@ -404,12 +374,10 @@ func main() {
 	var bonus int // no bonus yet, so 0
 
 	xp := lessons*xpPerLesson + bonus
-	hours := float64(lessons) * 0.75
 
-	fmt.Printf("%s is at level %d\n", name, level)
-	fmt.Printf("%d lessons give %d XP\n", lessons, xp)
-	fmt.Printf("That takes about %.2f hours\n", hours)
-	fmt.Printf("%T %T %T\n", level, xp, hours)
+	fmt.Println(name, "is at level", level)
+	fmt.Println(lessons, "lessons give", xp, "XP")
+	fmt.Printf("%T %T %T\n", name, level, xp)
 }
 ```
 
@@ -418,19 +386,18 @@ Output:
 ```text
 Ana is at level 2
 7 lessons give 350 XP
-That takes about 5.25 hours
-main.Level int float64
+string int int
 ```
 
-Three new `Printf` verbs appear here: `%s` prints a string, `%d` prints a whole number, and `%.2f` prints a `float64` with 2 digits after the dot. `lessons` is an `int`, so it's converted with `float64(lessons)` before it's multiplied by `0.75`.
+`level` gets the value of the untyped constant `Intermediate`, so its type is the default one, `int`. `bonus` starts at its zero value, `0`, so it doesn't change the result yet.
 
 ## 🛠 Try it
 
 1. Declare a variable `language` of type `string` with the value `"Go"`, and a variable `year` of type `int` with the value `2009`, using `var`. Print both with one `fmt.Println`. Expected output: `Go 2009`
 2. Create `temperature := 21.5` and print its type with `fmt.Printf` and `%T`. Expected output: `float64`
 3. Declare `var visits int` and `var label string` without values. Print `visits` with `fmt.Println`, then `label` with `%q`. Expected output: `0` and then `""` on the next line.
-4. Create `minutes := 135`. Convert it to a `float64`, divide by `60`, store the result in `hours` and print it. Then print `int(hours)`. Expected output: `2.25` and then `2` on the next line.
-5. Define a type `Medal int` and the constants `Bronze`, `Silver` and `Gold` of type `Medal`, numbered from 1 with `iota`. Print `Gold` and its type with `fmt.Printf("%d %T\n", Gold, Gold)`. Expected output: `3 main.Medal`
+4. Declare the constant `maxScore = 100` and the variable `score := 85`. Print how many points are missing: `maxScore - score`. Expected output: `15`
+5. Declare the constants `North`, `East`, `South` and `West`, numbered from 0 with `iota`, and print `West`. Expected output: `3`
 
 :::solution
 ```go
@@ -438,12 +405,13 @@ package main
 
 import "fmt"
 
-type Medal int
+const maxScore = 100
 
 const (
-	Bronze Medal = iota + 1
-	Silver
-	Gold
+	North = iota
+	East
+	South
+	West
 )
 
 func main() {
@@ -463,13 +431,11 @@ func main() {
 	fmt.Printf("%q\n", label)
 
 	// 4.
-	minutes := 135
-	hours := float64(minutes) / 60
-	fmt.Println(hours)
-	fmt.Println(int(hours))
+	score := 85
+	fmt.Println(maxScore - score)
 
 	// 5.
-	fmt.Printf("%d %T\n", Gold, Gold)
+	fmt.Println(West)
 }
 ```
 
@@ -480,20 +446,18 @@ Go 2009
 float64
 0
 ""
-2.25
-2
-3 main.Medal
+15
+3
 ```
 :::
 
 ## 🧾 Recap
 
 - `var name string = "Ana"` declares a variable with a type; `name := "Ana"` lets Go infer it, and works only inside functions. `=` changes an existing variable.
-- `fmt.Printf` prints a text with verbs: `%T` shows the type, `%q` a quoted string, `%d` a whole number and `%.2f` a number with 2 decimals.
-- A variable without a value gets its zero value (`0`, `false`, `""`), and every variable inside a function must be used.
-- Use `int`, `float64`, `string` and `bool` by default; `rune` is one character and `len` counts bytes.
-- Go never mixes types by itself: convert with `float64(count)` or `int(price)`, which cuts off the fraction.
-- `const` names a value that never changes; untyped constants adapt to the other side, `iota` numbers constants in a group, and `type Level int` defines a new type.
+- `fmt.Printf` prints a text with verbs: `%T` shows the type, `%q` a quoted string.
+- A variable without a value gets its zero value (`0`, `false`, `""`), every variable inside a function must be used, and a variable keeps its type.
+- `const` names a value that never changes and is known when the program is compiled.
+- Untyped constants adapt to the other side when their value fits; `iota` numbers constants in a `const` group, from 0.
 
 ## ⚠️ Common mistakes
 
@@ -518,28 +482,6 @@ You'll see an error like this:
 ```
 
 Go doesn't compile a function with an unused variable. Use `total`, or delete it if you don't need it.
-
-**Multiplying an `int` by a `float64`.**
-
-```go
-package main
-
-import "fmt"
-
-func main() {
-	price := 4.5
-	count := 3
-	fmt.Println(price * count)
-}
-```
-
-You'll see an error like this:
-
-```text
-invalid operation: price * count (mismatched types float64 and int)
-```
-
-Both sides of `*` must have the same type. Write `price * float64(count)` to convert the `int` first.
 
 **Using `:=` for a variable that already exists.**
 
@@ -585,21 +527,30 @@ You'll see an error like this:
 
 Outside functions, only declarations that start with a keyword are allowed. Write `var limit = 10`, or `const limit = 10` if it never changes.
 
-**Converting a number to text with `string(...)`.**
+**Using a constant for a value known only while the program runs.**
 
 ```go
 package main
 
-import "fmt"
+import (
+	"fmt"
+	"time"
+)
+
+const startedAt = time.Now()
 
 func main() {
-	count := 65
-	text := string(count)
-	fmt.Println(text) // A
+	fmt.Println(startedAt)
 }
 ```
 
-`string(count)` doesn't give the digits `"65"`. It gives the character with the code point 65, `A`. VS Code warns about this line, but the program still runs. To get the digits, use `fmt.Sprint(count)`, which returns the text that `fmt.Println` would print: `"65"`.
+You'll see an error like this:
+
+```text
+./main.go:8:19: time.Now() (value of struct type time.Time) is not constant
+```
+
+`time.Now()` gives the current time, which is known only when the program runs. A constant must be known when it's compiled. Use a variable instead: `startedAt := time.Now()` inside `main`.
 
 ## ❓ Quiz
 
@@ -612,10 +563,10 @@ func main() {
   options: ["`count := 10`", "`count = 10`", "`const count int`", "`var count int`"]
   answer: 0
   explanation: "`:=` declares a new variable and infers its type, here `int`. `=` only changes an existing variable, and `var count int` starts at the zero value 0."
-- question: "`price := 4.5` and `count := 3`. Which expression compiles?"
-  options: ["`price * count`", "`int(price) * float64(count)`", "`price * string(count)`", "`price * float64(count)`"]
+- question: "`age := 12`. What happens with the line `age = \"twelve\"`?"
+  options: ["`age` becomes a `string`", "`age` becomes `0`", "Go converts `\"twelve\"` to `12`", "The program doesn't compile: `age` is an `int`"]
   answer: 3
-  explanation: "Go doesn't mix types by itself. `float64(count)` converts the `int`, so both sides of `*` are `float64`."
+  explanation: "A variable keeps its type for its whole life. `age` is an `int`, so it can't hold text."
 - question: "With `const factor = 2` (no type), `price := 4.5` and `count := 3`, what happens with `price * factor` and `count * factor`?"
   options: ["Only `count * factor` compiles", "Both compile: the untyped constant adapts to each side", "Only `price * factor` compiles", "Neither compiles without a conversion"]
   answer: 1

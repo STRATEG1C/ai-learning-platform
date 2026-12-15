@@ -2,7 +2,7 @@
   "id": "golang-basics",
   "number": 8,
   "biome": "prairie",
-  "mapHeight": 900,
+  "mapHeight": 1000,
   "world": { "x": 320, "y": 580, "r": 220 },
   "groups": [
     {
@@ -10,6 +10,6 @@
       "icon": "rocket",
       "lessons": ["what-go-is", "installing-go", "parts-of-a-program"]
     },
-    { "id": "basics", "icon": "blocks", "lessons": ["variables-and-types"] }
+    { "id": "basics", "icon": "blocks", "lessons": ["variables-and-constants", "basic-types"] }
   ]
 }

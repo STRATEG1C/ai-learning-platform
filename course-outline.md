@@ -236,7 +236,8 @@ Biome `prairie`. Doesn't require another course. Only the first lessons are plan
 | 8.01 | What Go is (who made it, when and why, the problems it solves, strengths and trade-offs, comparison with other languages, the Go Playground) |
 | 8.02 | Installing Go (Go 1.26+, `go version`, PATH, first module and `go run .`, VS Code Go extension) |
 | 8.03 | The parts of a program (`package main`, `import`, `go build`, several files, own packages and exported names, standard packages, `pkg.go.dev` and `go doc`, syntax tour) |
-| 8.04 | Variables, constants and types (`var` and `:=`, zero values, basic types, conversions, `const`, untyped constants, `iota`, defined types) |
+| 8.04 | Variables and constants (`var` and `:=`, zero values, a variable keeps its type, `const`, untyped constants, `iota`) |
+| 8.05 | Basic types (booleans and operators, integer sizes and ranges, number literals, integer division, overflow, floating-point precision, `math`, strings and escapes, UTF-8 bytes and runes, `for range`, conversions, `strconv`, defined types and aliases) |
 
 ## Course 9: Golang Intermediate
 
