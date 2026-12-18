@@ -149,6 +149,59 @@
     "level": {
       "label": "Твій рівень"
     },
+    "avatar": {
+      "title": "Твій герой",
+      "label": "Твій герой: {{stage}}",
+      "stage": {
+        "casual": "новачок",
+        "office": "розробник",
+        "cyber": "кібергерой"
+      },
+      "body": {
+        "label": "Герой",
+        "guy": "Хлопець",
+        "girl": "Дівчина"
+      },
+      "count_one": "{{earned}} / {{count}} предмет",
+      "count_few": "{{earned}} / {{count}} предмети",
+      "count_many": "{{earned}} / {{count}} предметів",
+      "count_other": "{{earned}} / {{count}} предмета",
+      "itemsLabel": "Твої предмети",
+      "secret": "Таємний предмет",
+      "nextFirst": "Заверши перший курс, щоб отримати перший предмет.",
+      "next": "Заверши ще один курс, щоб отримати наступний предмет.",
+      "allDone": "У тебе всі предмети. Легенда!",
+      "items": {
+        "sneakers": "Кросівки",
+        "coffeeMug": "Чашка кави",
+        "plant": "Вазон",
+        "hoodie": "Худі",
+        "dog": "Пес",
+        "coffeeMachine": "Кавомашина",
+        "glasses": "Окуляри",
+        "headphones": "Навушники",
+        "monitor": "Другий монітор",
+        "laptop": "Ноутбук",
+        "backpack": "Рюкзак",
+        "whiteboard": "Дошка для нотаток",
+        "rubberDuck": "Гумова качечка",
+        "blazer": "Піджак",
+        "bookshelf": "Книжкова полиця",
+        "vrHeadset": "VR-шолом",
+        "neonSign": "Неонова вивіска",
+        "cyberVisor": "Кібервізор",
+        "neonJacket": "Неонова куртка",
+        "robotDog": "Робопес",
+        "serverRack": "Серверна стійка",
+        "cyberArm": "Кіберрука",
+        "energyBlade": "Енергетичний клинок",
+        "hoverboard": "Ховерборд",
+        "drone": "Дрон",
+        "holoShield": "Голощит",
+        "neonAura": "Неонова аура",
+        "powerArmor": "Силова броня"
+      }
+    },
     "stats": {
       "lessons": "Завершено уроків",
       "quizzes": "Пройдено вікторин",

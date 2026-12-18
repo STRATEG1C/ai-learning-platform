@@ -18,6 +18,7 @@ import {
   type LevelInfo,
   type QuizRecord,
 } from '@/domain/progress';
+import { avatarLoadout, finishedCourses, type AvatarLoadout } from '@/domain/avatar';
 import { profileSummary, type ProfileSummary } from '@/domain/profile';
 import type { Course, LessonId, LessonMeta, LessonStatus } from '@/domain/types';
 import { useProgressStore, type ProgressChange } from './progressStore';
@@ -91,6 +92,16 @@ export function useXp(): { xp: number } & LevelInfo {
     const xp = totalXp(lessons, progress);
     return { xp, ...levelInfo(xp) };
   }, [lessons, progress]);
+}
+
+/** What the profile hero wears: one item per finished course. */
+export function useAvatarLoadout(): AvatarLoadout {
+  const { courses, lessons } = useCatalog();
+  const progress = useProgressStore((state) => state.progress);
+  return useMemo(
+    () => avatarLoadout(finishedCourses(courses, lessons, progress)),
+    [courses, lessons, progress],
+  );
 }
 
 export function useOverallProgress(): { completed: number; total: number } {

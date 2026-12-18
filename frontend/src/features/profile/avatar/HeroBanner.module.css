@@ -1,0 +1,66 @@
+/* Edge to edge: the banner cancels the main area's padding, like a cover image. */
+.banner {
+  position: relative;
+  margin-block: calc(-1 * var(--space-6)) var(--space-6);
+  margin-inline: calc(-1 * var(--space-4));
+  border-block-end: 3px solid var(--color-border);
+  line-height: 0;
+}
+
+.banner[data-stage='cyber'] {
+  border-block-end-color: #ff4fd8;
+}
+
+@media (min-width: 640px) {
+  .banner {
+    margin-inline: calc(-1 * var(--space-6));
+  }
+}
+
+/* The scene is wider than any screen: narrow screens see its middle, where the hero stands. */
+.scene {
+  display: block;
+  inline-size: 100%;
+  block-size: 20rem;
+}
+
+@media (max-width: 40rem) {
+  .scene {
+    block-size: 15rem;
+  }
+}
+
+/* Over the plain wall, top left, lined up with the page content below. */
+.title {
+  position: absolute;
+  inset-block-start: var(--space-5);
+  inset-inline-start: max(var(--space-4), calc((100% - 72rem) / 2));
+  margin: 0;
+  color: #ffffff;
+  font-size: var(--text-3xl);
+  line-height: 1.1;
+  text-shadow:
+    2px 0 0 #1d1626,
+    -2px 0 0 #1d1626,
+    0 2px 0 #1d1626,
+    0 -2px 0 #1d1626,
+    2px 2px 0 #1d1626,
+    -2px 2px 0 #1d1626,
+    2px -2px 0 #1d1626,
+    -2px -2px 0 #1d1626,
+    0 4px 0 #1d1626;
+}
+
+@media (min-width: 640px) {
+  .title {
+    inset-inline-start: max(var(--space-6), calc((100% - 72rem) / 2));
+  }
+}
+
+/* On a phone the hero's head is close to the title: a smaller title, higher up. */
+@media (max-width: 40rem) {
+  .title {
+    inset-block-start: var(--space-3);
+    font-size: var(--text-2xl);
+  }
+}

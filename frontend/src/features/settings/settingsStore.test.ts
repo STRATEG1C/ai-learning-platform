@@ -14,6 +14,7 @@ describe('migrateSettings', () => {
       theme: 'light',
       locale: 'uk',
       sidebarCollapsed: false,
+      avatarBody: 'guy',
     });
   });
 
@@ -22,7 +23,17 @@ describe('migrateSettings', () => {
       theme: 'system',
       locale: null,
       sidebarCollapsed: false,
+      avatarBody: 'guy',
     });
+  });
+
+  it('keeps a saved avatar body', () => {
+    expect(
+      migrateSettings(
+        { theme: 'dark', locale: 'en', sidebarCollapsed: true, avatarBody: 'girl' },
+        5,
+      ),
+    ).toEqual({ theme: 'dark', locale: 'en', sidebarCollapsed: true, avatarBody: 'girl' });
   });
 
   it('is applied when version 1 data is loaded from storage', async () => {
@@ -38,7 +49,18 @@ describe('migrateSettings', () => {
   it('saves the collapsed sidebar', () => {
     useSettingsStore.getState().setSidebarCollapsed(true);
     const saved = JSON.parse(localStorage.getItem(SETTINGS_STORAGE_KEY) ?? '{}');
-    expect(saved.version).toBe(4);
-    expect(saved.state).toEqual({ theme: 'system', locale: null, sidebarCollapsed: true });
+    expect(saved.version).toBe(5);
+    expect(saved.state).toEqual({
+      theme: 'system',
+      locale: null,
+      sidebarCollapsed: true,
+      avatarBody: 'guy',
+    });
+  });
+
+  it('saves the avatar body', () => {
+    useSettingsStore.getState().setAvatarBody('girl');
+    const saved = JSON.parse(localStorage.getItem(SETTINGS_STORAGE_KEY) ?? '{}');
+    expect(saved.state.avatarBody).toBe('girl');
   });
 });

@@ -145,6 +145,57 @@
     "level": {
       "label": "Your level"
     },
+    "avatar": {
+      "title": "Your hero",
+      "label": "Your hero, a {{stage}}",
+      "stage": {
+        "casual": "beginner",
+        "office": "developer",
+        "cyber": "cyber hero"
+      },
+      "body": {
+        "label": "Hero",
+        "guy": "Guy",
+        "girl": "Girl"
+      },
+      "count_one": "{{earned}} / {{count}} item",
+      "count_other": "{{earned}} / {{count}} items",
+      "itemsLabel": "Your items",
+      "secret": "Secret item",
+      "nextFirst": "Finish your first course to get your first item.",
+      "next": "Finish another course to get the next item.",
+      "allDone": "You have every item. Legendary!",
+      "items": {
+        "sneakers": "Sneakers",
+        "coffeeMug": "Coffee mug",
+        "plant": "Office plant",
+        "hoodie": "Hoodie",
+        "dog": "Dog",
+        "coffeeMachine": "Coffee machine",
+        "glasses": "Glasses",
+        "headphones": "Headphones",
+        "monitor": "Second monitor",
+        "laptop": "Laptop",
+        "backpack": "Backpack",
+        "whiteboard": "Whiteboard",
+        "rubberDuck": "Rubber duck",
+        "blazer": "Blazer",
+        "bookshelf": "Bookshelf",
+        "vrHeadset": "VR headset",
+        "neonSign": "Neon sign",
+        "cyberVisor": "Cyber visor",
+        "neonJacket": "Neon jacket",
+        "robotDog": "Robot dog",
+        "serverRack": "Server rack",
+        "cyberArm": "Cyber arm",
+        "energyBlade": "Energy blade",
+        "hoverboard": "Hoverboard",
+        "drone": "Drone",
+        "holoShield": "Holo shield",
+        "neonAura": "Neon aura",
+        "powerArmor": "Power armor"
+      }
+    },
     "stats": {
       "lessons": "Lessons completed",
       "quizzes": "Quizzes passed",
