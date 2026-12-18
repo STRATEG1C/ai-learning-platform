@@ -4,7 +4,7 @@
   "biome": "prairie",
   "icon": "gopher",
   "category": "languages",
-  "mapHeight": 1500,
+  "mapHeight": 3100,
   "world": { "x": 320, "y": 580, "r": 220 },
   "groups": [
     {
@@ -22,6 +22,19 @@
         "bitwise-operators"
       ]
     },
-    { "id": "control-flow", "icon": "compass", "lessons": ["conditionals"] }
+    { "id": "control-flow", "icon": "compass", "lessons": ["conditionals", "loops", "functions", "function-values", "scope-and-defer"] },
+    {
+      "id": "data",
+      "icon": "boxes",
+      "lessons": [
+        "strings-bytes-runes",
+        "pointers",
+        "arrays",
+        "slices",
+        "maps",
+        "structs",
+        "memory"
+      ]
+    }
   ]
 }
