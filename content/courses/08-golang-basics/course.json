@@ -4,7 +4,7 @@
   "biome": "prairie",
   "icon": "gopher",
   "category": "languages",
-  "mapHeight": 4500,
+  "mapHeight": 5000,
   "world": { "x": 320, "y": 580, "r": 220 },
   "groups": [
     {
@@ -52,6 +52,11 @@
       "id": "errors",
       "icon": "wrench",
       "lessons": ["error-handling", "panic-and-recover", "packages-and-init"]
+    },
+    {
+      "id": "concurrency",
+      "icon": "network",
+      "lessons": ["goroutines", "channels", "select-and-sync", "concurrency-management"]
     }
   ]
 }

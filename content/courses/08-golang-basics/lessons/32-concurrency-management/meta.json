@@ -1,0 +1,9 @@
+{
+  "id": "8.32",
+  "slug": "concurrency-management",
+  "order": 32,
+  "type": "lesson",
+  "xp": 60,
+  "durationMin": 45,
+  "status": "draft"
+}
