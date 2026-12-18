@@ -4,7 +4,7 @@
   "biome": "prairie",
   "icon": "gopher",
   "category": "languages",
-  "mapHeight": 3100,
+  "mapHeight": 4500,
   "world": { "x": 320, "y": 580, "r": 220 },
   "groups": [
     {
@@ -35,6 +35,23 @@
         "structs",
         "memory"
       ]
+    },
+    {
+      "id": "abstraction",
+      "icon": "layers",
+      "lessons": [
+        "methods",
+        "interfaces",
+        "advanced-interfaces",
+        "composition",
+        "generics",
+        "advanced-generics"
+      ]
+    },
+    {
+      "id": "errors",
+      "icon": "wrench",
+      "lessons": ["error-handling", "panic-and-recover", "packages-and-init"]
     }
   ]
 }

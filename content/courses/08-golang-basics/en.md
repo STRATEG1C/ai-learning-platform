@@ -6,6 +6,8 @@ groups:
   basics: Language basics
   control-flow: Control flow & functions
   data: Data structures & memory
+  abstraction: Abstraction & composition
+  errors: Error handling & program structure
 ---
 
 Welcome to the prairie, home of the gopher, Go's mascot. Go is a small, fast language made at Google for building servers, network services and command-line tools.

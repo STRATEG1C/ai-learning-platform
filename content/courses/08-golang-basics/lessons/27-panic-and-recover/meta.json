@@ -1,0 +1,9 @@
+{
+  "id": "8.27",
+  "slug": "panic-and-recover",
+  "order": 27,
+  "type": "lesson",
+  "xp": 50,
+  "durationMin": 35,
+  "status": "draft"
+}
