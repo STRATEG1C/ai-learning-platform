@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   completeBoss,
-  courseProgress,
+  overallProgress,
   currentLessonId,
   EMPTY_PROGRESS,
   lessonStatus,
@@ -9,31 +9,37 @@ import {
   quizzesPassed,
   averageQuizScore,
   bossesCompleted,
-  sectionXp,
+  courseXp,
   isUntouched,
+  lastCourseId,
+  lessonLocks,
   lessonStatuses,
   lessonXp,
   levelInfo,
   quizOutcome,
   recordQuizAttempt,
-  sectionProgress,
+  renameLessonIds,
+  courseProgress,
+  courseRequirements,
+  missingRequirements,
   totalXp,
   type ProgressState,
 } from './progress';
-import type { LessonMeta, Section } from './types';
+import type { LessonMeta, Course } from './types';
 
 const NOW = new Date('2026-11-12T10:00:00.000Z');
 const LATER = new Date('2026-11-13T10:00:00.000Z');
 
-function lesson(id: string, sectionId: string, type: 'lesson' | 'boss' = 'lesson', xp = 50) {
+function lesson(id: string, courseId: string, type: 'lesson' | 'boss' = 'lesson', xp = 50) {
   return {
     id,
     slug: id,
-    sectionId,
+    courseId,
     order: type === 'boss' ? 99 : Number(id.split('.')[1]),
     type,
     xp,
     durationMin: 10,
+    optional: false,
     status: 'ready',
     title: id,
     summary: '',
@@ -48,7 +54,7 @@ const L3 = lesson('1.03', 'a');
 const B1 = lesson('1.B', 'a', 'boss', 250);
 const M1 = lesson('2.01', 'b');
 const LESSONS = [L1, L2, L3, B1, M1];
-const SECTION_A = { id: 'a' } as Section;
+const COURSE_A = { id: 'a' } as Course;
 
 const withQuiz = (p: ProgressState, id: string, correct: number, total = 3) =>
   recordQuizAttempt(p, id, { correct, total }, NOW);
@@ -175,8 +181,15 @@ describe('currentLessonId', () => {
     expect(currentLessonId(LESSONS, p)).toBe('1.02');
   });
 
-  it('counts an in-progress lesson as current', () => {
-    expect(currentLessonId(LESSONS, withQuiz(EMPTY_PROGRESS, '1.01', 2))).toBe('1.01');
+  it('moves on after any result, even a low score', () => {
+    expect(currentLessonId(LESSONS, withQuiz(EMPTY_PROGRESS, '1.01', 0))).toBe('1.02');
+  });
+
+  it('comes back to a lesson that is not completed once every lesson has a result', () => {
+    let p = EMPTY_PROGRESS;
+    for (const l of [L1, L3, M1]) p = withQuiz(p, l.id, 3);
+    p = completeBoss(withQuiz(p, '1.02', 1), '1.B', NOW);
+    expect(currentLessonId(LESSONS, p)).toBe('1.02');
   });
 
   it('is null when everything is done', () => {
@@ -188,6 +201,77 @@ describe('currentLessonId', () => {
 
   it('is null for an empty course', () => {
     expect(currentLessonId([], EMPTY_PROGRESS)).toBeNull();
+  });
+
+  it('skips an optional lesson until the required ones are done', () => {
+    const extra = { ...L2, optional: true };
+    const lessons = [L1, extra, L3];
+    expect(currentLessonId(lessons, withQuiz(EMPTY_PROGRESS, '1.01', 3))).toBe('1.03');
+    const done = withQuiz(withQuiz(EMPTY_PROGRESS, '1.01', 3), '1.03', 3);
+    expect(currentLessonId(lessons, done)).toBe('1.02');
+  });
+});
+
+describe('lastCourseId', () => {
+  it('is null without progress', () => {
+    expect(lastCourseId(LESSONS, EMPTY_PROGRESS)).toBeNull();
+  });
+
+  it('is the course of the latest quiz attempt or boss level', () => {
+    let p = withQuiz(EMPTY_PROGRESS, '2.01', 1);
+    p = recordQuizAttempt(p, '1.02', { correct: 3, total: 3 }, LATER);
+    expect(lastCourseId(LESSONS, p)).toBe('a');
+    p = completeBoss(withQuiz(EMPTY_PROGRESS, '1.01', 3), '1.B', LATER);
+    p = recordQuizAttempt(p, '2.01', { correct: 1, total: 3 }, new Date('2026-11-14T10:00:00Z'));
+    expect(lastCourseId(LESSONS, p)).toBe('b');
+  });
+
+  it('ignores records of lessons that no longer exist', () => {
+    const p = recordQuizAttempt(
+      withQuiz(EMPTY_PROGRESS, '1.01', 3),
+      '9.99',
+      { correct: 1, total: 3 },
+      LATER,
+    );
+    expect(lastCourseId(LESSONS, p)).toBe('a');
+  });
+});
+
+describe('lessonLocks', () => {
+  const ids = (locks: Map<string, LessonMeta>) =>
+    Object.fromEntries([...locks].map(([id, before]) => [id, before.id]));
+
+  it('locks each lesson until the one before it is completed', () => {
+    expect(ids(lessonLocks(LESSONS, EMPTY_PROGRESS))).toEqual({
+      '1.02': '1.01',
+      '1.03': '1.02',
+      '1.B': '1.03',
+    });
+  });
+
+  it('opens the next lesson once the previous one is completed', () => {
+    const p = withQuiz(EMPTY_PROGRESS, '1.01', 3);
+    expect(ids(lessonLocks(LESSONS, p))).toEqual({ '1.03': '1.02', '1.B': '1.03' });
+  });
+
+  it('opens the next lesson after any result, even with no right answers', () => {
+    const p = withQuiz(EMPTY_PROGRESS, '1.01', 0);
+    expect(ids(lessonLocks(LESSONS, p))).toEqual({ '1.03': '1.02', '1.B': '1.03' });
+  });
+
+  it('never locks the first lesson of a course', () => {
+    expect(lessonLocks(LESSONS, EMPTY_PROGRESS).has('2.01')).toBe(false);
+  });
+
+  it('leaves a lesson with progress open', () => {
+    const p = withQuiz(EMPTY_PROGRESS, '1.03', 1);
+    expect(lessonLocks(LESSONS, p).has('1.03')).toBe(false);
+  });
+
+  it('never locks an optional lesson, and the next lesson does not wait for it', () => {
+    const extra = { ...L2, optional: true };
+    const locks = ids(lessonLocks([L1, extra, L3, B1], withQuiz(EMPTY_PROGRESS, '1.01', 3)));
+    expect(locks).toEqual({ '1.B': '1.03' });
   });
 });
 
@@ -252,17 +336,17 @@ describe('levelInfo', () => {
   });
 });
 
-describe('courseProgress and sectionProgress', () => {
+describe('overallProgress and courseProgress', () => {
   const p = withQuiz(withQuiz(EMPTY_PROGRESS, '1.01', 3), '1.02', 2);
 
-  it('counts completed lessons in the whole course', () => {
-    expect(courseProgress(LESSONS, p)).toEqual({ completed: 1, total: 5 });
-    expect(courseProgress([], p)).toEqual({ completed: 0, total: 0 });
+  it('counts completed lessons across all courses', () => {
+    expect(overallProgress(LESSONS, p)).toEqual({ completed: 1, total: 5 });
+    expect(overallProgress([], p)).toEqual({ completed: 0, total: 0 });
   });
 
-  it('counts completed lessons in one section', () => {
-    expect(sectionProgress(SECTION_A, LESSONS, p)).toEqual({ completed: 1, total: 4 });
-    expect(sectionProgress({ id: 'b' } as Section, LESSONS, p)).toEqual({
+  it('counts completed lessons in one course', () => {
+    expect(courseProgress(COURSE_A, LESSONS, p)).toEqual({ completed: 1, total: 4 });
+    expect(courseProgress({ id: 'b' } as Course, LESSONS, p)).toEqual({
       completed: 0,
       total: 1,
     });
@@ -317,7 +401,7 @@ describe('quizOutcome', () => {
 });
 
 describe('profile statistics', () => {
-  const SECTION_B = { id: 'b' } as Section;
+  const COURSE_B = { id: 'b' } as Course;
 
   it('counts passed quizzes out of the regular lessons only', () => {
     expect(quizzesPassed(LESSONS, EMPTY_PROGRESS)).toEqual({ passed: 0, total: 4 });
@@ -351,15 +435,15 @@ describe('profile statistics', () => {
     expect(bossesCompleted([L1], EMPTY_PROGRESS)).toEqual({ completed: 0, total: 0 });
   });
 
-  it('adds up earned and available XP of one section', () => {
-    // Section a: three lessons of 50 XP and a boss of 250 XP.
-    expect(sectionXp(SECTION_A, LESSONS, EMPTY_PROGRESS)).toEqual({ earned: 0, available: 400 });
+  it('adds up earned and available XP of one course', () => {
+    // Course a: three lessons of 50 XP and a boss of 250 XP.
+    expect(courseXp(COURSE_A, LESSONS, EMPTY_PROGRESS)).toEqual({ earned: 0, available: 400 });
     let p = withQuiz(EMPTY_PROGRESS, '1.01', 3); // 50
     p = withQuiz(p, '1.02', 1); // 17
     p = completeBoss(p, '1.B', NOW); // 250
-    p = withQuiz(p, '2.01', 3); // another section
-    expect(sectionXp(SECTION_A, LESSONS, p)).toEqual({ earned: 317, available: 400 });
-    expect(sectionXp(SECTION_B, LESSONS, p)).toEqual({ earned: 50, available: 50 });
+    p = withQuiz(p, '2.01', 3); // another course
+    expect(courseXp(COURSE_A, LESSONS, p)).toEqual({ earned: 317, available: 400 });
+    expect(courseXp(COURSE_B, LESSONS, p)).toEqual({ earned: 50, available: 50 });
   });
 
   it('knows when nothing was started', () => {
@@ -367,5 +451,94 @@ describe('profile statistics', () => {
     expect(isUntouched(LESSONS, withQuiz(EMPTY_PROGRESS, '1.02', 0))).toBe(false);
     expect(isUntouched(LESSONS, completeBoss(EMPTY_PROGRESS, '1.B', NOW))).toBe(false);
     expect(isUntouched(LESSONS, withQuiz(EMPTY_PROGRESS, 'gone', 3))).toBe(true);
+  });
+});
+
+describe('course requirements', () => {
+  const a = { id: 'a', requires: [] as string[][] } as Course;
+  const b = { id: 'b', requires: [['a']] } as Course;
+  const planned = { id: 'p', requires: [] as string[][] } as Course;
+  const c = { id: 'c', requires: [['b'], ['p']] } as Course;
+  const either = { id: 'e', requires: [['p', 'a']] } as Course;
+  const courses = [a, b, planned, c, either];
+  const allOfA = completeBoss(
+    withQuiz(withQuiz(withQuiz(EMPTY_PROGRESS, '1.01', 3), '1.02', 3), '1.03', 3),
+    '1.B',
+    NOW,
+  );
+
+  it('is empty for a course without requirements', () => {
+    expect(missingRequirements(a, courses, LESSONS, EMPTY_PROGRESS)).toEqual([]);
+  });
+
+  it('lists a required course until all its lessons are completed', () => {
+    expect(missingRequirements(b, courses, LESSONS, withQuiz(EMPTY_PROGRESS, '1.01', 3))).toEqual([
+      [a],
+    ]);
+    expect(missingRequirements(b, courses, LESSONS, allOfA)).toEqual([]);
+  });
+
+  it('counts a required course once every lesson has a result, whatever the score', () => {
+    const lowScores = completeBoss(
+      withQuiz(withQuiz(withQuiz(EMPTY_PROGRESS, '1.01', 0), '1.02', 1), '1.03', 2),
+      '1.B',
+      NOW,
+    );
+    expect(missingRequirements(b, courses, LESSONS, lowScores)).toEqual([]);
+  });
+
+  it('never counts a course without lessons as completed', () => {
+    const everything = withQuiz(allOfA, '2.01', 3);
+    expect(missingRequirements(c, courses, LESSONS, everything)).toEqual([[planned]]);
+  });
+
+  it('meets a choice with any one of its courses', () => {
+    expect(missingRequirements(either, courses, LESSONS, EMPTY_PROGRESS)).toEqual([[planned, a]]);
+    expect(missingRequirements(either, courses, LESSONS, allOfA)).toEqual([]);
+  });
+
+  it('lists every requirement with whether it is met', () => {
+    expect(courseRequirements(c, courses, LESSONS, allOfA)).toEqual([
+      { courses: [b], met: false },
+      { courses: [planned], met: false },
+    ]);
+    expect(courseRequirements(either, courses, LESSONS, allOfA)).toEqual([
+      { courses: [planned, a], met: true },
+    ]);
+  });
+});
+
+const renamedAt = '2026-11-12T12:00:00.000Z';
+
+describe('renameLessonIds', () => {
+  it('moves records to their new ids and leaves the others', () => {
+    const progress = {
+      version: 1 as const,
+      quiz: {
+        '1.01': { correct: 1, total: 3, at: renamedAt },
+        '3.14': { correct: 2, total: 3, at: renamedAt },
+      },
+      bosses: { '3.B': { completedAt: renamedAt } },
+    };
+    const result = renameLessonIds(progress, { '3.14': '10.01' });
+    expect(result.quiz).toEqual({
+      '1.01': { correct: 1, total: 3, at: renamedAt },
+      '10.01': { correct: 2, total: 3, at: renamedAt },
+    });
+    expect(result.bosses).toEqual(progress.bosses);
+  });
+
+  it('keeps a result already saved under the new id', () => {
+    const progress = {
+      version: 1 as const,
+      quiz: {
+        '3.14': { correct: 1, total: 3, at: renamedAt },
+        '10.01': { correct: 3, total: 3, at: renamedAt },
+      },
+      bosses: {},
+    };
+    expect(renameLessonIds(progress, { '3.14': '10.01' }).quiz).toEqual({
+      '10.01': { correct: 3, total: 3, at: renamedAt },
+    });
   });
 });

@@ -1,0 +1,9 @@
+{
+  "id": "hexagonal-architecture",
+  "number": 23,
+  "biome": "castle",
+  "category": "architecture",
+  "mapHeight": 1000,
+  "status": "planned",
+  "world": { "x": 3760, "y": 820, "r": 200 }
+}

@@ -1,0 +1,9 @@
+{
+  "id": "ddd",
+  "number": 17,
+  "biome": "meadow",
+  "category": "design",
+  "mapHeight": 1000,
+  "status": "planned",
+  "world": { "x": 3300, "y": 360, "r": 200 }
+}

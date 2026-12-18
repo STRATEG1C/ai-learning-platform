@@ -1,18 +1,52 @@
-import { act, screen, waitFor, within } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { Suspense } from 'react';
+import { createMemoryRouter, RouterProvider } from 'react-router';
 import { describe, expect, it, vi } from 'vitest';
+import { AppProviders } from '@/app/AppProviders';
+import { i18n } from '@/i18n';
+import { MapView } from './MapView';
 import { setIntersection } from '@/test/intersectionObserver';
 import { setHoverCapable } from '@/test/matchMedia';
 import { makeFixtureRepository } from '@/test/fixtureContent';
-import { renderApp } from '@/test/renderWithProviders';
 import { setObservedWidth } from '@/test/resizeObserver';
 import { seedProgress } from '@/test/seedProgress';
 
 const repository = () => makeFixtureRepository({ withBoss: true });
 const perfect = { correct: 3, total: 3 };
 
+/**
+ * The map of every course on its own page; lesson links lead to a stand-in route. The tree
+ * suspends on first render, so it renders inside an awaited act().
+ */
+async function renderMap(path: string) {
+  const router = createMemoryRouter(
+    [
+      {
+        path: '/:lang',
+        element: (
+          <Suspense fallback={null}>
+            <MapView />
+          </Suspense>
+        ),
+      },
+      { path: '/:lang/*', element: <p>Elsewhere</p> },
+    ],
+    { initialEntries: [path] },
+  );
+  let view!: ReturnType<typeof render>;
+  await act(async () => {
+    view = render(
+      <AppProviders contentRepository={repository()}>
+        <RouterProvider router={router} />
+      </AppProviders>,
+    );
+  });
+  return { router, ...view };
+}
+
 async function openMap() {
-  const view = renderApp('/en?view=map', repository());
+  const view = await renderMap('/en');
   await screen.findByRole('heading', { level: 2, name: 'Course map' });
   await screen.findByRole('heading', { level: 3, name: 'Python Basics' });
   return view;
@@ -29,7 +63,8 @@ const lessonLinks = () =>
     .filter((a) => /^\/en\/[^/]+\/[^/]+$/.test(a.getAttribute('href') ?? ''));
 
 describe('MapView structure', () => {
-  it('has one banner per section and one node per lesson, in course order', async () => {
+  it('has one banner per course and one node per lesson, in course order', async () => {
+    seedProgress({ quiz: { '1.01': perfect, '2.01': perfect } });
     await openMap();
     const titles = within(mapRegion())
       .getAllByRole('heading', { level: 3 })
@@ -43,24 +78,35 @@ describe('MapView structure', () => {
     ]);
   });
 
-  it('lists the sections, and the nodes of each section, as lists', async () => {
+  it('shows a locked lesson as a lock, not a link, until the one before it is completed', async () => {
     await openMap();
-    const sections = within(mapRegion()).getAllByRole('listitem', {
-      // Section items contain a heading; node items contain a node.
+    expect(lessonLinks().map((a) => a.getAttribute('href'))).toEqual([
+      '/en/python-basics/setup',
+      '/en/mysql-basics/intro',
+    ]);
+    expect(
+      within(mapRegion()).getByRole('img', { name: /Lesson 1\.02: Variables.*Locked/ }),
+    ).toBeVisible();
+  });
+
+  it('lists the courses, and the nodes of each course, as lists', async () => {
+    await openMap();
+    const courses = within(mapRegion()).getAllByRole('listitem', {
+      // Course items contain a heading; node items contain a node.
       name: '',
     });
-    expect(sections.length).toBeGreaterThanOrEqual(2);
+    expect(courses.length).toBeGreaterThanOrEqual(2);
     expect(within(mapRegion()).getAllByRole('list').length).toBeGreaterThanOrEqual(3);
   });
 
-  it('gives each banner its progress and a link to the section page', async () => {
+  it('gives each banner its progress and a link to the course page', async () => {
     seedProgress({ quiz: { '1.01': perfect } });
     await openMap();
-    const bars = within(mapRegion()).getAllByRole('progressbar', { name: 'Section progress' });
+    const bars = within(mapRegion()).getAllByRole('progressbar', { name: 'Course progress' });
     expect(bars[0]).toHaveAttribute('aria-valuenow', '1');
     expect(bars[0]).toHaveAttribute('aria-valuemax', '2');
     expect(bars[0]).toHaveAttribute('aria-valuetext', '1 / 2 completed');
-    const links = within(mapRegion()).getAllByRole('link', { name: /Open section page/ });
+    const links = within(mapRegion()).getAllByRole('link', { name: /Open course page/ });
     expect(links.map((a) => a.getAttribute('href'))).toEqual([
       '/en/python-basics',
       '/en/mysql-basics',
@@ -94,7 +140,7 @@ describe('MapView structure', () => {
   });
 
   it('names each node with the full lesson, and the name contains its visible number (WCAG 2.5.3)', async () => {
-    seedProgress({ quiz: { '1.02': { correct: 1, total: 3 } } });
+    seedProgress({ quiz: { '1.02': { correct: 1, total: 3 }, '2.01': perfect } });
     await openMap();
     const names = ['1.01', '1.02', '2.B'].map((id) =>
       node(new RegExp(`${id.replace('.', '\\.')}:`)).getAttribute('aria-label'),
@@ -116,7 +162,8 @@ describe('MapView structure', () => {
   });
 
   it('shows the English title for a lesson with no translation', async () => {
-    renderApp('/uk?view=map', repository());
+    await i18n.changeLanguage('uk');
+    await renderMap('/uk');
     await screen.findByRole('heading', { level: 3, name: 'Основи Python' });
     const map = screen.getByRole('region', { name: 'Карта курсу' });
     // 1.01 has a Ukrainian translation; 1.02 does not.
@@ -165,6 +212,7 @@ describe('MapView with a mouse', () => {
 
   it('shows a tooltip on hover and hides it when the mouse leaves', async () => {
     const user = userEvent.setup();
+    seedProgress({ quiz: { '1.01': perfect } });
     await openMap();
     await user.hover(node(/Lesson 1\.02/));
     expect(screen.getByRole('tooltip')).toHaveTextContent('Variables');
@@ -174,6 +222,7 @@ describe('MapView with a mouse', () => {
 
   it('shows only one tooltip at a time', async () => {
     const user = userEvent.setup();
+    seedProgress({ quiz: { '1.01': perfect } });
     await openMap();
     await user.hover(node(/Lesson 1\.01/));
     await user.hover(node(/Lesson 1\.02/));
@@ -189,6 +238,7 @@ describe('MapView with a mouse', () => {
 
   it('opens the lesson from the node', async () => {
     const user = userEvent.setup();
+    seedProgress({ quiz: { '1.01': perfect } });
     const { router } = await openMap();
     await user.click(node(/Lesson 1\.02/));
     await waitFor(() => expect(router.state.location.pathname).toBe('/en/python-basics/variables'));
@@ -227,6 +277,7 @@ describe('MapView on a touch device', () => {
 
   it('says "Open boss level" for a boss', async () => {
     const user = userEvent.setup();
+    seedProgress({ quiz: { '2.01': perfect } });
     await openTouchMap();
     await user.click(node(/Boss level 2\.B/));
     expect(screen.getByRole('link', { name: 'Open boss level' })).toHaveAttribute(
@@ -255,6 +306,7 @@ describe('MapView on a touch device', () => {
 
   it('switches the card when another node is tapped', async () => {
     const user = userEvent.setup();
+    seedProgress({ quiz: { '1.01': perfect } });
     await openTouchMap();
     await user.click(node(/Lesson 1\.01/));
     await user.click(node(/Lesson 1\.02/));
@@ -384,8 +436,8 @@ describe('MapView sizing', () => {
     await openMap();
     const svg = mapRegion().querySelector('svg[aria-hidden="true"]');
     expect(svg).toHaveAttribute('width', '880');
-    // Fixture: 1400 + 1200 units, sy = 0.88.
-    expect(Number(svg?.getAttribute('height'))).toBeCloseTo(2600 * 0.88, 5);
+    // Fixture: 1400 + 1200 units, sy capped at 0.8.
+    expect(Number(svg?.getAttribute('height'))).toBeCloseTo(2600 * 0.8, 5);
   });
 
   it('stretches vertically and keeps the width on a narrow container', async () => {

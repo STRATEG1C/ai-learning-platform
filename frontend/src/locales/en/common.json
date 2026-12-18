@@ -1,6 +1,6 @@
 {
   "app": {
-    "name": "Python Journey",
+    "name": "Engineer Journey",
     "titleTemplate": "{{page}} · {{app}}"
   },
   "a11y": {
@@ -26,7 +26,7 @@
     "dark": "Dark"
   },
   "footer": {
-    "text": "Python Journey · a game-style Python course"
+    "text": "Engineer Journey · a game-style Python course"
   },
   "pages": {
     "home": {
@@ -42,7 +42,7 @@
   "notFound": {
     "title": "You wandered off the map",
     "text": "This path isn't on the map. Let's head back to the trail.",
-    "home": "Back to the course map",
+    "home": "Back to the world map",
     "continue": "Continue your lesson"
   },
   "content": {
@@ -58,7 +58,7 @@
   "error": {
     "title": "Something went wrong",
     "text": "The page could not be loaded.",
-    "back": "Back to the course",
+    "back": "Back to the world map",
     "retry": "Try again"
   },
   "lesson": {
@@ -75,6 +75,10 @@
       "copy": "Copy",
       "copied": "Copied!",
       "copyFailed": "Couldn't copy"
+    },
+    "blocks": {
+      "quickCheck": "Quick check",
+      "loadError": "This block couldn't be loaded"
     },
     "quiz": {
       "label": "Quiz",
@@ -116,11 +120,16 @@
     },
     "breadcrumbs": {
       "label": "Breadcrumbs",
-      "course": "Course"
+      "course": "World map"
     },
     "boss": "Boss",
     "externalLink": "(opens in a new tab)",
-    "anchor": "Link to this section"
+    "anchor": "Link to this section",
+    "locked": {
+      "title": "This lesson is locked",
+      "text": "Take the quiz in {{lesson}} to open it. Any score is enough.",
+      "goTo": "Go to {{lesson}}"
+    }
   },
   "xp": {
     "amount": "{{xp}} XP",
@@ -145,14 +154,14 @@
       "percent": "{{percent}}%",
       "noAttempts": "No quizzes taken yet"
     },
-    "sections": {
-      "title": "Sections",
+    "courses": {
+      "title": "Courses",
       "lessons_one": "{{completed}} / {{count}} lesson",
       "lessons_other": "{{completed}} / {{count}} lessons",
       "xp": "{{earned}} / {{available}} XP",
       "barLabel": "Progress in {{title}}",
-      "open": "Open section",
-      "openLabel": "Open section {{title}}"
+      "open": "Open course",
+      "openLabel": "Open course {{title}}"
     },
     "bosses": {
       "title": "Boss badges",
@@ -169,11 +178,12 @@
     "new": "Not started",
     "inProgress": "In progress",
     "inProgressScore": "In progress · {{correct}}/{{total}}",
-    "completed": "Completed"
+    "completed": "Completed",
+    "locked": "Locked"
   },
   "progress": {
-    "sectionCompleted": "{{completed}} / {{total}} completed",
-    "sectionLabel": "Section progress",
+    "courseCompleted": "{{completed}} / {{total}} completed",
+    "courseLabel": "Course progress",
     "score": "{{correct}} / {{total}}",
     "youAreHere": "You are here"
   },
@@ -182,20 +192,14 @@
     "new": "Pass the quiz to complete this lesson · up to {{xp}} XP",
     "goToQuiz": "Go to the quiz",
     "quizChanged": "This quiz has changed since your last attempt. Take it again to complete the lesson.",
-    "inProgress": "Latest quiz result: {{correct}} of {{total}} · {{xp}} / {{max}} XP. Get every answer right to complete the lesson.",
+    "inProgress": "Latest quiz result: {{correct}} of {{total}} · {{xp}} / {{max}} XP. Any result opens the next lesson. Get every answer right to complete this one.",
     "completedOn": "Completed on {{date}} · {{xp}} XP",
     "completeBoss": "Complete boss level · +{{xp}} XP",
     "bossAnnouncement": "Boss level completed! +{{xp}} XP"
   },
   "settings": {
     "appearance": "Appearance",
-    "course": "Course",
     "progress": "Progress",
-    "view": {
-      "label": "Preferred view",
-      "map": "Map",
-      "list": "List"
-    },
     "summary_one": "{{completed}} of {{count}} lesson completed · {{xp}} XP · level {{level}}",
     "summary_other": "{{completed}} of {{count}} lessons completed · {{xp}} XP · level {{level}}",
     "reset": {
@@ -210,17 +214,12 @@
   "home": {
     "progress_one": "{{completed}} / {{count}} lesson · {{percent}}%",
     "progress_other": "{{completed}} / {{count}} lessons · {{percent}}%",
-    "progressLabel": "Course progress",
-    "viewLabel": "Course view",
-    "view": {
-      "map": "Map",
-      "list": "List"
-    },
+    "progressLabel": "Overall progress",
     "continue": {
-      "label": "Continue the course",
+      "label": "Continue learning",
       "start": "Start the journey",
       "continue": "Continue",
-      "doneTitle": "You completed the whole course! 🎉",
+      "doneTitle": "You completed every course! 🎉",
       "doneText": "Every lesson is done. Take a look at everything you achieved.",
       "viewProfile": "See your profile"
     }
@@ -237,29 +236,55 @@
     }
   },
   "list": {
-    "title": "All lessons",
-    "filterLabel": "Show lessons",
-    "filter": {
-      "all": "All",
-      "open": "Not completed"
-    },
-    "expandAll": "Expand all",
-    "collapseAll": "Collapse all",
-    "openSection": "Open section page",
-    "allDone": "✓ All done in this section",
-    "showing_one": "Showing {{count}} lesson",
-    "showing_other": "Showing {{count}} lessons",
-    "lessonsCompleted": "lessons completed",
-    "lessonPrefix": "Lesson",
-    "sectionCount": "{{completed}} / {{total}}",
+    "openCourse": "Open course page",
+    "courseCount": "{{completed}} / {{total}}",
     "durationShort": "{{count}} min",
-    "xpPartial": "{{xp}} / {{max}} XP",
-    "xpDone": "{{xp}} XP"
+    "xpPartial": "{{xp}} / {{max}} XP"
   },
   "lessonLabel": {
     "lesson": "Lesson {{id}}: {{title}}",
     "boss": "Boss level {{id}}: {{title}}",
     "score": "{{correct}} of {{total}}",
     "xpPartial": "{{xp}} of {{max}} XP"
+  },
+  "sidebar": {
+    "label": "Courses",
+    "courses": "Courses",
+    "progress_one": "{{completed}} / {{count}} lesson",
+    "progress_other": "{{completed}} / {{count}} lessons",
+    "comingSoon": "Coming soon",
+    "allCourses": "All courses",
+    "map": "Course map",
+    "open": "Open the course menu",
+    "close": "Close the course menu",
+    "collapse": "Collapse the sidebar",
+    "expand": "Expand the sidebar",
+    "locked": "Finish {{courses}} first",
+    "facts": "{{minutes}} min · {{xp}} XP",
+    "optional": "Optional"
+  },
+  "course": {
+    "locked": {
+      "title": "This course is locked",
+      "text": "To open it, finish:",
+      "plannedTitle": "Coming soon",
+      "plannedText": "This course has no lessons yet.",
+      "plannedRequires": "This course has no lessons yet. Once it is ready, it opens after you finish:",
+      "or": "or",
+      "met": "completed",
+      "notMet": "not completed yet",
+      "goTo": "Go to {{course}}",
+      "rule": "A course is finished when every lesson has a quiz result, whatever the score, and its boss level, if it has one, is completed.",
+      "backToMap": "Back to the world map"
+    },
+    "moreDetails": "More details",
+    "lessDetails": "Fewer details"
+  },
+  "world": {
+    "title": "World map",
+    "help": "Drag to move the map, scroll or pinch to zoom. With the map focused, + and − zoom and 0 shows everything.",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "fit": "Show the whole map"
   }
 }

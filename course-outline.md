@@ -1,15 +1,31 @@
-# Python Full-Stack Course — Outline
+# Python Full-Stack Program — Outline
 
-> Single source of truth for the course structure. Every content-generation prompt should reference this file.
-> Status: draft v4 (2026-12-08): Sections 1–2 rewritten from scratch as Python Basics and Python Intermediate; earlier lesson drafts are not reused
+> Single source of truth for the course catalog: every course and its lessons. Every content-generation prompt should reference this file.
+> Status: draft v4 (2026-12-08): Courses 1–2 rewritten from scratch as Python Basics and Python Intermediate; earlier lesson drafts are not reused
 
 ## Conventions
 
 - **Lesson language:** English (`en`) is the source language. Translations are added later.
-- **Lesson ID format:** `<section-number>.<lesson-number>` (e.g. `1.03`), slug in kebab-case.
-- **Planned vs. published ids:** the ids in the section tables below are the **planned** positions in the finished course. In `content/`, the lessons that exist are numbered without gaps (1.01, 1.02, …), so a lesson's published id can be lower than its planned id until every lesson before it is written. Match the two by slug. After adding lessons, re-run `prompts/M8.1-contiguous-ids.md`.
+- **Lesson ID format:** `<course-number>.<lesson-number>` (e.g. `1.03`), slug in kebab-case.
+- **Planned vs. published ids:** the ids in the course tables below are the **planned** positions in the finished program. In `content/`, the lessons that exist are numbered without gaps (1.01, 1.02, …), so a lesson's published id can be lower than its planned id until every lesson before it is written. Match the two by slug. After adding lessons, re-run `prompts/M8.1-contiguous-ids.md`.
 - **Lesson length:** 30–45 minutes of reading + practice.
-- **Boss level:** a mini-project at the end of a section, combining its lessons.
+- **Boss level:** a mini-project at the end of a course, combining its lessons.
+
+## Course categories
+
+The course list (sidebar) groups courses under these headings, in this order; inside a heading, courses go by number. Each category is a folder in `content/categories/` (`category.json` with id, number and icon, plus a title per locale); a course names it in `category` in `course.json` (technical-spec.md §3.2.1).
+
+| Category | Courses |
+|---|---|
+| Programming languages | 1 Python Basics, 2 Python Intermediate, 8 Golang Basics, 9 Golang Intermediate, 11 JavaScript + TypeScript |
+| Frameworks and libraries | 4 FastAPI, 6 Learn React, 12 Next.js |
+| Practice | 7 Full Stack Application |
+| Databases | 3 MySQL Basics, 10 PostgreSQL Basics |
+| Platform knowledge | 5 Course Backend, 13 API Design |
+| Design principles | 14 Design Basics, 15 MVC Pattern, 16 TDD, 17 DDD |
+| Architectural principles | 18 Microservices … 24 Feature-Sliced Design |
+| Data structures and algorithms | 25 DSA Basics |
+| Tools | 26 Git, 27 Centralized Logging, 28 Jenkins |
 
 ## Multi-language strategy
 
@@ -23,10 +39,10 @@ Two separate layers:
 2. **Lesson content:** one folder per lesson, one Markdown file per locale (full details in [technical-spec.md](technical-spec.md) §3):
    ```
    content/
-     sections/
+     courses/
        01-python-basics/
-         section.json              # language-independent: id, number, biome, mapHeight
-         en.md                     # section title + intro
+         course.json               # language-independent: id, number, biome, mapHeight
+         en.md                     # course title + intro
          lessons/
            01-setup/
              meta.json             # language-independent: id, slug, order, xp, duration, map position
@@ -44,7 +60,7 @@ Goal → Explanation → Try it → Recap → Common mistakes → Quiz (5 questi
 
 ---
 
-## Section 1: Python Basics
+## Course 1: Python Basics
 
 | ID | Lesson |
 |---|---|
@@ -82,7 +98,9 @@ Goal → Explanation → Try it → Recap → Common mistakes → Quiz (5 questi
 | 1.26 | JSON & CSV: `json.load` / `json.dump`, the `csv` module |
 | 1.B | 🏆 Boss: CLI travel expense tracker that saves its data to JSON |
 
-## Section 2: Python Intermediate
+## Course 2: Python Intermediate
+
+Requires Python Basics.
 
 | ID | Lesson |
 |---|---|
@@ -107,9 +125,11 @@ Goal → Explanation → Try it → Recap → Common mistakes → Quiz (5 questi
 | 2.16 | Logging & debugging: `logging`, `breakpoint()`, the VS Code debugger |
 | 2.17 | Concurrency intro: threads vs processes, `asyncio` / `async` / `await` basics |
 | 2.18 | Working with the web: HTTP basics with `requests` / `httpx`, calling a JSON API |
-| 2.B | 🏆 Boss: refactor the Section 1 tracker with OOP, tests, type hints and a package layout |
+| 2.B | 🏆 Boss: refactor the Course 1 tracker with OOP, tests, type hints and a package layout |
 
-## Section 3: MySQL Basics
+## Course 3: MySQL Basics
+
+No requirements.
 
 | ID | Lesson |
 |---|---|
@@ -126,21 +146,29 @@ Goal → Explanation → Try it → Recap → Common mistakes → Quiz (5 questi
 | 3.11 | Python + PyMySQL, preventing SQL injection |
 | 3.12 | SQLAlchemy ORM |
 | 3.13 | Migrations with Alembic |
-| | **PostgreSQL** (builds on 3.01–3.13: what PostgreSQL does differently or adds; later sections keep MySQL) |
-| 3.14 | PostgreSQL: first steps (Docker, `psql`, schemas and roles, types, the travel journal schema) |
-| 3.15 | Writing & reading data the PostgreSQL way: `RETURNING`, sequences, upserts, case-sensitive text, dates and intervals, `FILTER` |
-| 3.16 | CTEs, recursive queries, `generate_series`, `DISTINCT ON` |
-| 3.17 | Window functions |
-| 3.18 | JSONB and arrays |
-| 3.19 | Your own types and constraints: enums, domains, generated columns, ranges and exclusion constraints |
-| 3.20 | Indexes in PostgreSQL & `EXPLAIN ANALYZE`: B-tree, GIN, partial and expression indexes |
-| 3.21 | Transactions & MVCC: isolation levels, `VACUUM`, transactional DDL |
-| 3.22 | Views, materialized views, functions and triggers |
-| 3.23 | Full-text search |
-| 3.24 | Python + psycopg 3; SQLAlchemy and Alembic on PostgreSQL |
 | 3.B | 🏆 Boss: design the course app's database schema |
 
-## Section 4: Python Framework (FastAPI)
+## Course 10: PostgreSQL Basics
+
+Biome `mines`, like Course 3. No requirements, but it builds on MySQL Basics (3.01–3.13): what PostgreSQL does differently or adds, on the same travel journal. Later courses keep MySQL. Saved results of the old ids 3.14–3.24 move to 10.01–10.11 when progress is loaded.
+
+| ID | Lesson |
+|---|---|
+| 10.01 | PostgreSQL: first steps (Docker, `psql`, schemas and roles, types, the travel journal schema) |
+| 10.02 | Writing & reading data the PostgreSQL way: `RETURNING`, sequences, upserts, case-sensitive text, dates and intervals, `FILTER` |
+| 10.03 | CTEs, recursive queries, `generate_series`, `DISTINCT ON` |
+| 10.04 | Window functions |
+| 10.05 | JSONB and arrays |
+| 10.06 | Your own types and constraints: enums, domains, generated columns, ranges and exclusion constraints |
+| 10.07 | Indexes in PostgreSQL & `EXPLAIN ANALYZE`: B-tree, GIN, partial and expression indexes |
+| 10.08 | Transactions & MVCC: isolation levels, `VACUUM`, transactional DDL |
+| 10.09 | Views, materialized views, functions and triggers |
+| 10.10 | Full-text search |
+| 10.11 | Python + psycopg 3; SQLAlchemy and Alembic on PostgreSQL |
+
+## Course 4: Python Framework (FastAPI)
+
+Requires Python Intermediate and MySQL Basics.
 
 > 4.01–4.02 go deeper than 2.17–2.18 and focus on what FastAPI needs: REST design, and `async` endpoints.
 
@@ -162,7 +190,9 @@ Goal → Explanation → Try it → Recap → Common mistakes → Quiz (5 questi
 | 4.14 | Background tasks & async endpoints |
 | 4.B | 🏆 Boss: notes API with auth |
 
-## Section 5: Developing Application (course backend)
+## Course 5: Developing Application (course backend)
+
+Requires Python Intermediate and MySQL Basics.
 
 | ID | Lesson |
 |---|---|
@@ -178,7 +208,9 @@ Goal → Explanation → Try it → Recap → Common mistakes → Quiz (5 questi
 | 5.10 | Deploying |
 | 5.B | 🏆 Boss: complete, tested, deployed course API |
 
-## Section 6: Learn React
+## Course 6: Learn React
+
+No requirements.
 
 | ID | Lesson |
 |---|---|
@@ -200,7 +232,9 @@ Goal → Explanation → Try it → Recap → Common mistakes → Quiz (5 questi
 | 6.16 | Testing with Vitest + React Testing Library |
 | 6.B | 🏆 Boss: lesson browser UI with mocked data |
 
-## Section 7: Full Stack Application
+## Course 7: Full Stack Application
+
+Requires Python Intermediate or Golang Intermediate, MySQL Basics and Course Backend.
 
 | ID | Lesson |
 |---|---|
@@ -215,13 +249,55 @@ Goal → Explanation → Try it → Recap → Common mistakes → Quiz (5 questi
 | 7.09 | Deploying |
 | 7.B | 🏆 Final project: the course app, full stack |
 
+## Course 8: Golang Basics
+
+Biome `prairie`. Doesn't require another course. Only the first lessons are planned so far; the rest of the list comes later.
+
+| ID | Lesson |
+|---|---|
+| 8.01 | What Go is (who made it, when and why, the problems it solves, strengths and trade-offs, comparison with other languages, the Go Playground) |
+| 8.02 | Installing Go (Go 1.26+, `go version`, PATH, first module and `go run .`, VS Code Go extension) |
+| 8.03 | The parts of a program (`package main`, `import`, `go build`, several files, own packages and exported names, standard packages, `pkg.go.dev` and `go doc`, syntax tour) |
+| 8.04 | Variables and constants (`var` and `:=`, zero values, a variable keeps its type, `const`, untyped constants, `iota`) |
+| 8.05 | Basic types (booleans and operators, integer sizes and ranges, number literals, integer division, overflow, floating-point precision, `math`, strings and escapes, UTF-8 bytes and runes, `for range`, conversions, `strconv`, defined types and aliases) |
+
+## Course 9: Golang Intermediate
+
+Biome `prairie`, like Course 8. Requires Golang Basics. Planned: shown as "Coming soon" on the world map; no lessons yet.
+
+## Courses 11–28: planned
+
+Shown as "Coming soon" on the world map and in the course list; no lessons yet.
+
+| # | Course | Category |
+|---|---|---|
+| 11 | JavaScript + TypeScript | Programming languages |
+| 12 | Next.js | Frameworks and libraries |
+| 13 | API Design (REST, GraphQL, gRPC) | Platform knowledge |
+| 14 | Design Basics (OOP, clean code, CAP theorem, ACID, GoF patterns) | Design principles |
+| 15 | MVC Pattern | Design principles |
+| 16 | TDD | Design principles |
+| 17 | DDD | Design principles |
+| 18 | Microservices | Architectural principles |
+| 19 | Publish-Subscribe | Architectural principles |
+| 20 | Layered Architecture | Architectural principles |
+| 21 | Event-Driven Architecture | Architectural principles |
+| 22 | Client-Server | Architectural principles |
+| 23 | Hexagonal Architecture | Architectural principles |
+| 24 | Feature-Sliced Design | Architectural principles |
+| 25 | DSA Basics (Big O, sorting, trees, graphs) | Data structures and algorithms |
+| 26 | Git | Tools |
+| 27 | Centralized Logging (ELK, Loki, Grafana) | Tools |
+| 28 | Jenkins | Tools |
+
 ---
 
 ## Open decisions
 
-- [x] Migrate `content/sections/` to the new numbering: split `01-python-basics` into Sections 1–2, rename `02-mysql-basics` → `03-…`, add Section 2 (`python-intermediate`, biome `forest`)
-- [x] Rewrite Sections 1–2 content from scratch to match the v4 lists above (old lesson folders are replaced, not reused)
-- [x] Overlaps with Section 4: keep 4.01 (HTTP & REST) and 4.02 (async / await) as deeper, FastAPI-focused versions of 2.17–2.18
+- [x] Migrate `content/sections/` (now `content/courses/`) to the new numbering: split `01-python-basics` into Courses 1–2, rename `02-mysql-basics` → `03-…`, add Course 2 (`python-intermediate`, biome `forest`)
+- [x] Rewrite Courses 1–2 content from scratch to match the v4 lists above (old lesson folders are replaced, not reused)
+- [x] Overlaps with Course 4: keep 4.01 (HTTP & REST) and 4.02 (async / await) as deeper, FastAPI-focused versions of 2.17–2.18
 - [x] Python framework: FastAPI
 - [ ] Second language(s) for translation
+- [ ] React 6.01 (JavaScript refresher) overlaps JavaScript + TypeScript (Course 11): drop it or keep it short once Course 11 exists
 - [x] Styling approach for the course app: CSS Modules + design tokens (see technical-spec.md §2)

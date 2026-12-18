@@ -1,0 +1,10 @@
+{
+  "id": "course-backend",
+  "number": 5,
+  "biome": "village",
+  "category": "platform",
+  "mapHeight": 1000,
+  "status": "planned",
+  "requires": ["python-intermediate", "mysql-basics"],
+  "world": { "x": 2040, "y": 1160, "r": 220 }
+}

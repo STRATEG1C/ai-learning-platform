@@ -1,0 +1,9 @@
+{
+  "id": "api-design",
+  "number": 13,
+  "biome": "village",
+  "category": "platform",
+  "mapHeight": 1000,
+  "status": "planned",
+  "world": { "x": 2480, "y": 1180, "r": 200 }
+}

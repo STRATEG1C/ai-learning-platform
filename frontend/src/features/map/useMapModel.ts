@@ -1,16 +1,15 @@
 import { useMemo } from 'react';
-import { MAP_BANNER_HEIGHT } from '@/domain/mapBounds';
+import { MAP_BANNER_HEIGHT, MAP_MIN_Y_BARE } from '@/domain/mapBounds';
 import { DESKTOP_QUERY } from '@/lib/breakpoints';
 import { useMediaQuery } from '@/lib/useMediaQuery';
-import type { LessonMeta, Section } from '@/domain/types';
+import type { LessonMeta, Course } from '@/domain/types';
 import type { ArtRegion } from './art/ArtLayer';
 import { DEFAULT_DENSITY } from './geometry/decorationKinds';
 import { bannerKeepOutPx } from './geometry/bannerHeight';
 import { placeDecorations } from './geometry/decorations';
-import { computeLayout } from './geometry/layout';
+import { computeLayout, type MapPoint } from './geometry/layout';
 import { createProjection, type PixelPoint } from './geometry/projection';
-import { routeSegments } from './geometry/route';
-import { sampleRoute } from './geometry/sampleRoute';
+import { catmullRomPieces, pieceCommand } from './geometry/route';
 
 export interface MapNodeModel {
   lesson: LessonMeta;
@@ -20,7 +19,7 @@ export interface MapNodeModel {
 }
 
 export interface MapRegionModel {
-  section: Section;
+  course: Course;
   top: number;
   height: number;
   nodes: MapNodeModel[];
@@ -42,26 +41,30 @@ export interface MapModel {
  * on progress, hover or focus. It is rebuilt when the width or the content changes only.
  */
 export function useMapModel(
-  sections: Section[],
+  courses: Course[],
   lessons: LessonMeta[],
   width: number | null,
+  banners = true,
 ): MapModel | null {
-  const layout = useMemo(() => computeLayout(sections, lessons), [sections, lessons]);
+  const layout = useMemo(
+    () => computeLayout(courses, lessons, { banners }),
+    [courses, lessons, banners],
+  );
   const withSummary = useMediaQuery(DESKTOP_QUERY);
   return useMemo(() => {
     if (width === null) return null;
     const projection = createProjection(width);
 
-    const regions: MapRegionModel[] = sections.map((section, index) => {
+    const regions: MapRegionModel[] = courses.map((course, index) => {
       const region = layout.regions[index];
       const nodes: MapNodeModel[] = [];
       for (const lesson of lessons) {
-        if (lesson.sectionId !== section.id) continue;
+        if (lesson.courseId !== course.id) continue;
         const position = layout.positions.get(lesson.id);
         if (position) nodes.push({ lesson, ...projection.project(position) });
       }
       return {
-        section,
+        course,
         top: projection.project({ x: 0, y: region?.top ?? 0 }).py,
         height: (region?.height ?? 0) * projection.sy,
         nodes,
@@ -69,23 +72,37 @@ export function useMapModel(
     });
 
     const route = regions.flatMap((region) => region.nodes);
-    const routePoints: PixelPoint[] = route.map(({ px, py }) => ({ px, py }));
-    const avoid = [...routePoints, ...sampleRoute(routePoints)];
+    const legs = layout.legs.map((leg) => leg.map((point) => projection.project(point)));
+    // Every few points of the road is enough to keep decorations off it.
+    const avoid = legs.flatMap((leg) => leg.filter((_, i) => i % 4 === 0));
     // The banner has a fixed pixel size, so measure it in pixels, not in map units.
-    const bannerPx = Math.max(MAP_BANNER_HEIGHT * projection.sy, bannerKeepOutPx({ withSummary }));
+    // Without a banner, the strip above the first lesson is kept for the "You are here" pin.
+    const bannerPx = banners
+      ? Math.max(MAP_BANNER_HEIGHT * projection.sy, bannerKeepOutPx({ withSummary }))
+      : (MAP_MIN_Y_BARE - 40) * projection.sy;
 
-    const art = regions.map((region): ArtRegion => ({
-      sectionId: region.section.id,
-      biome: region.section.biome,
+    const line = (points: MapPoint[]) =>
+      points
+        .map((p, i) => {
+          const { px, py } = projection.project(p);
+          return `${i === 0 ? 'M' : 'L'} ${px.toFixed(1)} ${py.toFixed(1)}`;
+        })
+        .join(' ');
+
+    const art = regions.map((region, index): ArtRegion => ({
+      courseId: region.course.id,
+      biome: region.course.biome,
       top: region.top,
       height: region.height,
+      zones: (layout.regions[index]?.zones ?? []).map((zone) => `${line(zone)} Z`),
+      dividers: (layout.regions[index]?.dividers ?? []).map(line),
       decorations: placeDecorations({
-        biome: region.section.biome,
+        biome: region.course.biome,
         regionPx: { top: region.top, height: region.height, width },
         bannerPx,
         avoid,
-        seed: region.section.id,
-        density: DEFAULT_DENSITY[region.section.biome],
+        seed: region.course.id,
+        density: DEFAULT_DENSITY[region.course.biome],
       }),
     }));
 
@@ -94,7 +111,15 @@ export function useMapModel(
       regions,
       art,
       route,
-      segments: routeSegments(routePoints),
+      segments: legs.map(smoothPath),
     };
-  }, [layout, sections, lessons, width, withSummary]);
+  }, [layout, courses, lessons, width, withSummary, banners]);
+}
+
+/** A smooth SVG path through the points. */
+function smoothPath(points: PixelPoint[]): string {
+  const [first] = points;
+  if (!first) return '';
+  const curves = catmullRomPieces(points).map(pieceCommand).join(' ');
+  return `M ${first.px.toFixed(2)} ${first.py.toFixed(2)} ${curves}`;
 }

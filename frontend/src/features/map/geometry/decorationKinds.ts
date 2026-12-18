@@ -9,6 +9,7 @@ export const DECORATION_KINDS = {
   village: ['house', 'fence', 'well', 'tree'],
   sky: ['cloud', 'island', 'star'],
   castle: ['tower', 'banner', 'wall'],
+  prairie: ['burrow', 'cactus', 'tallgrass', 'mesa'],
 } as const satisfies Record<Biome, readonly string[]>;
 
 export type DecorationKind<B extends Biome = Biome> = (typeof DECORATION_KINDS)[B][number];
@@ -22,4 +23,5 @@ export const DEFAULT_DENSITY: Record<Biome, number> = {
   village: 12,
   sky: 9,
   castle: 8,
+  prairie: 11,
 };

@@ -4,12 +4,12 @@ import { createMemoryRouter, RouterProvider } from 'react-router';
 import { describe, expect, it, vi } from 'vitest';
 import type { ContentRepository } from '@/data/contentRepository';
 import { ContentRepositoryProvider } from '@/data/ContentRepositoryProvider';
-import { cachedPromise, useCourse } from '@/data/hooks';
+import { cachedPromise, useCatalog } from '@/data/hooks';
 import { makeFixtureRepository } from '@/test/fixtureContent';
 
-function CourseTitle() {
-  const course = useCourse();
-  return <p>{course.sections[0]?.title}</p>;
+function FirstCourseTitle() {
+  const catalog = useCatalog();
+  return <p>{catalog.courses[0]?.title}</p>;
 }
 
 /** Renders inside an awaited act(), because the tree suspends on first render. */
@@ -28,7 +28,7 @@ async function setup(repository: ContentRepository, path: string) {
         path: '/:lang',
         element: (
           <Suspense fallback={<p>loading</p>}>
-            <CourseTitle />
+            <FirstCourseTitle />
           </Suspense>
         ),
       },
@@ -46,7 +46,7 @@ async function setup(repository: ContentRepository, path: string) {
 describe('content hooks', () => {
   it('does not call the repository again when the tree re-renders', async () => {
     const repository = makeFixtureRepository();
-    const getCourse = vi.spyOn(repository, 'getCourse');
+    const getCatalog = vi.spyOn(repository, 'getCatalog');
     const { rerender } = await setup(repository, '/en');
     expect(await screen.findByText('Python Basics')).toBeInTheDocument();
     rerender(
@@ -56,17 +56,17 @@ describe('content hooks', () => {
     );
     await setup(repository, '/en');
     expect(await screen.findAllByText('Python Basics')).not.toHaveLength(0);
-    expect(getCourse).toHaveBeenCalledTimes(1);
+    expect(getCatalog).toHaveBeenCalledTimes(1);
   });
 
   it('loads the new locale when the language changes', async () => {
     const repository = makeFixtureRepository();
-    const getCourse = vi.spyOn(repository, 'getCourse');
+    const getCatalog = vi.spyOn(repository, 'getCatalog');
     const { router } = await setup(repository, '/en');
     expect(await screen.findByText('Python Basics')).toBeInTheDocument();
     await act(() => router.navigate('/uk'));
     expect(await screen.findByText('Основи Python')).toBeInTheDocument();
-    expect(getCourse.mock.calls.map(([locale]) => locale)).toEqual(['en', 'uk']);
+    expect(getCatalog.mock.calls.map(([locale]) => locale)).toEqual(['en', 'uk']);
   });
 
   it('forgets a failed load, so the next attempt asks the repository again', async () => {

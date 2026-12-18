@@ -1,0 +1,9 @@
+{
+  "id": "jenkins",
+  "number": 28,
+  "biome": "forge",
+  "category": "tools",
+  "mapHeight": 1000,
+  "status": "planned",
+  "world": { "x": 2220, "y": 1680, "r": 200 }
+}

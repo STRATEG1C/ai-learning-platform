@@ -7,6 +7,24 @@
   pointer-events: none;
 }
 
+/* A course's ground. Its lesson groups get darker towards the boss (--zone-shade, 0 to 1). */
+.zone {
+  fill: color-mix(
+    in srgb,
+    var(--zone-bg),
+    black calc(var(--zone-shade, 0) * var(--map-zone-shade))
+  );
+}
+
+.divider {
+  fill: none;
+  stroke: var(--zone-fg);
+  stroke-dasharray: 10 8;
+  stroke-linecap: round;
+  stroke-opacity: 0.35;
+  stroke-width: 2;
+}
+
 .route {
   fill: none;
   stroke-linecap: round;

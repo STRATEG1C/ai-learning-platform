@@ -13,20 +13,15 @@ async function openSettings() {
 }
 
 describe('SettingsPage', () => {
-  it('saves the theme and the preferred view', async () => {
+  it('saves the theme', async () => {
     const user = userEvent.setup();
     const { main } = await openSettings();
     await user.click(
       within(main.getByRole('radiogroup', { name: 'Theme' })).getByRole('radio', { name: 'Dark' }),
     );
-    await user.click(
-      within(main.getByRole('radiogroup', { name: 'Preferred view' })).getByRole('radio', {
-        name: 'List',
-      }),
-    );
-    expect(useSettingsStore.getState()).toMatchObject({ theme: 'dark', preferredView: 'list' });
+    expect(useSettingsStore.getState()).toMatchObject({ theme: 'dark' });
     const saved = JSON.parse(localStorage.getItem('pj-settings') ?? '{}');
-    expect(saved.state).toMatchObject({ theme: 'dark', preferredView: 'list' });
+    expect(saved.state).toMatchObject({ theme: 'dark' });
   });
 
   it('summarizes the progress', async () => {

@@ -75,6 +75,7 @@ describe('quiz celebration', () => {
 describe('boss celebration', () => {
   it('fires a big burst when the boss level is completed', async () => {
     const user = userEvent.setup();
+    seedProgress({ quiz: { '2.01': perfect } });
     renderApp('/en/mysql-basics/boss', repository());
     await user.click(await screen.findByRole('button', { name: /Complete boss level/ }));
     expect(celebrate).toHaveBeenCalledWith({ origin: { x: 10, y: 20 }, intensity: 'big' });
@@ -135,14 +136,14 @@ describe('level up and course completion', () => {
     expect(celebrate).not.toHaveBeenCalled();
   });
 
-  it('fires a big burst from the center of the screen when the whole course becomes completed', async () => {
+  it('fires a big burst from the center of the screen when every course becomes completed', async () => {
     seedProgress({ quiz: { '1.01': perfect, '1.02': perfect, '2.01': perfect } });
     renderApp('/en', repository());
     await screen.findByRole('link', { name: /Lv 2\./ });
     act(() => {
       useProgressStore.getState().completeBoss('2.B');
     });
-    await screen.findByRole('heading', { name: /You completed the whole course/ });
+    await screen.findByRole('heading', { name: /You completed every course/ });
     // 325 XP is still level 2, so this is the burst for the finished course only.
     expect(bigCalls()).toHaveLength(1);
   });
@@ -153,7 +154,7 @@ describe('level up and course completion', () => {
       bosses: { '2.B': true },
     });
     renderApp('/en', repository());
-    await screen.findByRole('heading', { name: /You completed the whole course/ });
+    await screen.findByRole('heading', { name: /You completed every course/ });
     expect(celebrate).not.toHaveBeenCalled();
   });
 });

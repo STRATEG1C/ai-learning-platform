@@ -1,0 +1,42 @@
+{
+  "id": "mysql-basics",
+  "number": 3,
+  "biome": "mines",
+  "icon": "dolphin",
+  "category": "databases",
+  "mapHeight": 2400,
+  "world": { "x": 1260, "y": 1150, "r": 240 },
+  "groups": [
+    {
+      "id": "sql",
+      "icon": "database",
+      "lessons": [
+        "relational-databases-and-docker",
+        "databases-tables-and-data-types",
+        "crud",
+        "where-order-by-limit",
+        "aggregates-group-by-having"
+      ]
+    },
+    {
+      "id": "design",
+      "icon": "layers",
+      "lessons": [
+        "keys-and-relationships",
+        "joins",
+        "indexes",
+        "transactions",
+        "normalization-and-schema-design"
+      ]
+    },
+    {
+      "id": "python",
+      "icon": "code",
+      "lessons": [
+        "python-and-pymysql",
+        "sqlalchemy-orm",
+        "migrations-with-alembic"
+      ]
+    }
+  ]
+}

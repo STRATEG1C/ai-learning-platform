@@ -1,4 +1,4 @@
-import { memo } from 'react';
+import { memo, type CSSProperties } from 'react';
 import type { Biome } from '@/domain/types';
 import type { Decoration } from '../geometry/decorations';
 import { regionPath, WAVE_AMPLITUDE } from '../geometry/wave';
@@ -6,11 +6,15 @@ import styles from './ArtLayer.module.css';
 import { MapDecoration } from './MapDecoration';
 
 export interface ArtRegion {
-  sectionId: string;
+  courseId: string;
   biome: Biome;
   /** Pixels from the top of the map. */
   top: number;
   height: number;
+  /** Paths of the lesson groups after the first, painted in order (see MapRegion.zones). */
+  zones: string[];
+  /** Dashed lines between the groups. */
+  dividers: string[];
   decorations: Decoration[];
 }
 
@@ -42,23 +46,44 @@ export const ArtLayer = memo(function ArtLayer({
   return (
     <svg className={styles.art} width={width} height={height} aria-hidden="true" focusable="false">
       {regions.map((region, index) => (
-        <path
-          key={region.sectionId}
-          d={regionPath({
-            width,
-            top: region.top,
-            height: region.height,
-            seed: region.sectionId,
-            wavy: index > 0,
-            bleed: index < regions.length - 1 ? WAVE_AMPLITUDE * 2 : 0,
-          })}
-          style={{ fill: `var(--biome-${region.biome}-bg)` }}
-        />
+        <g
+          key={region.courseId}
+          style={
+            {
+              '--zone-bg': `var(--biome-${region.biome}-bg)`,
+              '--zone-fg': `var(--biome-${region.biome}-fg)`,
+            } as CSSProperties
+          }
+        >
+          <path
+            d={regionPath({
+              width,
+              top: region.top,
+              height: region.height,
+              seed: region.courseId,
+              wavy: index > 0,
+              bleed: index < regions.length - 1 ? WAVE_AMPLITUDE * 2 : 0,
+            })}
+            className={styles.zone}
+          />
+          {/* Group i + 1 of n: the last one, by the boss, is the darkest. */}
+          {region.zones.map((d, i) => (
+            <path
+              key={`zone-${i}`}
+              d={d}
+              className={styles.zone}
+              style={{ '--zone-shade': (i + 1) / region.zones.length } as CSSProperties}
+            />
+          ))}
+          {region.dividers.map((d, i) => (
+            <path key={`divider-${i}`} d={d} className={styles.divider} />
+          ))}
+        </g>
       ))}
       {regions.map((region) =>
         region.decorations.map((decoration, i) => (
           <MapDecoration
-            key={`${region.sectionId}-${i}`}
+            key={`${region.courseId}-${i}`}
             biome={region.biome}
             decoration={decoration}
           />

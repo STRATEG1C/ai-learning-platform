@@ -4,7 +4,7 @@ These rules apply to every milestone prompt (M1–M7). Read them before you star
 
 ## Sources of truth
 - `technical-spec.md` is the specification. When this file and the milestone prompt disagree, the **milestone prompt** wins. When the milestone prompt doesn't say something, the **spec** wins.
-- `course-outline.md` is the course structure (sections, lesson IDs, lesson template).
+- `course-outline.md` is the course catalog (courses, lesson IDs, lesson template).
 - If something is missing or contradictory in all of them, **stop and ask** instead of inventing behavior.
 
 ## Scope

@@ -1,12 +1,11 @@
 import { expect, test } from '@playwright/test';
 import { seedProgress, SOME_PROGRESS } from './helpers';
 
-const WIDTHS = [320, 375, 768, 1280, 1440, 1600];
+const WIDTHS = [320, 375, 768, 1024, 1280, 1440, 1600];
 
 const ROUTES: Array<{ name: string; path: string }> = [
-  { name: 'map', path: '/en?view=map' },
-  { name: 'list view', path: '/en?view=list' },
-  { name: 'section page', path: '/en/python-basics' },
+  { name: 'world map', path: '/en' },
+  { name: 'course page', path: '/en/python-basics' },
   { name: 'lesson page', path: '/en/python-basics/strings' },
   { name: 'settings', path: '/en/settings' },
   { name: 'profile', path: '/en/profile' },
@@ -24,7 +23,7 @@ for (const width of WIDTHS) {
         if (withProgress) await seedProgress(page, SOME_PROGRESS);
         await page.setViewportSize({ width, height: 800 });
         await page.goto(route.path);
-        await page.getByRole('heading', { level: 1 }).first().waitFor();
+        await page.getByRole('heading', { level: 1 }).first().waitFor({ state: 'attached' });
         // Let lazy chunks, fonts and the map's width measurement settle.
         await page.evaluate(() => document.fonts.ready);
         await page.waitForLoadState('networkidle');

@@ -1,0 +1,9 @@
+{
+  "id": "10.02",
+  "slug": "postgresql-writing-and-reading-data",
+  "order": 2,
+  "type": "lesson",
+  "xp": 65,
+  "durationMin": 75,
+  "status": "draft"
+}

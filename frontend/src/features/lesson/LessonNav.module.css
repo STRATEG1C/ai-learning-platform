@@ -59,3 +59,23 @@
     grid-column: 2;
   }
 }
+
+/* The next lesson waits for this one. */
+.card[data-locked] {
+  border-style: dashed;
+  box-shadow: none;
+  color: var(--color-text-muted);
+  cursor: not-allowed;
+}
+
+.card[data-locked]:hover {
+  border-color: var(--color-border);
+}
+
+.card[data-locked]:active {
+  transform: none;
+}
+
+.lockNote {
+  font-size: var(--text-sm);
+}

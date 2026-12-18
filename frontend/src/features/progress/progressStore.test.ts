@@ -44,6 +44,22 @@ describe('progress store', () => {
     expect(warn).not.toHaveBeenCalled();
   });
 
+  it('moves saved PostgreSQL results to the lesson ids of their new course', async () => {
+    const at = '2026-11-12T12:00:00.000Z';
+    const quiz = {
+      '3.13': { correct: 3, total: 5, at },
+      '3.14': { correct: 4, total: 5, at },
+      '3.24': { correct: 5, total: 5, at },
+    };
+    const progress = { version: 1, quiz, bosses: { '3.B': { completedAt: at } } };
+    localStorage.setItem(PROGRESS_STORAGE_KEY, JSON.stringify({ state: { progress }, version: 1 }));
+    await useProgressStore.persist.rehydrate();
+    const loaded = useProgressStore.getState().progress;
+    expect(Object.keys(loaded.quiz).sort()).toEqual(['10.01', '10.11', '3.13']);
+    expect(loaded.quiz['10.01']?.correct).toBe(4);
+    expect(loaded.bosses['3.B']).toBeDefined();
+  });
+
   it('saves every change and keeps only the latest quiz result', () => {
     const { recordQuiz, completeBoss } = useProgressStore.getState();
     recordQuiz('1.01', { correct: 3, total: 3 });
@@ -101,7 +117,6 @@ describe('storage sync', () => {
     expect(useSettingsStore.getState().theme).toBe('system');
     window.dispatchEvent(new StorageEvent('storage', { key: 'pj-settings' }));
     await waitFor(() => expect(useSettingsStore.getState().theme).toBe('dark'));
-    expect(useSettingsStore.getState().preferredView).toBe('list');
     stop();
   });
 

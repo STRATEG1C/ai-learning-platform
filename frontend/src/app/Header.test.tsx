@@ -14,7 +14,7 @@ async function openApp(width: number, path = '/en/settings') {
   return view;
 }
 
-const menuButton = () => screen.getByRole('button', { name: /menu/i });
+const menuButton = () => screen.getByRole('button', { name: /^(Menu|Close menu)$/ });
 const header = () => within(screen.getByRole('banner'));
 
 describe('Header on a phone', () => {
@@ -25,7 +25,7 @@ describe('Header on a phone', () => {
     expect(header().queryByRole('link', { name: 'Profile' })).not.toBeInTheDocument();
     expect(header().queryByRole('combobox')).not.toBeInTheDocument();
     // The logo keeps its full name, and the XP chip is still there.
-    expect(header().getByRole('link', { name: 'Python Journey' })).toBeInTheDocument();
+    expect(header().getByRole('link', { name: 'Engineer Journey' })).toBeInTheDocument();
     expect(await header().findByRole('link', { name: /Lv 1\./ })).toBeInTheDocument();
   });
 
@@ -77,7 +77,7 @@ describe('Header on a phone', () => {
     await openApp(PHONE);
     await user.click(menuButton());
     act(() => setViewportWidth(DESKTOP));
-    expect(screen.queryByRole('button', { name: /menu/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^(Menu|Close menu)$/ })).not.toBeInTheDocument();
     expect(header().getByRole('link', { name: 'Profile' })).toBeVisible();
   });
 });
@@ -85,7 +85,7 @@ describe('Header on a phone', () => {
 describe('Header on a wide screen', () => {
   it('shows the inline nav and no menu button', async () => {
     await openApp(DESKTOP);
-    expect(screen.queryByRole('button', { name: /menu/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^(Menu|Close menu)$/ })).not.toBeInTheDocument();
     expect(header().getByRole('navigation', { name: 'Main navigation' })).toBeVisible();
     expect(header().getByRole('link', { name: 'Profile' })).toBeVisible();
   });
@@ -94,7 +94,7 @@ describe('Header on a wide screen', () => {
     await openApp(767);
     expect(menuButton()).toBeInTheDocument();
     act(() => setViewportWidth(768));
-    expect(screen.queryByRole('button', { name: /menu/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^(Menu|Close menu)$/ })).not.toBeInTheDocument();
   });
 
   it.each([PHONE, DESKTOP])('has exactly one language select at %ipx', async (width) => {

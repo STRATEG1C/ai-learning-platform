@@ -7,11 +7,17 @@ import {
   completeBoss as completeBossFact,
   EMPTY_PROGRESS,
   recordQuizAttempt,
+  renameLessonIds,
   type ProgressState,
 } from '@/domain/progress';
 import { createSafeStorage } from '@/lib/safeStorage';
 
 export const PROGRESS_STORAGE_KEY = 'pj-progress';
+
+/** Version 2: the PostgreSQL lessons 3.14–3.24 moved to their own course as 10.01–10.11. */
+const LESSON_ID_RENAMES: Record<string, string> = Object.fromEntries(
+  Array.from({ length: 11 }, (_, i) => [`3.${i + 14}`, `10.${String(i + 1).padStart(2, '0')}`]),
+);
 
 export const progressSchema = z.object({
   version: z.literal(1),
@@ -88,7 +94,12 @@ export const useProgressStore = create<ProgressStoreState>()(
     }),
     {
       name: PROGRESS_STORAGE_KEY,
-      version: 1,
+      version: 2,
+      migrate: (persisted, version) => {
+        const state = persisted as Pick<ProgressStoreState, 'progress'>;
+        if (version >= 2) return state;
+        return { progress: renameLessonIds(state.progress, LESSON_ID_RENAMES) };
+      },
       storage: createJSONStorage(createValidatedStorage),
       partialize: ({ progress }) => ({ progress }),
     },

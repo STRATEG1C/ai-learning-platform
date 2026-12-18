@@ -1,27 +1,35 @@
 import { describe, expect, it } from 'vitest';
-import { AUTO_BOTTOM_MARGIN, computeLayout } from './layout';
+import {
+  AUTO_BOTTOM_MARGIN,
+  computeLayout,
+  ROAD_LEFT,
+  ROAD_RIGHT,
+  TURN_RADIUS,
+  type MapPoint,
+} from './layout';
+import { MAP_MIN_Y_BARE } from '@/domain/mapBounds';
 import { MIN_SCALE_Y } from './projection';
-import { makeLesson, makeSection } from './testData';
+import { makeLesson, makeCourse } from './testData';
 
-const a = makeSection('a', 1000, 1);
-const b = makeSection('b', 1400, 2);
+const a = makeCourse('a', 1000, 1);
+const b = makeCourse('b', 1400, 2);
 
 describe('computeLayout: regions', () => {
-  it('stacks the sections and adds up the height', () => {
+  it('stacks the courses and adds up the height', () => {
     const { regions, totalHeight } = computeLayout([a, b], []);
     expect(regions).toEqual([
-      { sectionId: 'a', top: 0, height: 1000 },
-      { sectionId: 'b', top: 1000, height: 1400 },
+      { courseId: 'a', top: 0, height: 1000, dividers: [], zones: [] },
+      { courseId: 'b', top: 1000, height: 1400, dividers: [], zones: [] },
     ]);
     expect(totalHeight).toBe(2400);
   });
 
-  it('gives an empty section its region', () => {
+  it('gives an empty course its region', () => {
     const { regions, positions, totalHeight } = computeLayout(
-      [a, makeSection('empty', 800, 2), b],
+      [a, makeCourse('empty', 800, 2), b],
       [makeLesson('b', 1)],
     );
-    expect(regions.map((r) => [r.sectionId, r.top])).toEqual([
+    expect(regions.map((r) => [r.courseId, r.top])).toEqual([
       ['a', 0],
       ['empty', 1000],
       ['b', 1800],
@@ -30,63 +38,74 @@ describe('computeLayout: regions', () => {
     expect(positions.size).toBe(1);
   });
 
-  it('has no regions and no height without sections', () => {
-    expect(computeLayout([], [])).toEqual({ positions: new Map(), regions: [], totalHeight: 0 });
+  it('has no regions and no height without courses', () => {
+    expect(computeLayout([], [])).toEqual({
+      positions: new Map(),
+      regions: [],
+      totalHeight: 0,
+      legs: [],
+    });
   });
 });
 
-describe('computeLayout: fixed positions', () => {
-  it('keeps a position from the lesson and offsets it by the region top', () => {
-    const { positions } = computeLayout(
-      [a, b],
-      [makeLesson('a', 1, { x: 300, y: 400 }), makeLesson('b', 1, { x: 600, y: 500 })],
-    );
-    expect(positions.get('a.1')).toEqual({ x: 300, y: 400 });
-    expect(positions.get('b.1')).toEqual({ x: 600, y: 1500 });
-  });
+describe('computeLayout: the road', () => {
+  const lessons = Array.from({ length: 10 }, (_, i) => makeLesson('b', i + 1));
+  const { positions, legs } = computeLayout([a, b], lessons);
+  const points = lessons.map((l) => positions.get(l.id) as MapPoint);
+  const step = (p: MapPoint, q: MapPoint) => Math.hypot(q.x - p.x, q.y - p.y);
+  const length = (leg: MapPoint[]) =>
+    leg.slice(1).reduce((sum, p, i) => sum + step(leg[i] as MapPoint, p), 0);
 
-  it('moves a position into the allowed area', () => {
-    const { positions } = computeLayout(
-      [a, b],
-      [
-        makeLesson('a', 1, { x: 10, y: 20 }),
-        makeLesson('a', 2, { x: 990, y: 990 }),
-        makeLesson('b', 1, { x: 500, y: 5000 }),
-      ],
-    );
-    expect(positions.get('a.1')).toEqual({ x: 80, y: 220 });
-    expect(positions.get('a.2')).toEqual({ x: 920, y: 920 }); // 1000 - 80
-    expect(positions.get('b.1')).toEqual({ x: 500, y: 1000 + 1320 });
-  });
-});
-
-describe('computeLayout: automatic zigzag', () => {
-  const lessons = [1, 2, 3, 4, 5, 6].map((n) => makeLesson('b', n));
-  const { positions } = computeLayout([a, b], lessons);
-  const points = lessons.map((l) => positions.get(l.id));
-
-  it('places every lesson', () => {
-    expect(points.every((p) => p !== undefined)).toBe(true);
-  });
-
-  it('alternates between the left and the right side', () => {
-    const sides = points.map((p) => ((p?.x ?? 0) < 500 ? 'left' : 'right'));
-    expect(sides).toEqual(['left', 'right', 'left', 'right', 'left', 'right']);
-  });
-
-  it('stays within 190 to 310 and 690 to 810 (side 250 / 750 plus 60, never outside 80 to 920)', () => {
+  it('places every lesson inside its region, between the road edges', () => {
     for (const p of points) {
-      const x = p?.x ?? 0;
-      expect((x >= 190 && x <= 310) || (x >= 690 && x <= 810)).toBe(true);
+      expect(p.x).toBeGreaterThanOrEqual(ROAD_LEFT - 1e-6);
+      expect(p.x).toBeLessThanOrEqual(ROAD_RIGHT + 1e-6);
+      expect(p.y).toBeGreaterThanOrEqual(1000 + 220 - 40);
+      expect(p.y).toBeLessThanOrEqual(1000 + 1400 - AUTO_BOTTOM_MARGIN + 40);
     }
   });
 
-  it('spreads y evenly from 220 to mapHeight - AUTO_BOTTOM_MARGIN inside the region', () => {
-    const ys = points.map((p) => (p?.y ?? 0) - 1000);
-    expect(ys[0]).toBe(220);
-    expect(ys[5]).toBe(1400 - AUTO_BOTTOM_MARGIN);
-    const steps = ys.slice(1).map((y, i) => y - (ys[i] ?? 0));
-    for (const step of steps) expect(step).toBeCloseTo((1400 - AUTO_BOTTOM_MARGIN - 220) / 5, 6);
+  it('starts at the top left and has one leg between each pair of lessons', () => {
+    expect(points[0]).toEqual({ x: ROAD_LEFT, y: 1000 + 220 });
+    expect(legs).toHaveLength(lessons.length - 1);
+    legs.forEach((leg, i) => {
+      expect(leg[0]).toEqual(points[i]);
+      expect(leg[leg.length - 1]).toEqual(points[i + 1]);
+    });
+  });
+
+  it('starts higher without banners, room for the pin only', () => {
+    const bare = computeLayout([b], lessons, { banners: false });
+    expect(bare.positions.get(lessons[0]?.id ?? '')).toEqual({ x: ROAD_LEFT, y: MAP_MIN_Y_BARE });
+  });
+
+  it('spaces the lessons evenly along the road', () => {
+    const lengths = legs.map(length);
+    const mean = lengths.reduce((s, l) => s + l, 0) / lengths.length;
+    for (const l of lengths) expect(Math.abs(l - mean)).toBeLessThan(1);
+  });
+
+  it('draws the road with short steps and no sharp corners', () => {
+    const road = legs.flat();
+    for (let i = 1; i < road.length; i++) {
+      expect(step(road[i - 1] as MapPoint, road[i] as MapPoint)).toBeLessThanOrEqual(TURN_RADIUS);
+    }
+    for (const leg of legs) {
+      for (let i = 2; i < leg.length; i++) {
+        const [p, q, r] = [leg[i - 2], leg[i - 1], leg[i]] as [MapPoint, MapPoint, MapPoint];
+        if (step(p, q) < 1e-6 || step(q, r) < 1e-6) continue;
+        const turn = Math.abs(Math.atan2(r.y - q.y, r.x - q.x) - Math.atan2(q.y - p.y, q.x - p.x));
+        expect(Math.min(turn, Math.PI * 2 - turn)).toBeLessThan(0.3);
+      }
+    }
+  });
+
+  it('puts lessons on the runs and in the turns, not only in the turns', () => {
+    const onRun = points.filter(
+      (p) => p.x > ROAD_LEFT + TURN_RADIUS && p.x < ROAD_RIGHT - TURN_RADIUS,
+    );
+    expect(onRun.length).toBeGreaterThan(0);
+    expect(onRun.length).toBeLessThan(points.length);
   });
 
   it('leaves room for a two-line caption under the last node, above the next banner', () => {
@@ -98,31 +117,18 @@ describe('computeLayout: automatic zigzag', () => {
     expect(computeLayout([a, b], lessons)).toEqual(computeLayout([a, b], lessons));
   });
 
-  it('varies x a little between lessons (not on a fixed grid)', () => {
-    const lefts = points.filter((p) => (p?.x ?? 0) < 500).map((p) => p?.x);
-    expect(new Set(lefts).size).toBeGreaterThan(1);
-  });
-
-  it('puts a single lesson at the top of the allowed area', () => {
-    const { positions: single } = computeLayout([a], [makeLesson('a', 1)]);
+  it('puts a single lesson at the top of the region', () => {
+    const { positions: single, legs: none } = computeLayout([a], [makeLesson('a', 1)]);
     expect(single.get('a.1')?.y).toBe(220);
+    expect(none).toEqual([]);
   });
 
-  it('keeps the slot of a lesson that has a fixed place, and snakes around it', () => {
-    const mixed = [
-      makeLesson('a', 1),
-      makeLesson('a', 2, { x: 800, y: 500 }),
-      makeLesson('a', 3),
-      makeLesson('a', 4),
-    ];
-    const { positions: p } = computeLayout([a], mixed);
-    expect(p.get('a.2')).toEqual({ x: 800, y: 500 });
-    // y slots are shared over all four lessons, from 220 to 1000 - AUTO_BOTTOM_MARGIN.
-    const last = 1000 - AUTO_BOTTOM_MARGIN;
-    expect(p.get('a.1')?.y).toBe(220);
-    expect(p.get('a.3')?.y).toBeCloseTo(220 + (2 * (last - 220)) / 3, 6);
-    expect(p.get('a.4')?.y).toBe(last);
-    // The lesson after the one on the right goes to the left side.
-    expect(p.get('a.3')?.x).toBeLessThan(500);
+  it('joins the last lesson of a course to the first of the next', () => {
+    const both = computeLayout(
+      [a, b],
+      [makeLesson('a', 1), makeLesson('a', 2), makeLesson('b', 1)],
+    );
+    expect(both.legs).toHaveLength(2);
+    expect(both.legs[1]).toEqual([both.positions.get('a.2'), both.positions.get('b.1')]);
   });
 });

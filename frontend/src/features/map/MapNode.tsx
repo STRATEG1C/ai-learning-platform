@@ -1,10 +1,11 @@
-import { Castle, Check, Star } from 'lucide-react';
+import { Castle, Check, Lock, Star } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { memo, useRef, type CSSProperties } from 'react';
 import { Link } from 'react-router';
 import { useContentLocale } from '@/data/hooks';
 import type { Biome, LessonMeta } from '@/domain/types';
 import { biomeStyle } from '@/features/lesson/biomeStyle';
-import { useLessonProgress } from '@/features/progress/hooks';
+import { useLessonLock, useLessonProgress } from '@/features/progress/hooks';
 import { useLessonLabel } from '@/features/progress/lessonLabel';
 import styles from './MapNode.module.css';
 import { NodeMarker } from './NodeMarker';
@@ -33,7 +34,10 @@ interface MapNodeProps {
   onToggle(id: string): void;
 }
 
-/** One lesson on the map: a round, chunky button with its status, and a caption with the title. */
+/**
+ * One lesson on the map: a round, chunky button with its status, and a caption with the title. A
+ * locked lesson shows a lock and is not a link.
+ */
 export const MapNode = memo(function MapNode({
   lesson,
   biome,
@@ -48,8 +52,10 @@ export const MapNode = memo(function MapNode({
   onFocus,
   onToggle,
 }: MapNodeProps) {
+  const { t } = useTranslation();
   const locale = useContentLocale();
   const progress = useLessonProgress(lesson.id);
+  const locked = useLessonLock(lesson.id) !== null;
   const label = useLessonLabel(lesson, progress);
   const isBoss = lesson.type === 'boss';
   const { status } = progress;
@@ -68,7 +74,9 @@ export const MapNode = memo(function MapNode({
       )}
       {isCurrent && <span className={styles.halo} aria-hidden="true" />}
       <span className={styles.face} aria-hidden="true">
-        {isBoss ? (
+        {locked ? (
+          <Lock size={22} />
+        ) : isBoss ? (
           <Castle size={30} />
         ) : status === 'completed' ? (
           <Check size={26} strokeWidth={3.5} />
@@ -103,7 +111,18 @@ export const MapNode = memo(function MapNode({
       data-boss={isBoss}
     >
       {isCurrent && <NodeMarker />}
-      {touch ? (
+      {locked ? (
+        <span
+          className={styles.node}
+          data-lesson-id={lesson.id}
+          data-status={status}
+          data-locked=""
+          role="img"
+          aria-label={`${label}, ${t('status.locked')}`}
+        >
+          {face}
+        </span>
+      ) : touch ? (
         <button
           type="button"
           {...shared}
@@ -115,7 +134,7 @@ export const MapNode = memo(function MapNode({
         </button>
       ) : (
         <Link
-          to={`/${locale}/${lesson.sectionId}/${lesson.slug}`}
+          to={`/${locale}/${lesson.courseId}/${lesson.slug}`}
           {...shared}
           aria-describedby={described ? TOOLTIP_ID : undefined}
           onMouseEnter={() => onHover(lesson.id, true)}

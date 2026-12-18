@@ -69,3 +69,9 @@
   color: var(--biome-castle-fg);
   border-color: var(--biome-castle-accent);
 }
+
+.swatch[data-biome='prairie'] {
+  background: var(--biome-prairie-bg);
+  color: var(--biome-prairie-fg);
+  border-color: var(--biome-prairie-accent);
+}

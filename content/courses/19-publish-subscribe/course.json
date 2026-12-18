@@ -1,0 +1,9 @@
+{
+  "id": "publish-subscribe",
+  "number": 19,
+  "biome": "castle",
+  "category": "architecture",
+  "mapHeight": 1000,
+  "status": "planned",
+  "world": { "x": 3330, "y": 820, "r": 200 }
+}

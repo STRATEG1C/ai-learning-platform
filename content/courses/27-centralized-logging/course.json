@@ -1,0 +1,9 @@
+{
+  "id": "centralized-logging",
+  "number": 27,
+  "biome": "forge",
+  "category": "tools",
+  "mapHeight": 1000,
+  "status": "planned",
+  "world": { "x": 2660, "y": 1660, "r": 200 }
+}

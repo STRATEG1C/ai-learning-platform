@@ -1,0 +1,62 @@
+{
+  "id": "python-basics",
+  "number": 1,
+  "biome": "meadow",
+  "icon": "python",
+  "category": "languages",
+  "mapHeight": 4300,
+  "world": { "x": 420, "y": 1180, "r": 240 },
+  "groups": [
+    {
+      "id": "setup",
+      "icon": "rocket",
+      "lessons": ["installing-python", "venv-and-pip", "hello-world"]
+    },
+    {
+      "id": "core",
+      "icon": "blocks",
+      "lessons": [
+        "variables-and-types",
+        "numbers",
+        "strings",
+        "input-and-conversion",
+        "booleans-and-comparisons",
+        "conditionals",
+        "while-loops"
+      ]
+    },
+    {
+      "id": "collections",
+      "icon": "layers",
+      "lessons": [
+        "lists",
+        "for-loops",
+        "tuples-and-unpacking",
+        "dictionaries",
+        "sets",
+        "comprehensions"
+      ]
+    },
+    {
+      "id": "functions",
+      "icon": "braces",
+      "lessons": [
+        "functions",
+        "scope-and-arguments",
+        "errors-and-exceptions",
+        "modules-and-imports"
+      ]
+    },
+    {
+      "id": "built-in-modules",
+      "icon": "package",
+      "lessons": [
+        "math-and-statistics",
+        "random",
+        "dates-and-times",
+        "command-line-tools"
+      ]
+    },
+    { "id": "data", "icon": "file", "lessons": ["files", "json-and-csv"] }
+  ]
+}

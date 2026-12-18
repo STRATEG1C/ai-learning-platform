@@ -1,4 +1,4 @@
-import type { LessonId, LessonMeta, LessonStatus, Section } from './types';
+import type { LessonId, LessonMeta, LessonStatus, Course } from './types';
 
 /** Pure progress rules (spec §4.6). No React, no storage: the store only calls these. */
 
@@ -28,6 +28,22 @@ export interface LevelInfo {
 }
 
 // ---- facts ----
+
+/** Moves results saved under old lesson ids to the new ids. A result already under a new id wins. */
+export function renameLessonIds(
+  progress: ProgressState,
+  renames: Record<LessonId, LessonId>,
+): ProgressState {
+  const rename = <T>(records: Record<LessonId, T>): Record<LessonId, T> => {
+    const result: Record<LessonId, T> = {};
+    for (const [id, record] of Object.entries(records)) {
+      const target = renames[id] ?? id;
+      if (target === id || !(target in records)) result[target] = record;
+    }
+    return result;
+  };
+  return { ...progress, quiz: rename(progress.quiz), bosses: rename(progress.bosses) };
+}
 
 /** Every finished attempt replaces the saved result, even a lower one. */
 export function recordQuizAttempt(
@@ -84,9 +100,68 @@ export function lessonStatuses(
   return new Map(lessons.map((lesson) => [lesson.id, lessonStatus(lesson, progress)]));
 }
 
-/** The first lesson in course order that isn't completed, or null when everything is done. */
+/**
+ * True once the lesson has any result: a quiz attempt, whatever the score, or a completed boss
+ * level. That is enough to open the next lesson.
+ */
+export function hasResult(lesson: LessonMeta, progress: ProgressState): boolean {
+  return lessonStatus(lesson, progress) !== 'new';
+}
+
+/**
+ * The first required lesson in course order without a result; once they all have one, the first
+ * required lesson that isn't completed, then the first optional one left. Null when everything
+ * is done.
+ */
 export function currentLessonId(lessons: LessonMeta[], progress: ProgressState): LessonId | null {
-  return lessons.find((lesson) => lessonStatus(lesson, progress) !== 'completed')?.id ?? null;
+  const required = lessons.filter((lesson) => !lesson.optional);
+  const open = lessons.filter((lesson) => lessonStatus(lesson, progress) !== 'completed');
+  return (
+    (
+      required.find((lesson) => !hasResult(lesson, progress)) ??
+      open.find((lesson) => !lesson.optional) ??
+      open[0]
+    )?.id ?? null
+  );
+}
+
+/**
+ * For each locked lesson, the lesson to finish first. Within a course, a lesson waits until the
+ * nearest required lesson before it has a result, whatever the score. Optional lessons never wait
+ * and are never waited for, and a lesson that already has progress stays open.
+ */
+export function lessonLocks(
+  lessons: LessonMeta[],
+  progress: ProgressState,
+): Map<LessonId, LessonMeta> {
+  const locks = new Map<LessonId, LessonMeta>();
+  const previous = new Map<string, LessonMeta>();
+  for (const lesson of lessons) {
+    const before = previous.get(lesson.courseId);
+    if (
+      before &&
+      !lesson.optional &&
+      !hasResult(lesson, progress) &&
+      !hasResult(before, progress)
+    ) {
+      locks.set(lesson.id, before);
+    }
+    if (!lesson.optional) previous.set(lesson.courseId, lesson);
+  }
+  return locks;
+}
+
+/**
+ * The course of the lesson with the latest activity (a quiz attempt or a completed boss level).
+ * Null when nothing was done yet in a lesson that still exists.
+ */
+export function lastCourseId(lessons: LessonMeta[], progress: ProgressState): string | null {
+  let latest: { at: string; courseId: string } | null = null;
+  for (const lesson of lessons) {
+    const at = progress.quiz[lesson.id]?.at ?? progress.bosses[lesson.id]?.completedAt;
+    if (at && (!latest || at > latest.at)) latest = { at, courseId: lesson.courseId };
+  }
+  return latest?.courseId ?? null;
 }
 
 export function lessonXp(lesson: LessonMeta, progress: ProgressState): number {
@@ -119,15 +194,54 @@ function countCompleted(lessons: LessonMeta[], progress: ProgressState) {
   };
 }
 
-export function courseProgress(lessons: LessonMeta[], progress: ProgressState) {
+export function overallProgress(lessons: LessonMeta[], progress: ProgressState) {
   return countCompleted(lessons, progress);
 }
 
-export function sectionProgress(section: Section, lessons: LessonMeta[], progress: ProgressState) {
+export function courseProgress(course: Course, lessons: LessonMeta[], progress: ProgressState) {
   return countCompleted(
-    lessons.filter((lesson) => lesson.sectionId === section.id),
+    lessons.filter((lesson) => lesson.courseId === course.id),
     progress,
   );
+}
+
+/** One requirement of a course: complete any one of `courses`. */
+export interface Requirement {
+  courses: Course[];
+  met: boolean;
+}
+
+/**
+ * Every requirement of a course and whether it is met. A required course counts once each of its
+ * required lessons has a result, whatever the score; one without lessons (a planned one) never
+ * does.
+ */
+export function courseRequirements(
+  course: Course,
+  courses: Course[],
+  lessons: LessonMeta[],
+  progress: ProgressState,
+): Requirement[] {
+  const isCompleted = (c: Course) => {
+    const own = lessons.filter((lesson) => lesson.courseId === c.id && !lesson.optional);
+    return own.length > 0 && own.every((lesson) => hasResult(lesson, progress));
+  };
+  return course.requires.flatMap((ids) => {
+    const options = ids.flatMap((id) => courses.filter((c) => c.id === id));
+    return options.length > 0 ? [{ courses: options, met: options.some(isCompleted) }] : [];
+  });
+}
+
+/** The requirements not met yet, each as the courses to choose from; the course is locked while any are left. */
+export function missingRequirements(
+  course: Course,
+  courses: Course[],
+  lessons: LessonMeta[],
+  progress: ProgressState,
+): Course[][] {
+  return courseRequirements(course, courses, lessons, progress)
+    .filter((r) => !r.met)
+    .map((r) => r.courses);
 }
 
 // ---- profile statistics (spec §4.7) ----
@@ -166,12 +280,12 @@ export function bossesCompleted(lessons: LessonMeta[], progress: ProgressState) 
   };
 }
 
-/** XP earned in a section and the XP that all its lessons offer. */
-export function sectionXp(section: Section, lessons: LessonMeta[], progress: ProgressState) {
-  const inSection = lessons.filter((lesson) => lesson.sectionId === section.id);
+/** XP earned in a course and the XP that all its lessons offer. */
+export function courseXp(course: Course, lessons: LessonMeta[], progress: ProgressState) {
+  const inCourse = lessons.filter((lesson) => lesson.courseId === course.id);
   return {
-    earned: inSection.reduce((sum, lesson) => sum + lessonXp(lesson, progress), 0),
-    available: inSection.reduce((sum, lesson) => sum + lesson.xp, 0),
+    earned: inCourse.reduce((sum, lesson) => sum + lessonXp(lesson, progress), 0),
+    available: inCourse.reduce((sum, lesson) => sum + lesson.xp, 0),
   };
 }
 

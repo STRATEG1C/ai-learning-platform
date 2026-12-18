@@ -5,6 +5,7 @@ import {
   House,
   Pickaxe,
   Sprout,
+  Squirrel,
   TreePine,
   type LucideIcon,
 } from 'lucide-react';
@@ -19,4 +20,6 @@ export const BIOME_ICONS: Record<Biome, LucideIcon> = {
   village: House,
   sky: Cloud,
   castle: Castle,
+  // The gopher, Go's mascot, is the closest relative of a squirrel here.
+  prairie: Squirrel,
 };

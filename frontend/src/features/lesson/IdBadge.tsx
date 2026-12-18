@@ -10,7 +10,7 @@ interface IdBadgeProps {
   biome?: Biome;
 }
 
-/** The lesson id in its section's biome colors. Boss levels get a castle and a "Boss" label. */
+/** The lesson id in its course's biome colors. Boss levels get a castle and a "Boss" label. */
 export function IdBadge({ id, boss = false, biome }: IdBadgeProps) {
   const { t } = useTranslation();
   return (

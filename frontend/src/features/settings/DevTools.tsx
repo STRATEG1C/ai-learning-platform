@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Button } from '@/components/Button';
 import { Panel } from '@/components/Panel';
-import { useCourse } from '@/data/hooks';
+import { useCatalog } from '@/data/hooks';
 import type { LessonMeta } from '@/domain/types';
 import { useProgressActions } from '@/features/progress/hooks';
 import { useDevTranslation } from '@/i18n/devStrings';
@@ -10,9 +10,9 @@ import styles from './DevTools.module.css';
 /** Developer tools (development builds only). They use the normal progress actions. */
 export function DevTools() {
   const { t, ready } = useDevTranslation();
-  const { sections, lessons } = useCourse();
+  const { courses, lessons } = useCatalog();
   const { recordQuiz, completeBoss } = useProgressActions();
-  const [sectionId, setSectionId] = useState(sections[0]?.id ?? '');
+  const [courseId, setCourseId] = useState(courses[0]?.id ?? '');
   const [untilId, setUntilId] = useState(lessons[0]?.id ?? '');
   const regular = lessons.filter((l) => l.type === 'lesson');
   const [quizId, setQuizId] = useState(regular[0]?.id ?? '');
@@ -44,9 +44,9 @@ export function DevTools() {
 
       <div className={styles.tool}>
         <label className={styles.field}>
-          {t('tools.passSection')}
-          <select value={sectionId} onChange={(e) => setSectionId(e.target.value)}>
-            {sections.map((s) => (
+          {t('tools.passCourse')}
+          <select value={courseId} onChange={(e) => setCourseId(e.target.value)}>
+            {courses.map((s) => (
               <option key={s.id} value={s.id}>
                 {s.title}
               </option>
@@ -56,9 +56,9 @@ export function DevTools() {
         <Button
           size="sm"
           variant="secondary"
-          onClick={() => lessons.filter((l) => l.sectionId === sectionId).forEach(pass)}
+          onClick={() => lessons.filter((l) => l.courseId === courseId).forEach(pass)}
         >
-          {t('tools.passSectionButton')}
+          {t('tools.passCourseButton')}
         </Button>
       </div>
 

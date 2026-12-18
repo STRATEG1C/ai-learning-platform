@@ -19,6 +19,8 @@
 
   /* Map */
   --map-path-bed: rgb(93 82 64 / 0.22);
+  /* How much black the last lesson group of a course map gets (spec §4.3.5). */
+  --map-zone-shade: 40%;
   --map-node-shadow: rgb(43 36 23 / 0.38);
   --map-halo: #306998;
   --map-on-accent: #ffffff;
@@ -47,6 +49,9 @@
   --biome-castle-bg: #e2d6d6;
   --biome-castle-fg: #3d1d2a;
   --biome-castle-accent: #9b2c4a;
+  --biome-prairie-bg: #f3e7bf;
+  --biome-prairie-fg: #3b3213;
+  --biome-prairie-accent: #0a7391;
 
   /* Code */
   --code-bg: #f3ebd8;
@@ -165,9 +170,13 @@
     --biome-castle-bg: #36232b;
     --biome-castle-fg: #efd9de;
     --biome-castle-accent: #e0708f;
+    --biome-prairie-bg: #302a12;
+    --biome-prairie-fg: #f3e7bf;
+    --biome-prairie-accent: #4cc9e8;
 
     /* Map */
     --map-path-bed: rgb(0 0 0 / 0.3);
+    --map-zone-shade: 65%;
     --map-node-shadow: rgb(0 0 0 / 0.6);
     --map-halo: #ffd166;
     --map-on-accent: #1c1a17;
@@ -242,9 +251,13 @@
   --biome-castle-bg: #36232b;
   --biome-castle-fg: #efd9de;
   --biome-castle-accent: #e0708f;
+  --biome-prairie-bg: #302a12;
+  --biome-prairie-fg: #f3e7bf;
+  --biome-prairie-accent: #4cc9e8;
 
   /* Map */
   --map-path-bed: rgb(0 0 0 / 0.3);
+  --map-zone-shade: 65%;
   --map-node-shadow: rgb(0 0 0 / 0.6);
   --map-halo: #ffd166;
   --map-on-accent: #1c1a17;

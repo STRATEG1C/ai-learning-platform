@@ -1,0 +1,9 @@
+{
+  "id": "10.10",
+  "slug": "full-text-search",
+  "order": 10,
+  "type": "lesson",
+  "xp": 65,
+  "durationMin": 75,
+  "status": "draft"
+}

@@ -1,6 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import type { QuizQuestion } from '@/data/schemas';
-import { check, createQuiz, next, retry, score, select, stars } from './quizMachine';
+import {
+  check,
+  createQuiz,
+  currentQuestion,
+  next,
+  retry,
+  score,
+  select,
+  stars,
+} from './quizMachine';
 
 const questions: QuizQuestion[] = [
   { question: 'Q1', options: ['a', 'b', 'c'], answer: 1 },
@@ -22,6 +31,13 @@ describe('createQuiz', () => {
       [0, 1, 2],
       [0, 1],
     ]);
+  });
+
+  it('asks the questions in a shuffled order', () => {
+    // random() = 0 with two questions: i=1 swaps 1<->0 -> [1, 0].
+    expect(createQuiz(questions, zero).questionOrder).toEqual([1, 0]);
+    expect(createQuiz(questions, nearOne).questionOrder).toEqual([0, 1]);
+    expect(currentQuestion(createQuiz(questions, zero))).toBe(1);
   });
 
   it('starts at the first question, unchecked', () => {
@@ -51,16 +67,18 @@ describe('createQuiz', () => {
 
 describe('quiz flow', () => {
   it('select -> check -> next moves through the questions, then finishes', () => {
+    // The order is [1, 0]: Q2 is asked first, and answers are kept by the original question.
     let state = createQuiz(questions, zero);
     state = select(state, 1);
     expect(state.selected).toBe(1);
     state = check(state);
     expect(state.checked).toBe(true);
-    expect(state.answers).toEqual([1, null]);
+    expect(state.answers).toEqual([null, 1]);
     state = next(state);
     expect(state).toMatchObject({ current: 1, selected: null, checked: false, finished: false });
-    state = check(select(state, 1));
-    expect(state.answers).toEqual([1, 1]);
+    expect(currentQuestion(state)).toBe(0);
+    state = check(select(state, 2));
+    expect(state.answers).toEqual([2, 1]);
     state = next(state);
     expect(state.finished).toBe(true);
   });
@@ -85,6 +103,7 @@ describe('quiz flow', () => {
     const start = createQuiz(questions, zero);
     const later = next(check(select(start, 1)));
     expect(later.order).toBe(start.order);
+    expect(later.questionOrder).toBe(start.questionOrder);
   });
 });
 
@@ -106,6 +125,8 @@ describe('retry', () => {
       [1, 0],
     ]);
     expect(again.order).not.toEqual(finished.order);
+    expect(again.questionOrder).toEqual([1, 0]);
+    expect(again.questionOrder).not.toEqual(finished.questionOrder);
   });
 });
 

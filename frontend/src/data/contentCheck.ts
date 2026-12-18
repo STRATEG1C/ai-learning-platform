@@ -1,17 +1,20 @@
 // Relative on purpose: this file also runs under tsx in scripts/check-content.ts.
 import * as z from 'zod/mini';
-import { MAP_BOTTOM_MARGIN, MAP_MAX_X, MAP_MIN_X, MAP_MIN_Y } from '../domain/mapBounds';
 import { parseFrontmatter, FrontmatterError } from './frontmatter';
 import { scanMarkdown } from './markdownScan';
 import { folderOrder, parseContentPath } from './paths';
+import { BLOCK_KINDS, extractFencedBlocks, parseBlock } from './blocks';
 import { extractQuizBlocks, parseQuiz } from './quiz';
 import {
+  categoryFrontmatterSchema,
+  categoryMetaSchema,
+  courseFrontmatterSchema,
   frontmatterSchema,
   lessonMetaSchema,
-  sectionMetaSchema,
+  courseMetaSchema,
   type LessonMetaFile,
   type QuizQuestion,
-  type SectionMetaFile,
+  type CourseMetaFile,
 } from './schemas';
 
 // zod/mini has no error messages of its own. The report is for authors, so load the English ones.
@@ -64,6 +67,8 @@ interface LocaleDoc {
   /** Number of body lines before `body` starts (so reported lines point into the file). */
   offset: number;
   quiz: QuizQuestion[] | null;
+  /** Group titles by id (course files only). */
+  groups: Record<string, string>;
 }
 
 /** Checks the whole content folder. Pure: gets file paths (relative to content/) and texts. */
@@ -79,21 +84,23 @@ export function checkContent(
   const warn = (path: string, message: string, line?: number) =>
     warnings.push(line === undefined ? { path, message } : { path, line, message });
 
-  interface Section {
+  interface Course {
     dir: string;
-    meta: SectionMetaFile | null;
+    meta: CourseMetaFile | null;
     lessons: Array<{ dir: string; meta: LessonMetaFile | null }>;
   }
-  const sections = new Map<string, Section>();
-  const sectionFor = (dir: string): Section => {
-    let section = sections.get(dir);
-    if (!section) {
-      section = { dir, meta: null, lessons: [] };
-      sections.set(dir, section);
+  const courses = new Map<string, Course>();
+  const courseFor = (dir: string): Course => {
+    let course = courses.get(dir);
+    if (!course) {
+      course = { dir, meta: null, lessons: [] };
+      courses.set(dir, course);
     }
-    return section;
+    return course;
   };
   const localeFiles = new Map<string, { path: string; text: string; locale: string }>();
+  /** Category folders: the text of category.json and of each locale file, by path. */
+  const categoryDirs = new Map<string, { meta: string | null; locales: Map<string, string> }>();
   const lessonKey = (s: string, l: string) => `${s}/${l}`;
 
   // 1. Classify every file.
@@ -106,20 +113,27 @@ export function checkContent(
         warn(path, 'Unrecognized file (not part of the content model)');
       continue;
     }
-    if (parsed.kind === 'sectionMeta') {
-      const section = sectionFor(parsed.sectionDir);
+    if (parsed.kind === 'categoryMeta' || parsed.kind === 'categoryLocale') {
+      const category = categoryDirs.get(parsed.categoryDir) ?? { meta: null, locales: new Map() };
+      categoryDirs.set(parsed.categoryDir, category);
+      if (parsed.kind === 'categoryMeta') category.meta = text;
+      else category.locales.set(parsed.locale, path);
+      continue;
+    }
+    if (parsed.kind === 'courseMeta') {
+      const course = courseFor(parsed.courseDir);
       const json = parseJson(text);
       if (!json.ok) {
         error(path, json.message);
         continue;
       }
-      const result = sectionMetaSchema.safeParse(json.value);
+      const result = courseMetaSchema.safeParse(json.value);
       if (!result.success) error(path, jsonIssues(result.error));
-      else section.meta = result.data;
+      else course.meta = result.data;
     } else if (parsed.kind === 'lessonMeta') {
-      const section = sectionFor(parsed.sectionDir);
-      const entry: Section['lessons'][number] = { dir: parsed.lessonDir, meta: null };
-      section.lessons.push(entry);
+      const course = courseFor(parsed.courseDir);
+      const entry: Course['lessons'][number] = { dir: parsed.lessonDir, meta: null };
+      course.lessons.push(entry);
       const json = parseJson(text);
       if (!json.ok) {
         error(path, json.message);
@@ -138,14 +152,14 @@ export function checkContent(
       }
       const lessonDir = parsed.kind === 'lessonLocale' ? parsed.lessonDir : '';
       if (parsed.kind === 'lessonLocale') {
-        const section = sectionFor(parsed.sectionDir);
-        if (!section.lessons.some((l) => l.dir === parsed.lessonDir)) {
-          section.lessons.push({ dir: parsed.lessonDir, meta: null });
+        const course = courseFor(parsed.courseDir);
+        if (!course.lessons.some((l) => l.dir === parsed.lessonDir)) {
+          course.lessons.push({ dir: parsed.lessonDir, meta: null });
         }
       } else {
-        sectionFor(parsed.sectionDir);
+        courseFor(parsed.courseDir);
       }
-      localeFiles.set(`${lessonKey(parsed.sectionDir, lessonDir)}/${parsed.locale}`, {
+      localeFiles.set(`${lessonKey(parsed.courseDir, lessonDir)}/${parsed.locale}`, {
         path,
         text,
         locale: parsed.locale,
@@ -153,26 +167,71 @@ export function checkContent(
     }
   }
   // A lesson's meta.json is processed after its .md files in sort order, so dedupe lesson entries.
-  for (const section of sections.values()) {
-    const byDir = new Map<string, Section['lessons'][number]>();
-    for (const lesson of section.lessons) {
+  for (const course of courses.values()) {
+    const byDir = new Map<string, Course['lessons'][number]>();
+    for (const lesson of course.lessons) {
       const existing = byDir.get(lesson.dir);
       if (!existing) byDir.set(lesson.dir, lesson);
       else if (lesson.meta) existing.meta = lesson.meta;
     }
-    section.lessons = [...byDir.values()];
+    course.lessons = [...byDir.values()];
   }
 
-  // 2. Per-section and per-lesson rules.
-  const seenSectionIds = new Map<string, string>();
-  const seenSectionNumbers = new Map<number, string>();
+  // 2. Categories, then per-course and per-lesson rules.
+  const categoryIds = new Set<string>();
+  const unusedCategories = new Map<string, string>();
+  const seenCategoryNumbers = new Map<number, string>();
+  for (const [dir, category] of [...categoryDirs].sort(([a], [b]) => a.localeCompare(b))) {
+    const base = `categories/${dir}`;
+    const metaPath = `${base}/category.json`;
+    if (category.meta === null) error(metaPath, 'Missing category.json');
+    else {
+      const json = parseJson(category.meta);
+      const result = json.ok ? categoryMetaSchema.safeParse(json.value) : null;
+      if (!json.ok) error(metaPath, json.message);
+      else if (result && !result.success) error(metaPath, jsonIssues(result.error));
+      else if (result?.success) {
+        const { id, number } = result.data;
+        if (folderOrder(dir) !== number) {
+          error(
+            metaPath,
+            `Folder prefix ${folderOrder(dir) ?? '(none)'} does not match number ${number}`,
+          );
+        }
+        if (categoryIds.has(id)) error(metaPath, `Duplicate category id "${id}"`);
+        categoryIds.add(id);
+        unusedCategories.set(id, metaPath);
+        const dup = seenCategoryNumbers.get(number);
+        if (dup) error(metaPath, `Duplicate category number ${number} (also in ${dup})`);
+        else seenCategoryNumbers.set(number, dir);
+      }
+    }
+    if (!category.locales.has('en')) error(`${base}/en.md`, 'Missing required en.md');
+    for (const [locale, path] of category.locales) {
+      if (!supportedLocales.includes(locale)) {
+        error(path, `Unsupported locale "${locale}" (supported: ${supportedLocales.join(', ')})`);
+        continue;
+      }
+      try {
+        const fm = categoryFrontmatterSchema.safeParse(
+          parseFrontmatter(files.get(path) ?? '').data,
+        );
+        if (!fm.success) error(path, `Invalid frontmatter: ${jsonIssues(fm.error)}`);
+      } catch (e) {
+        error(path, e instanceof FrontmatterError ? e.message : String(e));
+      }
+    }
+  }
+
+  const seenCourseIds = new Map<string, string>();
+  const seenCourseNumbers = new Map<number, string>();
   const seenLessonIds = new Map<string, string>();
-  const enFiles: Array<{ section: string; lesson: string }> = [];
+  const enFiles: Array<{ course: string; lesson: string }> = [];
 
   const checkDoc = (
     path: string,
     text: string,
-    kind: 'section' | 'lesson',
+    kind: 'course' | 'lesson',
     locale: string,
     isBoss = false,
   ): LocaleDoc | null => {
@@ -183,11 +242,15 @@ export function checkContent(
       error(path, e instanceof FrontmatterError ? e.message : String(e));
       return null;
     }
-    const fm = frontmatterSchema.safeParse(parsed.data);
+    const fm = (kind === 'course' ? courseFrontmatterSchema : frontmatterSchema).safeParse(
+      parsed.data,
+    );
     if (!fm.success) error(path, `Invalid frontmatter: ${jsonIssues(fm.error)}`);
     const offset =
       text.replace(/^\uFEFF/, '').split(/\r?\n/).length - parsed.body.split(/\r?\n/).length;
-    const doc: LocaleDoc = { path, body: parsed.body, offset, quiz: null };
+    const titles = fm.success ? (fm.data as { groups?: Record<string, string> }).groups : undefined;
+    const groups = titles ?? {};
+    const doc: LocaleDoc = { path, body: parsed.body, offset, quiz: null, groups };
     if (kind === 'lesson') {
       const scan = scanMarkdown(parsed.body);
       // Headings are translated, so only the English file is checked. Bosses have no quiz.
@@ -228,6 +291,19 @@ export function checkContent(
           );
         }
       }
+      for (const blockKind of BLOCK_KINDS) {
+        for (const block of extractFencedBlocks(parsed.body, blockKind)) {
+          try {
+            parseBlock(blockKind, block.source);
+          } catch (e) {
+            error(
+              path,
+              `Invalid ${blockKind} block: ${e instanceof Error ? e.message : String(e)}`,
+              block.line + offset,
+            );
+          }
+        }
+      }
       for (const d of scan.directives) {
         if (!KNOWN_DIRECTIVES.has(d.name)) {
           warn(path, `Unknown directive ":::${d.name}"`, d.line + offset);
@@ -265,42 +341,114 @@ export function checkContent(
     });
   };
 
-  const sortedSections = [...sections.values()].sort((a, b) => a.dir.localeCompare(b.dir));
-  for (const section of sortedSections) {
-    const base = `sections/${section.dir}`;
-    const metaPath = `${base}/section.json`;
-    if (!files.has(metaPath)) error(metaPath, 'Missing section.json');
-    const meta = section.meta;
+  /** Every regular lesson sits in exactly one group, the boss in none, and each group has a title. */
+  const checkGroups = (
+    metaPath: string,
+    meta: CourseMetaFile,
+    lessons: LessonMetaFile[],
+    docs: Map<string, LocaleDoc | null>,
+  ) => {
+    const groups = meta.groups;
+    const titled = (locale: string) => docs.get(locale)?.groups ?? {};
+    if (!groups) {
+      for (const [locale, doc] of docs) {
+        if (doc && Object.keys(titled(locale)).length > 0) {
+          error(doc.path, 'Group titles without groups in course.json');
+        }
+      }
+      return;
+    }
+    const bySlug = new Map(lessons.map((l) => [l.slug, l]));
+    const placed = new Map<string, string>();
+    const ids = new Set<string>();
+    for (const group of groups) {
+      if (ids.has(group.id)) error(metaPath, `Duplicate group id "${group.id}"`);
+      ids.add(group.id);
+      for (const slug of group.lessons) {
+        const lesson = bySlug.get(slug);
+        if (!lesson) error(metaPath, `Group "${group.id}" lists unknown lesson "${slug}"`);
+        else if (lesson.type === 'boss') {
+          error(metaPath, `Group "${group.id}" lists the boss "${slug}" (it always comes last)`);
+        }
+        const other = placed.get(slug);
+        if (other) error(metaPath, `Lesson "${slug}" is in groups "${other}" and "${group.id}"`);
+        else placed.set(slug, group.id);
+      }
+      const en = docs.get('en');
+      if (en && !titled('en')[group.id]) {
+        error(en.path, `Missing title for group "${group.id}" in frontmatter "groups"`);
+      }
+    }
+    for (const lesson of lessons) {
+      if (lesson.type !== 'boss' && !placed.has(lesson.slug)) {
+        error(metaPath, `Lesson "${lesson.slug}" is not in any group`);
+      }
+    }
+    for (const [locale, doc] of docs) {
+      if (!doc) continue;
+      for (const id of Object.keys(titled(locale))) {
+        if (!ids.has(id)) error(doc.path, `Title for unknown group "${id}"`);
+      }
+    }
+  };
+
+  const sortedCourses = [...courses.values()].sort((a, b) => a.dir.localeCompare(b.dir));
+  const requiresById = new Map(
+    sortedCourses.flatMap((c) => (c.meta ? [[c.meta.id, c.meta.requires.flat()] as const] : [])),
+  );
+  for (const course of sortedCourses) {
+    const base = `courses/${course.dir}`;
+    const metaPath = `${base}/course.json`;
+    if (!files.has(metaPath)) error(metaPath, 'Missing course.json');
+    const meta = course.meta;
     if (meta) {
-      const prefix = folderOrder(section.dir);
+      const prefix = folderOrder(course.dir);
       if (prefix !== meta.number) {
         error(metaPath, `Folder prefix ${prefix ?? '(none)'} does not match number ${meta.number}`);
       }
-      const dupId = seenSectionIds.get(meta.id);
-      if (dupId) error(metaPath, `Duplicate section id "${meta.id}" (also in ${dupId})`);
-      else seenSectionIds.set(meta.id, section.dir);
-      const dupNumber = seenSectionNumbers.get(meta.number);
+      const dupId = seenCourseIds.get(meta.id);
+      if (dupId) error(metaPath, `Duplicate course id "${meta.id}" (also in ${dupId})`);
+      else seenCourseIds.set(meta.id, course.dir);
+      const dupNumber = seenCourseNumbers.get(meta.number);
       if (dupNumber)
-        error(metaPath, `Duplicate section number ${meta.number} (also in ${dupNumber})`);
-      else seenSectionNumbers.set(meta.number, section.dir);
+        error(metaPath, `Duplicate course number ${meta.number} (also in ${dupNumber})`);
+      else seenCourseNumbers.set(meta.number, course.dir);
+      if (!categoryIds.has(meta.category)) {
+        error(metaPath, `Unknown category "${meta.category}"`);
+      }
+      unusedCategories.delete(meta.category);
+      const required = meta.requires.flat();
+      for (const id of new Set(required)) {
+        if (!requiresById.has(id)) error(metaPath, `Requires unknown course "${id}"`);
+      }
+      if (new Set(required).size < required.length) {
+        error(metaPath, 'Requires the same course twice');
+      }
+      const cycle = requirementCycle(meta.id, requiresById);
+      if (cycle) error(metaPath, `Requirements form a cycle: ${cycle.join(' → ')}`);
     }
 
-    // Section locale files.
+    // Course locale files.
+    const courseDocs = new Map<string, LocaleDoc | null>();
     for (const locale of supportedLocales) {
-      const file = localeFiles.get(`${section.dir}//${locale}`);
-      if (file) checkDoc(file.path, file.text, 'section', locale);
+      const file = localeFiles.get(`${course.dir}//${locale}`);
+      if (file) courseDocs.set(locale, checkDoc(file.path, file.text, 'course', locale));
     }
-    if (!localeFiles.has(`${section.dir}//en`)) error(`${base}/en.md`, 'Missing required en.md');
-    else enFiles.push({ section: section.dir, lesson: '' });
+    if (!localeFiles.has(`${course.dir}//en`)) error(`${base}/en.md`, 'Missing required en.md');
+    else enFiles.push({ course: course.dir, lesson: '' });
 
-    if (section.meta && section.lessons.filter((l) => l.meta).length === 0) {
-      warn(metaPath, 'Section has no lessons');
+    const lessonMetas = course.lessons.flatMap((l) => (l.meta ? [l.meta] : []));
+    if (meta?.status === 'planned') {
+      if (course.lessons.length > 0) error(metaPath, 'A planned course must not have lessons');
+    } else if (meta && lessonMetas.length === 0) {
+      warn(metaPath, 'Course has no lessons');
     }
+    if (meta) checkGroups(metaPath, meta, lessonMetas, courseDocs);
 
     // Lessons.
     const slugs = new Map<string, string>();
     let bossCount = 0;
-    for (const lesson of [...section.lessons].sort((a, b) => a.dir.localeCompare(b.dir))) {
+    for (const lesson of [...course.lessons].sort((a, b) => a.dir.localeCompare(b.dir))) {
       const lessonBase = `${base}/lessons/${lesson.dir}`;
       const lessonMetaPath = `${lessonBase}/meta.json`;
       if (!files.has(lessonMetaPath)) error(lessonMetaPath, 'Missing meta.json');
@@ -322,41 +470,14 @@ export function checkContent(
           if (lm.id !== expected) {
             error(lessonMetaPath, `Lesson id "${lm.id}" should be "${expected}"`);
           }
-          if (lm.map && lm.map.y > meta.mapHeight) {
-            error(
-              lessonMetaPath,
-              `map.y ${lm.map.y} is outside the section (mapHeight ${meta.mapHeight})`,
-            );
-          } else if (lm.map) {
-            // The map moves nodes that are too close to the banner or the edges. Say so here.
-            const { x, y } = lm.map;
-            const maxY = meta.mapHeight - MAP_BOTTOM_MARGIN;
-            if (y < MAP_MIN_Y) {
-              warn(
-                lessonMetaPath,
-                `map.y ${y} is inside the banner area (use ${MAP_MIN_Y} or more); the map will move it`,
-              );
-            } else if (y > maxY) {
-              warn(
-                lessonMetaPath,
-                `map.y ${y} is too close to the bottom (use ${maxY} or less); the map will move it`,
-              );
-            }
-            if (x < MAP_MIN_X || x > MAP_MAX_X) {
-              warn(
-                lessonMetaPath,
-                `map.x ${x} is too close to the edge (use ${MAP_MIN_X} to ${MAP_MAX_X}); the map will move it`,
-              );
-            }
-          }
         }
+        if (lm.type === 'boss' && lm.optional) error(lessonMetaPath, 'A boss cannot be optional');
         if ((lm.type === 'boss') !== (lm.order === 99)) {
           error(lessonMetaPath, 'type "boss" and order 99 must go together');
         }
         if (lm.type === 'boss') {
           bossCount += 1;
-          if (bossCount === 2)
-            error(lessonMetaPath, `More than one boss in section ${section.dir}`);
+          if (bossCount === 2) error(lessonMetaPath, `More than one boss in course ${course.dir}`);
         }
         const dupLesson = seenLessonIds.get(lm.id);
         if (dupLesson)
@@ -364,20 +485,20 @@ export function checkContent(
         else seenLessonIds.set(lm.id, lessonBase);
         const dupSlug = slugs.get(lm.slug);
         if (dupSlug)
-          error(lessonMetaPath, `Duplicate slug "${lm.slug}" in this section (also in ${dupSlug})`);
+          error(lessonMetaPath, `Duplicate slug "${lm.slug}" in this course (also in ${dupSlug})`);
         else slugs.set(lm.slug, lesson.dir);
       }
 
       const docs = new Map<string, LocaleDoc | null>();
       for (const locale of supportedLocales) {
-        const file = localeFiles.get(`${section.dir}/${lesson.dir}/${locale}`);
+        const file = localeFiles.get(`${course.dir}/${lesson.dir}/${locale}`);
         if (file)
           docs.set(locale, checkDoc(file.path, file.text, 'lesson', locale, lm?.type === 'boss'));
       }
-      if (!localeFiles.has(`${section.dir}/${lesson.dir}/en`)) {
+      if (!localeFiles.has(`${course.dir}/${lesson.dir}/en`)) {
         error(`${lessonBase}/en.md`, 'Missing required en.md');
       } else {
-        enFiles.push({ section: section.dir, lesson: lesson.dir });
+        enFiles.push({ course: course.dir, lesson: lesson.dir });
       }
       const en = docs.get('en');
       if (en) {
@@ -386,14 +507,32 @@ export function checkContent(
     }
   }
 
-  // 3. Coverage: share of section + lesson .md files present per locale.
+  for (const metaPath of unusedCategories.values()) warn(metaPath, 'Category has no courses');
+
+  // 3. Coverage: share of course + lesson .md files present per locale.
   const coverage: CheckResult['coverage'] = {};
   for (const locale of supportedLocales) {
-    const present = enFiles.filter(({ section, lesson }) =>
-      localeFiles.has(`${section}/${lesson}/${locale}`),
+    const present = enFiles.filter(({ course, lesson }) =>
+      localeFiles.has(`${course}/${lesson}/${locale}`),
     ).length;
     coverage[locale] = { files: present, total: enFiles.length };
   }
 
   return { errors, warnings, coverage, drafts };
+}
+
+/** A path of requirements that leads from `start` back to itself, or null. */
+function requirementCycle(start: string, requiresById: Map<string, string[]>): string[] | null {
+  const seen = new Set<string>();
+  const walk = (id: string, path: string[]): string[] | null => {
+    for (const next of requiresById.get(id) ?? []) {
+      if (next === start) return [...path, next];
+      if (seen.has(next)) continue;
+      seen.add(next);
+      const found = walk(next, [...path, next]);
+      if (found) return found;
+    }
+    return null;
+  };
+  return walk(start, [start]);
 }

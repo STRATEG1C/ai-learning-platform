@@ -2,54 +2,27 @@ import { describe, expect, it } from 'vitest';
 import { migrateSettings, SETTINGS_STORAGE_KEY, useSettingsStore } from './settingsStore';
 
 describe('migrateSettings', () => {
-  it('adds the list settings to version 1 data and keeps the old theme and language', () => {
-    const migrated = migrateSettings({ theme: 'dark', locale: 'uk', preferredView: 'list' }, 1);
-    expect(migrated).toEqual({
-      theme: 'dark',
-      locale: 'uk',
-      preferredView: 'list',
-      expandedSections: null,
-      listFilter: 'all',
-    });
-  });
-
-  it('moves a saved map view to the list default (it was only the old default)', () => {
-    expect(migrateSettings({ theme: 'dark', preferredView: 'map' }, 1)).toMatchObject({
-      preferredView: 'list',
-    });
-    const v2 = {
+  it('keeps the theme and language and drops the old list settings', () => {
+    const v3 = {
       theme: 'light',
-      locale: 'en',
+      locale: 'uk',
       preferredView: 'map',
       expandedSections: ['a'],
       listFilter: 'open',
     };
-    expect(migrateSettings(v2, 2)).toEqual({ ...v2, preferredView: 'list' });
+    expect(migrateSettings(v3, 3)).toEqual({
+      theme: 'light',
+      locale: 'uk',
+      sidebarCollapsed: false,
+    });
   });
 
   it('survives broken data', () => {
     expect(migrateSettings(null, 1)).toEqual({
       theme: 'system',
       locale: null,
-      preferredView: 'list',
-      expandedSections: null,
-      listFilter: 'all',
+      sidebarCollapsed: false,
     });
-  });
-
-  it('leaves version 3 data alone, so a later choice of the map is kept', () => {
-    const data = {
-      theme: 'light',
-      locale: 'en',
-      preferredView: 'map',
-      expandedSections: ['a'],
-      listFilter: 'open',
-    };
-    expect(migrateSettings(data, 3)).toEqual(data);
-  });
-
-  it('opens in the list view by default', () => {
-    expect(useSettingsStore.getState().preferredView).toBe('list');
   });
 
   it('is applied when version 1 data is loaded from storage', async () => {
@@ -58,19 +31,14 @@ describe('migrateSettings', () => {
       JSON.stringify({ state: { theme: 'dark', locale: 'en', preferredView: 'list' }, version: 1 }),
     );
     await useSettingsStore.persist.rehydrate();
-    expect(useSettingsStore.getState()).toMatchObject({
-      theme: 'dark',
-      preferredView: 'list',
-      expandedSections: null,
-      listFilter: 'all',
-    });
+    expect(useSettingsStore.getState()).toMatchObject({ theme: 'dark', sidebarCollapsed: false });
+    expect(useSettingsStore.getState()).not.toHaveProperty('preferredView');
   });
 
-  it('saves the list settings', () => {
-    useSettingsStore.getState().setExpandedSections(['python-basics']);
-    useSettingsStore.getState().setListFilter('open');
+  it('saves the collapsed sidebar', () => {
+    useSettingsStore.getState().setSidebarCollapsed(true);
     const saved = JSON.parse(localStorage.getItem(SETTINGS_STORAGE_KEY) ?? '{}');
-    expect(saved.version).toBe(3);
-    expect(saved.state).toMatchObject({ expandedSections: ['python-basics'], listFilter: 'open' });
+    expect(saved.version).toBe(4);
+    expect(saved.state).toEqual({ theme: 'system', locale: null, sidebarCollapsed: true });
   });
 });

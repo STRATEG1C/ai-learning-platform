@@ -4,16 +4,17 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderWithProviders } from '@/test/renderWithProviders';
 import { Quiz } from './Quiz';
 
-// With random() = 0 the options of a 3-option question are shown in the order [1, 2, 0]
-// and the options of a 2-option question in the order [1, 0].
+// With random() = 0 the two questions are asked in the order [1, 0], so the `len` question,
+// written second, comes first. The options of a 3-option question are shown in the order
+// [1, 2, 0], and those of a 2-option question in the order [1, 0].
 const SOURCE = `
+- question: Pick the first letter
+  options: ["a", "b"]
+  answer: 0
 - question: What does \`len("hi")\` return?
   options: ["1", "2", "3"]
   answer: 1
   explanation: "\`len\` counts **characters**."
-- question: Pick the first letter
-  options: ["a", "b"]
-  answer: 0
 `;
 
 beforeEach(() => {
@@ -28,7 +29,7 @@ afterEach(() => {
 const option = (name: string) => screen.getByRole('radio', { name: new RegExp(`^${name}\\b`) });
 
 describe('Quiz', () => {
-  it('shows one question at a time in the shuffled order', () => {
+  it('shows one question at a time, questions and options in the shuffled order', () => {
     renderWithProviders(<Quiz source={SOURCE} />);
     expect(screen.getByText('Question 1 of 2')).toBeInTheDocument();
     expect(screen.getByRole('group', { name: /len/ })).toBeInTheDocument();

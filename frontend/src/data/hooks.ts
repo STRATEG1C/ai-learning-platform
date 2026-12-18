@@ -1,7 +1,7 @@
 import { use } from 'react';
 import { useParams } from 'react-router';
 import { DEFAULT_LOCALE, isLocale, type Locale } from '@/i18n/locales';
-import type { CourseData, LessonContent } from '@/domain/types';
+import type { Catalog, LessonContent } from '@/domain/types';
 import type { ContentRepository } from '@/data/contentRepository';
 import { useContentRepository } from '@/data/contentRepositoryContext';
 
@@ -41,29 +41,29 @@ export function useContentLocale(): Locale {
 }
 
 /** The course in the URL's language, or in `localeOverride` (pages outside the `/:lang` shell). */
-export function useCourse(localeOverride?: Locale): CourseData {
+export function useCatalog(localeOverride?: Locale): Catalog {
   const repository = useContentRepository();
   const urlLocale = useContentLocale();
   const locale = localeOverride ?? urlLocale;
-  return use(cachedPromise(repository, `course:${locale}`, () => repository.getCourse(locale)));
+  return use(cachedPromise(repository, `catalog:${locale}`, () => repository.getCatalog(locale)));
 }
 
-export function useSectionIntro(sectionId: string): { body: string; isFallback: boolean } {
+export function useCourseIntro(courseId: string): { body: string; isFallback: boolean } {
   const repository = useContentRepository();
   const locale = useContentLocale();
   return use(
-    cachedPromise(repository, `intro:${sectionId}:${locale}`, () =>
-      repository.getSectionIntro(sectionId, locale),
+    cachedPromise(repository, `intro:${courseId}:${locale}`, () =>
+      repository.getCourseIntro(courseId, locale),
     ),
   );
 }
 
-export function useLesson(sectionId: string, slug: string): LessonContent {
+export function useLesson(courseId: string, slug: string): LessonContent {
   const repository = useContentRepository();
   const locale = useContentLocale();
   return use(
-    cachedPromise(repository, `lesson:${sectionId}/${slug}:${locale}`, () =>
-      repository.getLesson(sectionId, slug, locale),
+    cachedPromise(repository, `lesson:${courseId}/${slug}:${locale}`, () =>
+      repository.getLesson(courseId, slug, locale),
     ),
   );
 }

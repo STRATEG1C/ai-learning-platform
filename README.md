@@ -1,16 +1,16 @@
-# Python Journey
+# Engineer Journey
 
-A gamified full-stack Python course as a web app. Learners work through a map of lessons, take quizzes and boss levels, and earn XP and badges. The app is in English and Ukrainian.
+A gamified full-stack Python program as a web app, made of several courses. Learners work through a world map of courses and lessons, take quizzes and boss levels, and earn XP and badges. The app is in English and Ukrainian.
 
 ## Folder layout
 
 | Path                | What is there                                                          |
 | ------------------- | ---------------------------------------------------------------------- |
-| `content/`          | The course: sections and lessons as Markdown, in English and Ukrainian |
+| `content/`          | The courses and their lessons as Markdown, in English and Ukrainian    |
 | `frontend/`         | The React + Vite app                                                   |
 | `prompts/`          | Milestone prompts and shared rules used to build the app               |
 | `technical-spec.md` | The technical specification                                            |
-| `course-outline.md` | The course structure: sections, lesson IDs, the lesson template        |
+| `course-outline.md` | The course catalog: courses, lesson IDs, the lesson template           |
 
 ## Requirements
 
@@ -49,4 +49,4 @@ Run them in `frontend/`.
 
 ## Lessons
 
-Lessons live in `content/sections/<section>/lessons/`, one folder per lesson, with `en.md` (and other languages) and `meta.json` (see `course-outline.md` for the template). `npm run content:check` validates them.
+Lessons live in `content/courses/<course>/lessons/`, one folder per lesson, with `en.md` (and other languages) and `meta.json` (see `course-outline.md` for the template). `npm run content:check` validates them.

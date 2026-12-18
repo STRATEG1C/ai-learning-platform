@@ -18,7 +18,7 @@ describe('NotFoundPage', () => {
     expect(
       screen.getByText("This path isn't on the map. Let's head back to the trail."),
     ).toBeVisible();
-    expect(screen.getByRole('link', { name: 'Back to the course map' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Back to the world map' })).toHaveAttribute(
       'href',
       '/en?view=map',
     );
@@ -38,7 +38,7 @@ describe('NotFoundPage', () => {
       'href',
       '/en/python-basics/setup',
     );
-    expect(screen.getByRole('link', { name: 'Back to the course map' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Back to the world map' })).toHaveAttribute(
       'href',
       '/en?view=map',
     );
@@ -65,7 +65,7 @@ describe('NotFoundPage', () => {
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Тут карта закінчується' }),
     ).toBeVisible();
-    expect(screen.getByRole('link', { name: 'Назад до карти курсу' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Назад до карти світу' })).toHaveAttribute(
       'href',
       '/uk?view=map',
     );

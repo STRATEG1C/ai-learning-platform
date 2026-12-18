@@ -2,7 +2,16 @@ import { Button } from '@/components/Button';
 import { useDevTranslation } from '@/i18n/devStrings';
 import styles from './TokenPreview.module.css';
 
-const BIOMES = ['meadow', 'forest', 'mines', 'forge', 'village', 'sky', 'castle'] as const;
+const BIOMES = [
+  'meadow',
+  'forest',
+  'mines',
+  'forge',
+  'village',
+  'sky',
+  'castle',
+  'prairie',
+] as const;
 
 /** Development-only helper for checking the themes by eye. */
 export function TokenPreview() {

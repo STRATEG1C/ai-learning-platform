@@ -3,15 +3,17 @@ import type { QuizQuestion } from '@/data/schemas';
 export interface QuizState {
   /** 1 for the first attempt. */
   attempt: number;
-  /** Shuffled option indexes per question, fixed for this attempt. */
+  /** Original question indexes in the order they are asked, fixed for this attempt. */
+  questionOrder: number[];
+  /** Shuffled option indexes per original question, fixed for this attempt. */
   order: number[][];
-  /** Question index. */
+  /** Position in `questionOrder`: 0 for the first question asked. */
   current: number;
   /** Original option index the learner picked. */
   selected: number | null;
   /** True while the feedback is showing. */
   checked: boolean;
-  /** Original option index chosen per question. */
+  /** Original option index chosen per original question. */
   answers: Array<number | null>;
   finished: boolean;
 }
@@ -39,6 +41,7 @@ function shuffledIndexes(length: number, random: () => number): number[] {
 function start(optionCounts: number[], random: () => number, attempt: number): QuizState {
   return {
     attempt,
+    questionOrder: shuffledIndexes(optionCounts.length, random),
     order: optionCounts.map((count) => shuffledIndexes(count, random)),
     current: 0,
     selected: null,
@@ -56,16 +59,21 @@ export function createQuiz(questions: QuizQuestion[], random: () => number): Qui
   );
 }
 
+/** The original index of the question being asked. */
+export function currentQuestion(state: QuizState): number {
+  return state.questionOrder[state.current] ?? 0;
+}
+
 export function select(state: QuizState, originalIndex: number): QuizState {
   if (state.checked || state.finished) return state;
-  if (!state.order[state.current]?.includes(originalIndex)) return state;
+  if (!state.order[currentQuestion(state)]?.includes(originalIndex)) return state;
   return { ...state, selected: originalIndex };
 }
 
 export function check(state: QuizState): QuizState {
   if (state.checked || state.finished || state.selected === null) return state;
   const answers = [...state.answers];
-  answers[state.current] = state.selected;
+  answers[currentQuestion(state)] = state.selected;
   return { ...state, checked: true, answers };
 }
 
@@ -75,7 +83,7 @@ export function next(state: QuizState): QuizState {
   return { ...state, current: state.current + 1, selected: null, checked: false };
 }
 
-/** A new attempt: a fresh shuffle and cleared answers. */
+/** A new attempt: questions and options shuffled again, answers cleared. */
 export function retry(state: QuizState, random: () => number): QuizState {
   return start(
     state.order.map((order) => order.length),

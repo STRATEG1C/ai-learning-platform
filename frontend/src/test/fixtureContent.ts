@@ -3,43 +3,56 @@ import { extractQuizBlocks, parseQuiz } from '@/data/quiz';
 
 const quiz = '```quiz\n- question: Q?\n  options: ["a", "b"]\n  answer: 1\n```';
 
-function md(title: string, body: string): string {
-  return `---\ntitle: ${title}\nsummary: Summary of ${title}\n---\n\n${body}\n`;
+function md(title: string, body: string, extra = ''): string {
+  return `---\ntitle: ${title}\nsummary: Summary of ${title}\n${extra}---\n\n${body}\n`;
 }
 
-const base = 'sections/01-python-basics';
-const base2 = 'sections/02-mysql-basics';
+const base = 'courses/01-python-basics';
+const base2 = 'courses/02-mysql-basics';
+const base3 = 'courses/03-fastapi';
 
 export interface FixtureOptions {
   /** Markdown body of lesson 1.01 (default: a short text with a one-question quiz). */
   setupBody?: string;
-  /** Adds the boss lesson 2.B to the MySQL section. */
+  /** Adds the boss lesson 2.B to the MySQL course. */
   withBoss?: boolean;
+  /** Adds a third course, "FastAPI", that is planned (no lessons). */
+  withPlanned?: boolean;
+  /** MySQL Basics requires Python Basics, so it stays locked until that course is completed. */
+  withRequires?: boolean;
 }
 
 /** In-memory content for tests: never reads the real content/ folder. */
-export function makeFixtureSources({ setupBody, withBoss }: FixtureOptions = {}): ContentSources {
+export function makeFixtureSources({
+  setupBody,
+  withBoss,
+  withPlanned,
+  withRequires,
+}: FixtureOptions = {}): ContentSources {
   const files: Record<string, string> = {
-    [`${base}/en.md`]: md('Python Basics', 'Intro EN'),
-    [`${base}/uk.md`]: md('Основи Python', 'Вступ UK'),
+    [`${base}/en.md`]: md('Python Basics', 'Intro EN', 'groups:\n  start: Getting started\n'),
+    [`${base}/uk.md`]: md('Основи Python', 'Вступ UK', 'groups:\n  start: Початок\n'),
     [`${base}/lessons/01-setup/en.md`]: md('Setup', setupBody ?? `Setup body EN\n${quiz}`),
     [`${base}/lessons/01-setup/uk.md`]: md('Налаштування', 'Тіло уроку UK'),
     [`${base}/lessons/02-variables/en.md`]: md('Variables', 'Variables body EN'),
     [`${base2}/en.md`]: md('MySQL Basics', 'Intro MySQL'),
     [`${base2}/lessons/01-intro/en.md`]: md('Intro', 'MySQL intro body'),
     ...(withBoss ? { [`${base2}/lessons/99-boss/en.md`]: md('Schema boss', 'Boss body') } : {}),
+    ...(withPlanned ? { [`${base3}/en.md`]: md('FastAPI', 'Coming soon') } : {}),
   };
   const frontmatterOf = (text: string) => {
     const [, yaml = ''] = text.split('---\n');
-    return Object.fromEntries(
-      yaml
-        .trim()
-        .split('\n')
-        .map((line) => {
-          const index = line.indexOf(': ');
-          return [line.slice(0, index), line.slice(index + 2)];
-        }),
-    );
+    const data: Record<string, string | Record<string, string>> = {};
+    let nested: Record<string, string> | null = null;
+    for (const line of yaml.trimEnd().split('\n')) {
+      const index = line.indexOf(':');
+      const key = line.slice(0, index).trim();
+      const value = line.slice(index + 1).trim();
+      if (line.startsWith('  ') && nested) nested[key] = value;
+      else if (value === '') data[key] = nested = {};
+      else data[key] = value;
+    }
+    return data;
   };
   // Like the build step: lesson files get `quizSize`. The default fixture lessons pretend to have
   // 3 questions, so tests can save a "2 of 3" result for them. A custom `setupBody` is counted for real.
@@ -52,15 +65,54 @@ export function makeFixtureSources({ setupBody, withBoss }: FixtureOptions = {})
       quizSize: block && setupBody !== undefined ? parseQuiz(block.source).length : 3,
     };
   };
+  const categories = [
+    ['01-languages', 'languages', 'code', 'Programming languages'],
+    ['02-frameworks', 'frameworks', 'layers', 'Frameworks and libraries'],
+    ['03-databases', 'databases', 'database', 'Databases'],
+  ] as const;
   return {
-    sectionMeta: {
-      [`${base}/section.json`]: {
+    categoryMeta: Object.fromEntries(
+      categories.map(([dir, id, icon], i) => [
+        `categories/${dir}/category.json`,
+        { id, number: i + 1, icon },
+      ]),
+    ),
+    categoryFrontmatter: Object.fromEntries(
+      categories.map(([dir, , , title]) => [`categories/${dir}/en.md`, { title }]),
+    ),
+    courseMeta: {
+      [`${base}/course.json`]: {
         id: 'python-basics',
         number: 1,
         biome: 'meadow',
+        category: 'languages',
         mapHeight: 1400,
+        world: { x: 400, y: 1100, r: 240 },
+        groups: [{ id: 'start', lessons: ['setup', 'variables'] }],
       },
-      [`${base2}/section.json`]: { id: 'mysql-basics', number: 2, biome: 'mines', mapHeight: 1200 },
+      [`${base2}/course.json`]: {
+        id: 'mysql-basics',
+        number: 2,
+        biome: 'mines',
+        category: 'databases',
+        mapHeight: 1200,
+        world: { x: 900, y: 800, r: 240 },
+        ...(withRequires ? { requires: ['python-basics'] } : {}),
+      },
+      ...(withPlanned
+        ? {
+            [`${base3}/course.json`]: {
+              id: 'fastapi',
+              number: 3,
+              biome: 'forge',
+              category: 'frameworks',
+              mapHeight: 1000,
+              status: 'planned',
+              requires: [['mysql-basics', 'python-basics']],
+              world: { x: 1400, y: 1100, r: 220 },
+            },
+          }
+        : {}),
     },
     lessonMeta: {
       [`${base}/lessons/01-setup/meta.json`]: {

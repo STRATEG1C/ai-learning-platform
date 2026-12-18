@@ -1,0 +1,12 @@
+.page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5);
+  align-content: start;
+}
+
+/* The heading is for screen readers only; out of the grid, it leaves no gap. */
+.page > h1 {
+  position: absolute;
+  margin: 0;
+}

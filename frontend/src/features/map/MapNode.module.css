@@ -79,6 +79,24 @@
   color: var(--map-on-accent);
 }
 
+/* Waits for the lesson before it: muted, with a lock, and nothing to press. */
+.node[data-locked] {
+  border-style: dashed;
+  border-color: var(--color-border);
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+.node[data-locked]:hover,
+.node[data-locked]:active {
+  transform: none;
+  box-shadow: none;
+}
+
+.node[data-locked] .face {
+  color: var(--color-text-muted);
+}
+
 .item[data-boss='true'] .node {
   border-width: 4px;
 }

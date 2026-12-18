@@ -66,7 +66,7 @@ describe('lesson completion card', () => {
     await screen.findByRole('heading', { level: 1, name: 'Setup' });
     expect(
       within(card()).getByText(
-        'Latest quiz result: 2 of 3 · 27 / 40 XP. Get every answer right to complete the lesson.',
+        'Latest quiz result: 2 of 3 · 27 / 40 XP. Any result opens the next lesson. Get every answer right to complete this one.',
       ),
     ).toBeVisible();
     expect(within(card()).getByRole('link', { name: 'Go to the quiz' })).toBeVisible();
@@ -99,7 +99,7 @@ describe('lesson completion card', () => {
     renderApp(SETUP, repository());
     await screen.findByRole('heading', { level: 1, name: 'Setup' });
     expect(within(card()).getByText('Completed on 12 Nov 2026 · 40 XP')).toBeVisible();
-    expect(screen.getByText('Completed')).toBeVisible();
+    expect(within(screen.getByRole('main')).getByText('Completed')).toBeVisible();
     expect(within(card()).queryByRole('link')).not.toBeInTheDocument();
   });
 
@@ -110,10 +110,20 @@ describe('lesson completion card', () => {
     expect(screen.getByText('Завершено 12 лист. 2026 р. · 40 XP')).toBeVisible();
   });
 
-  it('always links to Next, even when nothing is done', async () => {
+  it('shows Next as locked until the lesson is completed', async () => {
     renderApp(SETUP, repository());
     await screen.findByRole('heading', { level: 1, name: 'Setup' });
-    expect(screen.getByRole('link', { name: /^Next/ })).toHaveAttribute(
+    expect(screen.queryByRole('link', { name: /^Next/ })).not.toBeInTheDocument();
+    const nav = screen.getByRole('navigation', { name: 'Lesson navigation' });
+    expect(within(nav).getByText('Locked')).toBeInTheDocument();
+  });
+
+  it('opens Next as soon as the quiz is passed', async () => {
+    const user = userEvent.setup();
+    renderApp(SETUP, repository());
+    await screen.findByRole('heading', { level: 1, name: 'Setup' });
+    await takeQuiz(user, [true, true, true]);
+    expect(await screen.findByRole('link', { name: /^Next/ })).toHaveAttribute(
       'href',
       '/en/python-basics/variables',
     );
@@ -129,7 +139,7 @@ describe('finishing the quiz', () => {
 
     expect(await screen.findByText('Lesson completed! +40 XP')).toBeVisible();
     expect(within(card()).getByText(/^Completed on .* · 40 XP$/)).toBeVisible();
-    expect(screen.getByText('Completed')).toBeVisible();
+    expect(within(screen.getByRole('main')).getByText('Completed')).toBeVisible();
     expect(await screen.findByText('+40')).toBeInTheDocument(); // the XP chip
     expect(useProgressStore.getState().progress.quiz['1.01']).toMatchObject({
       correct: 3,
@@ -204,6 +214,7 @@ describe('boss levels', () => {
 
   it('completes with a button, announces it and moves focus to the completed card', async () => {
     const user = userEvent.setup();
+    seedProgress({ quiz: { '2.01': { correct: 3, total: 3 } } });
     renderApp(BOSS, repository());
     await screen.findByRole('heading', { level: 1, name: 'Schema boss' });
     await user.click(screen.getByRole('button', { name: 'Complete boss level · +200 XP' }));
@@ -211,7 +222,7 @@ describe('boss levels', () => {
     const done = await screen.findByText(/^Completed on .* · 200 XP$/);
     expect(done.closest('[tabindex="-1"]')).toHaveFocus();
     expect(screen.getByText('Boss level completed! +200 XP')).toBeInTheDocument();
-    expect(screen.getByText('Completed')).toBeVisible();
+    expect(within(screen.getByRole('main')).getByText('Completed')).toBeVisible();
     expect(await screen.findByText('+200')).toBeInTheDocument(); // the XP chip
     expect(screen.queryByRole('button', { name: /Complete boss level/ })).not.toBeInTheDocument();
   });

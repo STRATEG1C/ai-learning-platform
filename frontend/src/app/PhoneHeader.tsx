@@ -5,6 +5,7 @@ import { useLocation } from 'react-router';
 import { LanguageSwitcher } from '@/app/LanguageSwitcher';
 import { Logo } from '@/app/Logo';
 import { NavLinks } from '@/app/NavLinks';
+import { SidebarButton } from '@/app/sidebar/SidebarButton';
 import { ThemeSwitcher } from '@/app/ThemeSwitcher';
 import { XpChip } from '@/features/progress/XpChip';
 import styles from './PhoneHeader.module.css';
@@ -48,7 +49,10 @@ export function PhoneHeader() {
   return (
     <header className={styles.header}>
       <div className={styles.bar}>
-        <Logo />
+        <div className={styles.start}>
+          <SidebarButton />
+          <Logo />
+        </div>
         <div className={styles.end}>
           <XpChip />
           <button

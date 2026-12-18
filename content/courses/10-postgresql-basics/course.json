@@ -1,0 +1,52 @@
+{
+  "id": "postgresql-basics",
+  "number": 10,
+  "biome": "mines",
+  "icon": "elephant",
+  "category": "databases",
+  "mapHeight": 1900,
+  "world": { "x": 1230, "y": 1610, "r": 230 },
+  "groups": [
+    {
+      "id": "first-steps",
+      "icon": "rocket",
+      "lessons": [
+        "postgresql-first-steps",
+        "postgresql-writing-and-reading-data"
+      ]
+    },
+    {
+      "id": "queries",
+      "icon": "database",
+      "lessons": [
+        "ctes-and-generate-series",
+        "window-functions",
+        "jsonb-and-arrays",
+        "custom-types-and-constraints"
+      ]
+    },
+    {
+      "id": "under-the-hood",
+      "icon": "microscope",
+      "lessons": [
+        "postgresql-indexes-and-explain",
+        "transactions-and-mvcc"
+      ]
+    },
+    {
+      "id": "server-side",
+      "icon": "server",
+      "lessons": [
+        "views-functions-and-triggers",
+        "full-text-search"
+      ]
+    },
+    {
+      "id": "python",
+      "icon": "code",
+      "lessons": [
+        "python-and-postgresql"
+      ]
+    }
+  ]
+}

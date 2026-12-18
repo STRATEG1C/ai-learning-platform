@@ -1,0 +1,9 @@
+{
+  "id": "fsd",
+  "number": 24,
+  "biome": "castle",
+  "category": "architecture",
+  "mapHeight": 1000,
+  "status": "planned",
+  "world": { "x": 3000, "y": 1940, "r": 200 }
+}
