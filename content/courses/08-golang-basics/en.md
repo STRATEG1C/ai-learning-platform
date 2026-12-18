@@ -4,6 +4,7 @@ summary: "Learn Go, the fast and simple language behind many servers and command
 groups:
   setup: Setup & first steps
   basics: Language basics
+  control-flow: Control flow & functions
 ---
 
 Welcome to the prairie, home of the gopher, Go's mascot. Go is a small, fast language made at Google for building servers, network services and command-line tools.
