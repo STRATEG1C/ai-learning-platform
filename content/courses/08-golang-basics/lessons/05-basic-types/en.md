@@ -404,7 +404,7 @@ func main() {
 
 `float64(count)` gives the value of `count` as a `float64`, so both sides of `*` have the same type. `count` itself stays an `int`.
 
-Converting a `float64` to an `int` cuts off the fraction. It doesn't round: `4.99` becomes `4`, and `-4.99` becomes `-4`. Converting to a smaller integer type keeps only the bits that fit: `300` in an `int8` wraps around to `44`.
+Converting a `float64` to an `int` cuts off the fraction. It doesn't round: `4.99` becomes `4`, and `-4.99` becomes `-4`. Converting to a smaller integer type keeps only the bits that fit: `300` in an `int8` wraps around to `44`. This happens only with a variable: a constant must fit, so `int8(300)` doesn't compile at all.
 
 Why so strict? In languages that convert silently, a price can quietly lose its cents, or a number can turn into text. In Go, every conversion is visible in the code, where you can see it and check it.
 
@@ -482,10 +482,14 @@ func main() {
 
 A new type is different from the type it is made from. You can't put a `Celsius` into a `float64` variable without a conversion, `float64(outside)`. This protects you from mixing up values that are both numbers but mean different things, like degrees and prices.
 
+:::warning
+A conversion between two types made from the same type only changes the label, not the value. With `type Fahrenheit float64`, `Fahrenheit(outside)` is still `21.5`: Go knows nothing about temperature scales. To change the value, calculate it: `Fahrenheit(outside*9/5 + 32)`.
+:::
+
 In the `const` group, `Beginner Level = iota + 1` gives the first constant the type `Level`, and the lines below repeat both the type and the expression. So all three are `Level` values.
 
 :::note
-Go also has **aliases**, written with `=`: `type Text = string` is only a second name for `string`, not a new type. That's how `byte` and `rune` are defined. You will rarely write one yourself.
+Go also has **aliases**, written with `=`: `type Text = string` is only a second name for `string`, not a new type. That's how `byte` and `rune` are defined. Because an alias is the same type, it doesn't protect you: with `type UserID = int`, any `int` goes where a `UserID` is expected. You will rarely write one yourself.
 :::
 
 ### Putting it together
