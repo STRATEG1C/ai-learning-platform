@@ -16,8 +16,6 @@ In this lesson you will learn:
 
 ## 📖 Explanation
 
-As before, every example is a complete program: put it in `main.go` and run `go run .`.
-
 ### Expressions and operators
 
 An **expression** is any piece of code that gives a value: `42`, `price`, `price * count`. An **operator** is a symbol like `+` or `&&` that combines values into a new one. The values it works on are its **operands**.
@@ -408,20 +406,20 @@ panic: runtime error: integer divide by zero
   options: ["`age >= 18 && (hasTicket || isStaff)`", "It doesn't compile: mixing `&&` and `||` needs parentheses", "`(age >= 18 && hasTicket) || isStaff`", "`age >= (18 && hasTicket) || isStaff`"]
   answer: 2
   explanation: "Comparisons go first, then `&&`, and `||` comes last. When you mix them, parentheses make your intent clear to readers."
-- question: "`value(\"a\") + value(\"b\")*value(\"c\")`, where `value` prints its name. In which order are the names printed?"
-  options: ["`a`, `b`, `c`: calls always run from left to right", "`b`, `c`, `a`: `*` goes first, so its calls run first", "`c`, `b`, `a`: Go works from right to left", "The order changes from run to run"]
+- question: "Does precedence decide the order in which the function calls of one expression run?"
+  options: ["No: calls run from left to right, and precedence only combines results", "Yes: calls next to `*` run before calls next to `+`", "No: calls run from right to left", "No: the order can change from run to run"]
   answer: 0
   explanation: "Precedence only decides how the results are combined. The calls themselves run from left to right."
 - question: "Which line does NOT compile?"
   options: ["`n++`", "`n += 1`", "`n = n + 1`", "`m := n++`"]
   answer: 3
   explanation: "`n++` is a statement and gives no value, so it can't be used on the right side of `:=`."
-- question: "`check(\"A\", true) || check(\"B\", true)`, where `check` prints its name. What gets printed?"
-  options: ["`checking A` and `checking B`", "Only `checking A`", "Only `checking B`", "Nothing"]
+- question: "When does `&&` skip its right side?"
+  options: ["When the left side is `true`", "When the left side is `false`", "Never: both sides always run", "When the right side would stop the program"]
   answer: 1
-  explanation: "The left side is already `true`, so the result of `||` is `true` and the right side is never called."
-- question: "`a, b := 1, 2`, then `a, b = b, a+b`. What does `fmt.Println(a, b)` print?"
-  options: ["`2 4`", "`2 3`", "`1 3`", "`2 2`"]
-  answer: 1
-  explanation: "Both values on the right are computed first with the old values: `b` is 2 and `a+b` is 3. Then they are assigned."
+  explanation: "If the left side is `false`, the result is already `false`, so the right side never runs. That's why you put the safe check first."
+- question: "How does Go run an assignment like `a, b = b, a+b`?"
+  options: ["It assigns `a` first, then uses the new `a` to compute `b`", "It assigns from right to left", "It computes every value on the right first, then assigns them", "It doesn't compile, because `a` is on both sides"]
+  answer: 2
+  explanation: "Go works out all the values on the right with the old values, and only then assigns them. That's how `a, b = b, a` swaps two variables."
 ```

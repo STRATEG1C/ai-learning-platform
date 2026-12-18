@@ -288,10 +288,10 @@ An untyped constant adapts only if its value fits. `2` can be an `int` or a `flo
 You can also give a constant a type: `const factor int = 2`. Then it behaves like an `int` everywhere, and `price * factor` no longer compiles.
 
 ```check
-question: "`const half = 0.5` and `count := 3`. What happens with `count * half`?"
-options: ["It gives `1.5`", "It gives `1`", "It doesn't compile: `0.5` can't become an `int`"]
+question: "You use an untyped constant together with an `int` variable. What does Go do with the constant?"
+options: ["It turns the `int` variable into a `float64`", "It cuts the constant to a whole number without a warning", "It converts the constant to `int`, and stops with an error if the value doesn't fit, like `0.5`"]
 answer: 2
-explanation: "`count` is an `int`, so `half` would have to become an `int` too. `0.5` has a fraction, so Go stops with `half (untyped float constant 0.5) truncated to int`."
+explanation: "An untyped constant takes the type of the variable it's used with. If its value can't be stored exactly in that type, the program doesn't compile: `count * half` with `const half = 0.5` stops with `half (untyped float constant 0.5) truncated to int`."
 ```
 
 :::note
@@ -344,10 +344,10 @@ Step by step, this is how Go numbers the second group:
 ```
 
 ```check
-question: "What is `C` in `const ( A = iota * 10; B; C )`?"
-options: ["`2`", "`10`", "`20`"]
-answer: 2
-explanation: "`B` and `C` repeat `iota * 10`. On the third line `iota` is 2, so `C` is 20."
+question: "In a `const ( ... )` group, what does a line with only a name and no `=` get?"
+options: ["The zero value of its type", "The expression from the line above, with this line's `iota`", "The same value as the line above"]
+answer: 1
+explanation: "Go repeats the expression from the line above, but `iota` has grown by one, so the value is usually different."
 ```
 
 ### Putting it together
@@ -555,10 +555,10 @@ You'll see an error like this:
 ## ❓ Quiz
 
 ```quiz
-- question: "What does this print? `var n int` and `var s string`, then `fmt.Printf(\"%d %q\\n\", n, s)`"
-  options: ["An error: the variables have no value", "`0 nil`", "`0 \"\"`", "`nil \"\"`"]
+- question: "What value does a variable get when you declare it with `var` and no value?"
+  options: ["None: using it before you assign a value is an error", "`nil`, for every type", "The zero value of its type, like `0`, `false` or `\"\"`", "Whatever was left in that memory before"]
   answer: 2
-  explanation: "A variable declared without a value gets the zero value of its type: `0` for an `int` and the empty string `\"\"` for a `string`."
+  explanation: "A variable declared without a value gets the zero value of its type: `0` for numbers, `false` for `bool` and the empty string `\"\"` for `string`."
 - question: "Inside `main`, which line creates a new variable `count` with the value 10 and lets Go choose the type?"
   options: ["`count := 10`", "`count = 10`", "`const count int`", "`var count int`"]
   answer: 0
@@ -571,8 +571,8 @@ You'll see an error like this:
   options: ["Only `count * factor` compiles", "Both compile: the untyped constant adapts to each side", "Only `price * factor` compiles", "Neither compiles without a conversion"]
   answer: 1
   explanation: "An untyped constant has no fixed type, so `2` works as a `float64` with `price` and as an `int` with `count`."
-- question: "What are the values of `Low`, `Mid` and `High` in `const ( Low = iota + 1; Mid; High )`?"
-  options: ["0, 1, 2", "1, 1, 1", "1, 2, 3", "1, 2, 4"]
-  answer: 2
-  explanation: "`iota` counts the lines of the group from 0, and lines without `=` repeat `iota + 1`. So the values are 0+1, 1+1 and 2+1."
+- question: "Where does `iota` start counting?"
+  options: ["At 1, on the first line of the program", "At 0, on the first line of each `const` group", "At 0 once, and it keeps counting across all `const` groups", "At 1, on the first line of each `const` group"]
+  answer: 1
+  explanation: "`iota` is 0 on the first line of a `const ( ... )` group and grows by one on each line. Each new group starts it at 0 again."
 ```

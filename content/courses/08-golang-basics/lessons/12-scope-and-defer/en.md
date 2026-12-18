@@ -16,8 +16,6 @@ In this lesson you will learn:
 
 ## 📖 Explanation
 
-As before, every example is a complete program: put it in `main.go` and run `go run .`.
-
 ### Blocks
 
 A **block** is the code between `{` and `}`. Blocks sit inside each other, like boxes inside boxes:
@@ -215,10 +213,10 @@ deferred: 99
 ```
 
 ```check
-question: "`x := 1`, then `defer fmt.Println(x)`, then `x = 2`. What is printed when the function ends?"
-options: ["`2`", "`1`", "Nothing: `x` changed"]
+question: "When are the arguments of a deferred call like `defer fmt.Println(x)` evaluated?"
+options: ["When the function ends", "At the `defer` line", "Each time `x` changes"]
 answer: 1
-explanation: "The argument `x` is evaluated at the `defer` line, when it's still `1`. Only a closure would read the new value."
+explanation: "Go evaluates the arguments right away, at the `defer` line, and keeps them. Later changes to `x` don't matter; only a deferred closure reads the new value."
 ```
 
 ### Putting it together
@@ -398,22 +396,22 @@ There's no error, but it prints `total: 0`, not `total: 6`. The argument is eval
 ## ❓ Quiz
 
 ```quiz
-- question: "`x := 1`, then `if true { x := 2; fmt.Print(x) }`, then `fmt.Print(x)`. What is printed?"
-  options: ["`22`", "`21`", "`11`", "`12`"]
+- question: "A function has a variable `x`. What does `x := 2` inside an `if` block of that function do?"
+  options: ["It assigns 2 to the outer `x`", "It creates a new `x` that shadows the outer one inside the block", "It doesn't compile: `x` is already declared", "It replaces the outer `x` for the rest of the function"]
   answer: 1
-  explanation: "The inner `x := 2` is a new variable that shadows the outer one inside the block. After the block, `x` is the outer one again, still 1."
-- question: "In which order does `defer fmt.Print(\"a\")`, `defer fmt.Print(\"b\")`, `fmt.Print(\"c\")` print?"
-  options: ["`abc`", "`cab`", "`cba`", "`bac`"]
-  answer: 2
-  explanation: "The body prints `c` first. Then the deferred calls run, last in, first out: `b`, then `a`."
+  explanation: "`:=` in an inner block declares a new variable. It hides the outer `x` until the block ends; the outer `x` doesn't change."
+- question: "A function defers several calls. In which order do they run?"
+  options: ["Last in, first out: the last deferred call runs first", "In the order they were deferred", "In random order", "All at the same time"]
+  answer: 0
+  explanation: "Deferred calls are kept like a stack. When the function ends, the most recent one runs first."
 - question: "When does a deferred call run?"
   options: ["Immediately", "At the end of the current block", "When the surrounding function ends, by any `return`", "Only when the program ends"]
   answer: 2
   explanation: "A deferred call runs as the function that deferred it returns, whether by reaching the end or by an early `return`."
-- question: "`n := 5`, `defer fmt.Println(n)`, `n = 8`. What is printed?"
-  options: ["`5`", "`8`", "`0`", "`13`"]
-  answer: 0
-  explanation: "The argument `n` is evaluated at the `defer` line, when it is 5."
+- question: "`defer func() { fmt.Println(n) }()` and `n` changes later. Which value of `n` does the closure print?"
+  options: ["The value at the `defer` line", "The value when the deferred call runs", "Always the zero value of `n`", "It doesn't compile: closures can't be deferred"]
+  answer: 1
+  explanation: "A deferred closure has no arguments to evaluate early. It reads `n` when it runs, so it sees the final value."
 - question: "A variable is declared at package level, outside any function. Where can you use it?"
   options: ["Only in `main`", "Only in the function written right after it", "In every function of the package", "Only in the file's first function"]
   answer: 2

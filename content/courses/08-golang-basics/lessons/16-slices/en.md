@@ -17,8 +17,6 @@ In this lesson you will learn:
 
 ## 📖 Explanation
 
-As before, every example is a complete program: put it in `main.go` and run `go run .`.
-
 ### Creating a slice
 
 A slice literal looks like an array literal without the length:
@@ -100,10 +98,10 @@ Every slice taken from the same array shares that array. A function that receive
 :::
 
 ```check
-question: "`a := []int{1, 2, 3, 4}`, `b := a[2:]`, then `b[0] = 0`. What is `a` now?"
-options: ["`[1 2 3 4]`", "`[1 2 0 4]`", "`[0 2 3 4]`"]
+question: "What does a slice expression like `b := a[2:]` create?"
+options: ["A new slice with copies of the items", "A new view of the same backing array", "A pointer to the single item `a[2]`"]
 answer: 1
-explanation: "`b` starts at index 2 of the same backing array, so `b[0]` is `a[2]`."
+explanation: "Slicing copies no items. `b` shares the backing array with `a`, so changing `b[0]` also changes `a[2]`."
 ```
 
 ### Growing with append
@@ -218,8 +216,8 @@ func main() {
 In everyday code you rarely need to tell them apart: check `len(s) == 0`, not `s == nil`. Slices can only be compared with `nil`; `a == b` doesn't compile.
 
 ```check
-question: "`s := make([]int, 2, 5)`. What do `len(s)` and `cap(s)` return?"
-options: ["`2` and `5`", "`5` and `2`", "`0` and `5`"]
+question: "In `make([]int, 2, 5)`, what do the second and third arguments set?"
+options: ["The length, then the capacity", "The capacity, then the length", "The start index, then the end index"]
 answer: 0
 explanation: "The second argument of `make` is the length, the third is the capacity."
 ```
@@ -455,18 +453,18 @@ You'll see an error like this:
 ## ❓ Quiz
 
 ```quiz
-- question: "`a := []int{1, 2, 3, 4, 5}`, `b := a[1:3]`, then `b[0] = 9`. What does `fmt.Println(a)` print?"
-  options: ["`[1 2 3 4 5]`", "`[9 2 3 4 5]`", "`[1 9 3 4 5]`", "`[1 2 9 4 5]`"]
-  answer: 2
-  explanation: "`b` is a view of `a` starting at index 1, so `b[0]` is `a[1]`. Both share one backing array."
-- question: "`a := []int{10, 20, 30, 40}` and `b := a[1:3]`. What are `len(b)` and `cap(b)`?"
-  options: ["`2` and `3`", "`2` and `4`", "`3` and `3`", "`2` and `2`"]
+- question: "When does changing an item of one slice also change an item of another slice?"
+  options: ["Never: each slice owns its items", "Only when both slices have the same length", "Only when both were made with `make`", "When both share the same backing array"]
+  answer: 3
+  explanation: "A slice is a view of a backing array. Slices made from the same array by slicing see the same items, until `append` moves one to a new array."
+- question: "For `b := a[low:high]`, what is the capacity of `b`?"
+  options: ["From `low` to the end of the backing array", "Always `high - low`", "The same as `cap(a)`", "From `high` to the end of the backing array"]
   answer: 0
-  explanation: "`b` shows indexes 1 and 2, so its length is 2. From index 1 to the end of the backing array there are 3 items, so its capacity is 3."
-- question: "`dst := make([]int, 2)` and `src := []int{1, 2, 3}`. What does `copy(dst, src)` return?"
-  options: ["`3`", "`2`", "`0`", "`5`"]
+  explanation: "The length is `high - low`, but the capacity counts every item from `low` to the end of the backing array, so `b` can grow into the hidden items."
+- question: "How many items does `copy(dst, src)` copy?"
+  options: ["`len(src)`, growing `dst` when needed", "The smaller of `len(dst)` and `len(src)`", "`cap(dst)`", "`len(dst) + len(src)`"]
   answer: 1
-  explanation: "`copy` copies as many items as fit in the shorter slice. `dst` has length 2, so it copies 2 items and `dst` stays at length 2."
+  explanation: "`copy` never grows `dst`. It copies as many items as fit in the shorter slice and returns that number."
 - question: "Why should you write `s = append(s, x)` instead of only `append(s, x)`?"
   options: ["`append` changes `s` in place and returns nothing", "Without `=`, the program runs slower", "`append` returns the new slice, which may use a new backing array", "Assigning makes the new item the first one"]
   answer: 2

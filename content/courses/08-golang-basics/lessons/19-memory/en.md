@@ -16,8 +16,6 @@ In this lesson you will learn:
 
 ## 📖 Explanation
 
-As before, every example is a complete program: put it in `main.go` and run `go run .`.
-
 ### What "allocation" means
 
 To **allocate** memory means to reserve a piece of memory for a value. Each time you declare a variable, write a literal like `[]int{1, 2}` or call `append`, Go may allocate memory for the result.

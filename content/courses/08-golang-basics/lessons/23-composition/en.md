@@ -17,8 +17,6 @@ In this lesson you will learn:
 
 ## 📖 Explanation
 
-As before, every example is a complete program: put it in `main.go` and run `go run .`.
-
 ### Embedding promotes methods
 
 In [Structs](structs) you saw that embedding a struct promotes its **fields**. It promotes its **methods** too:

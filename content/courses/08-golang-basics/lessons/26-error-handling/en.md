@@ -17,8 +17,6 @@ In this lesson you will learn:
 
 ## 📖 Explanation
 
-As before, every example is a complete program: put it in `main.go` and run `go run .`.
-
 ### Errors are values
 
 In [Interfaces](interfaces) you saw that `error` is an interface with one method, `Error() string`. Any type with that method is an error. A function that can fail returns an `error` as its **last result**. `nil` means "no error":
@@ -138,7 +136,7 @@ func main() {
 With `%v` instead of `%w`, the message looks the same, but the original error is lost and `errors.Is` returns `false`.
 
 ```check
-question: "`err := fmt.Errorf(\"save: %w\", ErrNotFound)`. Which check is `true`?"
+question: "`err` wraps `ErrNotFound` with `%w`. Which check reports that `ErrNotFound` is inside `err`?"
 options: ["`err == ErrNotFound`", "`errors.Is(err, ErrNotFound)`", "Both", "Neither"]
 answer: 1
 explanation: "`fmt.Errorf` makes a new error, so `==` is `false`. `%w` keeps `ErrNotFound` inside, and `errors.Is` finds it."
@@ -435,10 +433,10 @@ There's no error, but the output shows `error: disk full` twice. In a big progra
   options: ["A zero value and a non-nil error", "`-1` and `nil`", "It should call `fmt.Println` and return `0, nil`", "Any number and `nil`"]
   answer: 0
   explanation: "By convention the error is the last result. On failure, return zero values for the rest and a non-nil error; callers check `err != nil` first."
-- question: "`err := fmt.Errorf(\"load: %w\", ErrNotFound)`. What does `fmt.Println(err == ErrNotFound, errors.Is(err, ErrNotFound))` print?"
-  options: ["`true true`", "`false false`", "`true false`", "`false true`"]
+- question: "What is the difference between `%w` and `%v` when you wrap an error with `fmt.Errorf`?"
+  options: ["`%v` keeps the original error; `%w` copies only its text", "There is none; both keep the original error", "`%w` hides the original message; `%v` shows it", "`%w` keeps the original error in the chain; `%v` copies only its text"]
   answer: 3
-  explanation: "`fmt.Errorf` creates a new error, so `==` is `false`. `%w` keeps `ErrNotFound` in the chain, so `errors.Is` finds it."
+  explanation: "Both produce the same message, but only `%w` keeps the original error, so `errors.Is` and `errors.As` can find it. With `%v` it is lost."
 - question: "You need the `Field` value of a `*ValidationError` that may be wrapped. What do you write?"
   options: ["`errors.Is(err, ValidationError)`", "`var ve *ValidationError; errors.As(err, &ve)`", "`ve := err.Error()`", "`err == &ValidationError{}`"]
   answer: 1

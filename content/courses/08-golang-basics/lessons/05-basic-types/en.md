@@ -18,8 +18,6 @@ In this lesson you will learn:
 
 ## 📖 Explanation
 
-As before, every example is a complete program: put it in `main.go` and run `go run .`.
-
 ### The basic types at a glance
 
 Go has a small set of types built into the language. Pick a group to see its members:
@@ -170,10 +168,10 @@ func main() {
 A `uint8` holds 0 to 255. One more than 255 starts again at `0`, like a car's odometer rolling over.
 
 ```check
-question: "`var level uint8 = 250`, then `level = level + 10`. What does `fmt.Println(level)` print?"
-options: ["`260`", "`4`", "Nothing: the program doesn't compile"]
+question: "What happens when a `uint8` value goes past 255 while the program runs?"
+options: ["The program stops with an overflow error", "It wraps around and counts on from 0, with no warning", "It stays at 255"]
 answer: 1
-explanation: "`260` doesn't fit in a `uint8` (0 to 255), so the value wraps around: 260 − 256 = 4. The calculation happens while the program runs, so the compiler can't catch it."
+explanation: "Go doesn't check for overflow at run time: the value wraps around. The compiler can't catch it, because the calculation happens while the program runs."
 ```
 
 ### Floating-point numbers
@@ -370,10 +368,10 @@ G
 `byte` and `rune` aren't new types: `byte` is another name for `uint8`, and `rune` another name for `int32`. Use `byte` when you mean raw data, and `rune` when you mean a character.
 
 ```check
-question: "What does `len(\"café\")` return?"
-options: ["`4`", "`5`", "`8`"]
+question: "What does `len` count for a string?"
+options: ["Characters", "Bytes", "Runes"]
 answer: 1
-explanation: "`len` counts bytes. `c`, `a` and `f` take 1 byte each, and `é` takes 2, so the result is 5."
+explanation: "A string is stored as UTF-8 bytes, and `len` counts bytes. A letter like `é` takes 2 bytes, so `len` can be bigger than the number of characters."
 ```
 
 ### Converting between types
@@ -409,10 +407,10 @@ Converting a `float64` to an `int` cuts off the fraction. It doesn't round: `4.9
 Why so strict? In languages that convert silently, a price can quietly lose its cents, or a number can turn into text. In Go, every conversion is visible in the code, where you can see it and check it.
 
 ```check
-question: "`x := 7.9`. What does `fmt.Println(int(x))` print?"
-options: ["`8`", "`7`", "`7.9`"]
+question: "What does converting a `float64` variable to `int` do with the fraction?"
+options: ["Rounds it to the nearest whole number", "Cuts it off without rounding", "Nothing: it doesn't compile without `math.Round`"]
 answer: 1
-explanation: "Converting to `int` cuts off the fraction without rounding, so `7.9` becomes `7`."
+explanation: "`int(x)` drops the fraction and never rounds. Use `math.Round` first if you want the nearest whole number."
 ```
 
 #### Numbers and text
@@ -719,14 +717,14 @@ func main() {
   options: ["0 to 255", "−128 to 127", "−256 to 255", "Any whole number"]
   answer: 1
   explanation: "An `int8` has 8 bits and can be negative, so it holds −128 to 127. 0 to 255 is the range of a `uint8`."
-- question: "What does `fmt.Println(7 / 2)` print?"
-  options: ["`3.5`", "`4`", "`3`", "`3.0`"]
+- question: "What happens to the fraction when you divide two integers with `/`?"
+  options: ["The result becomes a `float64` that keeps it", "It is rounded to the nearest whole number", "It is cut off, so the result is an integer", "Nothing: it doesn't compile without a conversion"]
   answer: 2
-  explanation: "Both numbers are integers, so the result is an integer: the fraction is cut off, and `7 / 2` is `3`."
-- question: "`word := \"héllo\"`. What does `len(word)` return?"
-  options: ["`6`, because `len` counts bytes and `é` takes 2", "`5`, because the word has 5 characters", "`5`, because `len` counts runes", "`10`, because each character takes 2 bytes"]
+  explanation: "Dividing two integers gives an integer: the fraction is cut off. Convert to `float64` first if you need it."
+- question: "How do you count the characters, not the bytes, in a string `s`?"
+  options: ["`utf8.RuneCountInString(s)`", "`len(s)`", "`len([]byte(s))`", "`cap(s)`"]
   answer: 0
-  explanation: "Go stores strings as UTF-8, and `len` counts bytes. `é` takes 2 bytes, so the 5 characters take 6 bytes."
+  explanation: "`len` counts bytes, and letters like `é` take more than one. `utf8.RuneCountInString` from `unicode/utf8` counts characters."
 - question: "How do you turn the number `2026` into the text `\"2026\"`?"
   options: ["`string(2026)`", "`text(2026)`", "`int(\"2026\")`", "`strconv.Itoa(2026)`"]
   answer: 3

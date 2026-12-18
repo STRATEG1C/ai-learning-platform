@@ -16,8 +16,6 @@ In this lesson you will learn:
 
 ## 📖 Explanation
 
-As before, every example is a complete program: put it in `main.go` and run `go run .`.
-
 ### A pipe between goroutines
 
 A **channel** is a typed pipe. One goroutine **sends** a value into it, another **receives** the value from it:
@@ -110,10 +108,10 @@ Start with unbuffered channels: they hand a value over and keep two goroutines i
 :::
 
 ```check
-question: "`ch := make(chan int, 1)`. `main` runs `ch <- 1`, then `ch <- 2`, with no other goroutines. What happens?"
-options: ["Both sends work", "The first send blocks", "The second send blocks forever, and the program stops with a deadlock", "The second value replaces the first"]
+question: "What does a send do when the buffer of a buffered channel is full?"
+options: ["It drops the new value", "It panics", "It waits until a receiver makes room", "It replaces the oldest value"]
 answer: 2
-explanation: "The buffer holds one value. The second send waits for room, but nobody will ever receive, so Go reports a deadlock."
+explanation: "A send blocks while the buffer is full. If no goroutine will ever receive, it waits forever and Go reports a deadlock."
 ```
 
 ### Closing a channel
@@ -429,14 +427,14 @@ goroutine 1 [chan receive (nil chan)]:
   options: ["The value is stored and the goroutine goes on", "The program panics", "The goroutine waits until another goroutine receives", "The value is lost"]
   answer: 2
   explanation: "An unbuffered channel has no room to store a value, so the sender waits until a receiver takes it."
-- question: "What does this print? `ch := make(chan int, 2); ch <- 5; fmt.Println(len(ch), cap(ch))`"
-  options: ["`1 2`", "`2 2`", "`1 1`", "`0 2`"]
+- question: "For a buffered channel, what do `len(ch)` and `cap(ch)` report?"
+  options: ["Values waiting in the buffer, and the buffer size", "The buffer size, and values waiting in it", "Values sent so far, and values received so far", "Waiting senders, and waiting receivers"]
   answer: 0
-  explanation: "One value is waiting in the buffer, so `len` is `1`. The capacity given to `make` is `2`."
-- question: "A `chan string` was closed and all its values were received. What does `v, ok := <-ch` give?"
-  options: ["It blocks forever", "It panics", "The last value and `true`", "`\"\"` and `false`"]
+  explanation: "`len` is the number of values waiting in the buffer right now. `cap` is the buffer size given to `make`."
+- question: "What does a receive `v, ok := <-ch` do on a channel that is closed and empty?"
+  options: ["It blocks forever", "It panics", "It gives the last value again and `true`", "It returns at once with the zero value and `false`"]
   answer: 3
-  explanation: "A receive from a closed, empty channel returns at once with the zero value, an empty string, and `ok == false`."
+  explanation: "A receive from a closed, empty channel returns at once with the zero value of the element type and `ok == false`. That's how `ok` tells you the channel is closed."
 - question: "What does the parameter type `in <-chan int` mean?"
   options: ["The function can only send on `in`", "The function can only receive from `in`", "`in` is a buffered channel", "`in` must be closed before the call"]
   answer: 1

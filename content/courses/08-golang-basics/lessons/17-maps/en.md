@@ -17,8 +17,6 @@ In this lesson you will learn:
 
 ## 📖 Explanation
 
-As before, every example is a complete program: put it in `main.go` and run `go run .`.
-
 ### Creating a map
 
 A **map** stores pairs: each **key** points to one **value**. Here the keys are names and the values are scores:
@@ -110,10 +108,10 @@ Zoe has no score
 `score, ok := scores[name]` gives two values: the value (or the zero value), and a `bool` that is `true` only if the key exists. If you only need to know whether the key exists, write `_, ok := scores[name]`.
 
 ```check
-question: "`m := map[string]bool{}`, then `v, ok := m[\"x\"]`. What are `v` and `ok`?"
-options: ["`true` and `true`", "`false` and `false`", "It panics: the key is missing"]
+question: "In `v, ok := m[k]`, what are `v` and `ok` when the key `k` is not in the map?"
+options: ["The last value stored and `false`", "The zero value of the value type and `false`", "It panics: the key is missing"]
 answer: 1
-explanation: "A missing key gives the zero value of the value type, `false` for `bool`, and `ok` is `false` because the key isn't in the map."
+explanation: "Reading a missing key never panics: it gives the zero value of the value type, and `ok` is `false` because the key isn't in the map."
 ```
 
 ### make and the nil map
@@ -482,10 +480,10 @@ Slices can't be compared with `==`, so they can't be keys. Use an array if the l
 ## ❓ Quiz
 
 ```quiz
-- question: "`m := map[string]int{\"a\": 1}`, then `m[\"a\"] = 5` and `m[\"b\"]++`. What does `fmt.Println(m)` print?"
-  options: ["`map[a:1 b:1]`", "`map[a:5 b:1]`", "`map[a:5]`", "It panics: `b` is missing"]
+- question: "`m` is a `map[string]int` without the key `k`. What does `m[k]++` do?"
+  options: ["It panics: the key is missing", "It adds `k` with the value 1", "It does nothing", "It doesn't compile"]
   answer: 1
-  explanation: "Assigning to `a` replaces its value. `b` is missing, so it reads as 0, and `++` stores 1."
+  explanation: "A missing key reads as the zero value 0, and `++` stores 0 + 1. That's why `m[k]++` is the usual way to count things."
 - question: "What happens when you run `var m map[string]int` and then `m[\"x\"] = 1`?"
   options: ["The program panics", "`m` gets one entry", "It doesn't compile", "Nothing: the write is ignored"]
   answer: 0
@@ -498,8 +496,8 @@ Slices can't be compared with `==`, so they can't be keys. Use an array if the l
   options: ["Alphabetical", "The order of the map literal", "It may be different on every run", "The order in which the keys were added"]
   answer: 2
   explanation: "Map iteration order is not specified and Go makes it random. Sort the keys when you need a fixed order."
-- question: "`a := map[string]int{\"x\": 1}`, `b := a`, `b[\"x\"] = 9`. What is `a[\"x\"]`?"
-  options: ["`1`", "`0`", "`9`", "`10`"]
+- question: "What does `b := a` do when `a` is a map?"
+  options: ["It copies all the entries into `b`", "It gives `b` a new empty map", "`a` and `b` become names for the same map", "It doesn't compile: maps can't be assigned"]
   answer: 2
-  explanation: "Assigning a map doesn't copy the entries: `a` and `b` are two names for the same map, so the change is visible through `a`."
+  explanation: "Assigning a map doesn't copy the entries: `a` and `b` share one map, so a change through `b` is visible through `a`. To copy, make a new map and copy the entries."
 ```

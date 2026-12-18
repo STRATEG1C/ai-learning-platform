@@ -16,8 +16,6 @@ In this lesson you will learn:
 
 ## 📖 Explanation
 
-As before, every example is a complete program: put it in `main.go` and run `go run .`.
-
 ### if
 
 `if` runs a block of code only when its **condition** is `true`:
@@ -77,10 +75,10 @@ Go checks the conditions from top to bottom and runs **only the first** block wh
 Order matters: if `score >= 50` came first, a score of 95 would print "passed", never "excellent". Put the strictest condition first.
 
 ```check
-question: "`temp := 25`. With `if temp > 30 {...} else if temp > 20 {...} else if temp > 10 {...}`, which block runs?"
-options: ["The `temp > 20` block", "The `temp > 20` and `temp > 10` blocks", "The `temp > 10` block"]
+question: "In an `if` / `else if` chain, which block runs when more than one condition is true?"
+options: ["Only the first true one, from the top", "Every true one, from the top", "Only the last true one"]
 answer: 0
-explanation: "Go runs only the first block whose condition is true. `25 > 30` is false, `25 > 20` is true, so that block runs and the rest is skipped."
+explanation: "Go checks the conditions from top to bottom and runs only the first block whose condition is true. The rest is skipped, so put the strictest condition first."
 ```
 
 ### A short statement before the condition
@@ -411,18 +409,18 @@ Go adds a semicolon after the `}` at the end of a line, so the `if` ends there. 
 ## ❓ Quiz
 
 ```quiz
-- question: "`x := 7`. What does `if x > 10 { fmt.Println(\"big\") } else if x > 5 { fmt.Println(\"medium\") } else { fmt.Println(\"small\") }` print?"
-  options: ["`big`", "`medium`", "`small`", "`medium` and `small`"]
-  answer: 1
-  explanation: "`7 > 10` is false, `7 > 5` is true, so `medium` is printed and the `else` is skipped."
+- question: "Why must `else` stay on the same line as the `}` before it?"
+  options: ["Go adds a semicolon after a `}` at the end of a line, so the `if` would end there", "It's only a style rule that `gofmt` fixes for you", "Because `else` can only follow a one-line `if`", "Because Go reads `else` on a new line as a new `if`"]
+  answer: 0
+  explanation: "Go inserts a semicolon after a `}` at the end of a line, which ends the `if`. A lone `else` on the next line is then a syntax error."
 - question: "Where can you use `n` after `if n, err := strconv.Atoi(s); err != nil { ... } else { ... }`?"
   options: ["Everywhere in the function", "Only in the lines after the `if`", "Only inside the `if` and `else` blocks", "Only inside the `else` block"]
   answer: 2
   explanation: "A variable declared in the short statement of an `if` exists in the `if` and all its `else` blocks, and nowhere else."
-- question: "`day := \"Sun\"`. With `switch day { case \"Sat\", \"Sun\": fmt.Println(\"weekend\"); default: fmt.Println(\"workday\") }`, what is printed?"
-  options: ["`weekend`", "`workday`", "`weekend` and `workday`"]
-  answer: 0
-  explanation: "`\"Sun\"` is one of the values of the first case, so `weekend` is printed. The switch then ends; `default` doesn't run."
+- question: "How do you make one `case` match both `\"Sat\"` and `\"Sun\"`?"
+  options: ["`case \"Sat\" || \"Sun\":`", "`case \"Sat\", \"Sun\":`", "`case [\"Sat\", \"Sun\"]:`"]
+  answer: 1
+  explanation: "List the values separated by commas. `||` works only on `bool` values, so `\"Sat\" || \"Sun\"` doesn't compile."
 - question: "What does `fallthrough` do at the end of a case?"
   options: ["It stops the switch", "It checks the next case's condition, and runs it if it matches", "It jumps back to the first case", "It runs the next case's block without checking its condition"]
   answer: 3

@@ -17,8 +17,6 @@ In this lesson you will learn:
 
 ## 📖 Explanation
 
-As before, every example is a complete program: put it in `main.go` and run `go run .`.
-
 ### Concurrency and parallelism
 
 Think of a kitchen. One cook makes soup and pasta. While the soup boils, the cook chops vegetables for the pasta, then goes back to stir the soup. Both dishes are "in progress" at the same time, but only one thing happens at any moment. That's **concurrency**: dealing with many tasks by switching between them.

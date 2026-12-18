@@ -16,8 +16,6 @@ In this lesson you will learn:
 
 ## 📖 Explanation
 
-As before, every example is a complete program: put it in `main.go` and run `go run .`.
-
 ### Stopping goroutines with a context
 
 In [Goroutines](goroutines) you saw that you can't kill a goroutine from outside: it has to stop by itself. So you need a way to tell it "please stop now". In Go, a **context** carries that message. It's a value of type `context.Context` from the `context` package:
@@ -82,7 +80,7 @@ defer cancel()
 A context made from `ctx`, like `context.WithTimeout(ctx, ...)`, is also cancelled when `ctx` is, so one `cancel()` in `main` can stop all the work below it. You'll see a full timeout program in "Putting it together".
 
 ```check
-question: "You create `ctx, cancel := context.WithTimeout(context.Background(), time.Second)` and call `ctx.Err()` at once. What does it return?"
+question: "What does `ctx.Err()` return while a context is still active, before `cancel()` and before its timeout?"
 options: ["`context.DeadlineExceeded`", "`nil`", "`context.Canceled`", "It blocks for one second"]
 answer: 1
 explanation: "`ctx.Err()` is `nil` while the context is active. It changes only after `cancel()` or when the time is over, and it never blocks."
@@ -427,10 +425,10 @@ goroutine 1 [sync.WaitGroup.Wait]:
 ## ❓ Quiz
 
 ```quiz
-- question: "A goroutine runs `<-ctx.Done()` and then prints `ctx.Err()`. The context was created with `context.WithCancel`, and `main` called `cancel()`. What is printed?"
-  options: ["`<nil>`", "`context deadline exceeded`", "`context canceled`", "Nothing, the goroutine blocks forever"]
+- question: "What does `cancel()` do to a context made with `context.WithCancel`?"
+  options: ["Nothing until the goroutines finish", "It sets `ctx.Err()` to `context.DeadlineExceeded`", "It closes `ctx.Done()`, and `ctx.Err()` becomes `context.Canceled`", "It stops every goroutine that uses the context"]
   answer: 2
-  explanation: "`cancel()` closes the `Done` channel, so the receive returns at once, and `ctx.Err()` is `context.Canceled`, which prints as `context canceled`."
+  explanation: "`cancel()` closes the `Done` channel, so every receive from it returns at once, and `ctx.Err()` becomes `context.Canceled`. Goroutines must check `Done` and stop themselves."
 - question: "Why do you write `defer cancel()` right after `context.WithTimeout`?"
   options: ["It frees the context's timer and resources on every path out of the function", "Without it the timeout never fires", "It makes the context wait for its goroutines", "It restarts the timer"]
   answer: 0

@@ -17,8 +17,6 @@ In this lesson you will learn:
 
 ## 📖 Explanation
 
-As before, every example is a complete program: put it in `main.go` and run `go run .`.
-
 ### Defining a struct
 
 ```go
@@ -80,10 +78,10 @@ func main() {
 You can also write a literal **without field names**, giving every value in order: `Learner{"Bo", "bo@example.com", 1}`. Then you must list all fields, in the exact order of the type. If someone adds a field or swaps two fields later, the code breaks, or worse, quietly puts a value in the wrong field. Use field names; they are clearer and survive changes.
 
 ```check
-question: "`type Point struct { X, Y int }`. What does `fmt.Printf(\"%+v\", Point{Y: 5})` print?"
-options: ["`{X:5 Y:0}`", "`{Y:5}`", "`{X:0 Y:5}`"]
+question: "What happens to a field you leave out of a struct literal with field names, like `Point{Y: 5}`?"
+options: ["It doesn't compile: every field must be set", "It has no value until you assign one", "It gets the zero value of its type"]
 answer: 2
-explanation: "`X` is missing from the literal, so it gets its zero value, 0. `%+v` prints every field with its name, in the order of the type."
+explanation: "In a literal with field names you may leave fields out. Every missing field gets its zero value, like 0 for `int`."
 ```
 
 ### Copies, comparison and pointers
@@ -467,10 +465,10 @@ There's no error, but the output is `{}`. `encoding/json` can't see unexported f
 ## ❓ Quiz
 
 ```quiz
-- question: "`a := Learner{Level: 1}`, `b := a`, `b.Level = 9`. What is `a.Level`?"
-  options: ["`9`", "`1`", "`0`", "It doesn't compile"]
+- question: "What does `b := a` do when `a` is a struct?"
+  options: ["`b` refers to the same struct as `a`", "It copies all the fields into `b`", "It copies only the exported fields", "It doesn't compile without `&`"]
   answer: 1
-  explanation: "`b := a` copies the whole struct. Changing `b` doesn't affect `a`, so `a.Level` is still 1."
+  explanation: "Assigning a struct copies the whole value. Changing `b` later doesn't affect `a`."
 - question: "`p := &Learner{Name: \"Ana\"}`. How do you read the name?"
   options: ["`p.Name`", "`p->Name`", "`*p.Name`", "`&p.Name`"]
   answer: 0
@@ -483,8 +481,8 @@ There's no error, but the output is `{}`. `encoding/json` can't see unexported f
   options: ["Only `m.Contact.Email`", "Only `m.Email`", "`m.Contact().Email`", "Both `m.Email` and `m.Contact.Email`"]
   answer: 3
   explanation: "The fields of the embedded `Contact` are promoted, so `m.Email` and `m.Contact.Email` are the same field."
-- question: "The field `Email` has the tag `json:\"email,omitempty\"` and its value is `\"\"`. What does `json.Marshal` do with it?"
-  options: ["Writes `\"email\":\"\"`", "Leaves the `email` key out", "Writes `\"Email\":null`", "Returns an error"]
+- question: "What does `omitempty` in the tag `json:\"email,omitempty\"` tell `json.Marshal`?"
+  options: ["Write the field as `null` when it is empty", "Leave the field out when it has its zero value", "Return an error when the field is empty", "Use the name `email` only when it isn't empty"]
   answer: 1
-  explanation: "`omitempty` skips a field when it has its zero value, and the zero value of a string is `\"\"`."
+  explanation: "`omitempty` skips a field that has its zero value, such as `\"\"` for a string, so the key doesn't appear in the JSON."
 ```

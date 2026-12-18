@@ -17,8 +17,6 @@ In this lesson you will learn:
 
 ## 📖 Explanation
 
-As before, every example is a complete program: put it in `main.go` and run `go run .`.
-
 ### Counting with for
 
 The classic `for` loop has three parts, separated by `;`:
@@ -183,10 +181,10 @@ func main() {
 Spaces are skipped with `continue`, and the first `.` stops the loop with `break`, so only `Go is fun` is counted: 7 letters.
 
 ```check
-question: "`for i := range 5 { if i == 3 { continue }; fmt.Print(i) }`. What is printed?"
-options: ["`012`", "`0124`", "`01234`"]
+question: "What does `continue` do inside a loop?"
+options: ["It ends the whole loop", "It skips the rest of this round and starts the next one", "It starts the loop again from the first round"]
 answer: 1
-explanation: "`continue` skips only the round where `i` is 3. The loop goes on with 4, so it prints `0124`."
+explanation: "`continue` ends only the current round. The loop goes on with its next round, so the rounds after it still run."
 ```
 
 ### Labels for nested loops
@@ -448,14 +446,14 @@ Like unused variables, unused labels aren't allowed. Remove the label, or use it
 ## ❓ Quiz
 
 ```quiz
-- question: "How many times does `for i := 2; i < 8; i += 2 { ... }` run its body?"
-  options: ["`4`", "`3`", "`6`", "`8`"]
+- question: "In `for init; condition; post { ... }`, when is the condition checked?"
+  options: ["Only once, before the first round", "Before every round, including the first", "After every round, before `post` runs", "Only from the second round on"]
   answer: 1
-  explanation: "`i` takes the values 2, 4 and 6. At 8, the condition `i < 8` is false, so the body runs 3 times."
-- question: "What does `for i := range 4 { fmt.Print(i) }` print?"
-  options: ["`1234`", "`0123`", "`01234`", "`4`"]
-  answer: 1
-  explanation: "`range 4` counts from 0 up to 3, so it prints `0123`."
+  explanation: "The condition is checked before each round, also the first. If it is false at the start, the body never runs."
+- question: "Which values does `i` take in `for i := range n`, where `n` is an `int`?"
+  options: ["From 1 up to `n`", "From 0 up to `n`", "From 0 up to `n-1`", "From `n-1` down to 0"]
+  answer: 2
+  explanation: "`range` over a number starts at 0 and stops before `n`, so the body runs `n` times."
 - question: "What is the difference between `break` and `continue`?"
   options: ["`break` ends the whole loop; `continue` skips to the next round", "`break` skips to the next round; `continue` ends the loop", "Both end the loop, but `continue` runs the rest of the round first", "`continue` is only allowed in `for range` loops"]
   answer: 0

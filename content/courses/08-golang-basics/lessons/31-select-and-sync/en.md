@@ -16,8 +16,6 @@ In this lesson you will learn:
 
 ## 📖 Explanation
 
-As before, every example is a complete program: put it in `main.go` and run `go run .`.
-
 ### Waiting on several channels with select
 
 A receive `<-ch` waits for one channel. `select` waits for **several** channel operations and runs the first one that can go ahead. It looks like `switch`, but every `case` is a send or a receive.

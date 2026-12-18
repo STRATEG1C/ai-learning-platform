@@ -17,8 +17,6 @@ In this lesson you will learn:
 
 ## 📖 Explanation
 
-As before, every example is a complete program: put it in `main.go` and run `go run .`.
-
 ### An interface is a set of methods
 
 
@@ -205,8 +203,8 @@ The same variable `s` holds a `Rect` first and a `Square` later. Its own type is
 The zero value of an interface is `nil`: no type and no value. Calling a method on a nil interface has nothing to call, so `s.Area()` on the empty `s` above would stop the program with a panic. You'll see it in Common mistakes. If an interface may be empty, check `s != nil` first.
 
 ```check
-question: "`var s Shape = Circle{Radius: 2}`. What does `fmt.Printf(\"%T\", s)` print?"
-options: ["`main.Shape`", "`main.Circle`", "`interface`", "`<nil>`"]
+question: "What does the `%T` verb show for an interface variable that holds a value?"
+options: ["The interface type, like `main.Shape`", "The concrete type stored in it", "Always the word `interface`", "The list of its methods"]
 answer: 1
 explanation: "`%T` shows the dynamic type, the concrete type stored in the interface, not the interface type itself."
 ```
@@ -429,19 +427,19 @@ The `notifier` field was never set, so it holds a nil interface. Set it when you
   options: ["With the `implements` keyword", "By embedding the interface in the struct", "It doesn't: having the methods is enough", "By registering it with `fmt`"]
   answer: 2
   explanation: "Go uses implicit implementation. If a type has all the methods of the interface with the right signatures, it satisfies it."
-- question: "`type Temp float64` has `func (t Temp) String() string { return \"warm\" }`. What does `fmt.Println(Temp(30))` print?"
-  options: ["`warm`", "`30`", "`Temp(30)`", "`{30}`"]
+- question: "A type has the method `String() string`. What does `fmt.Println` do with a value of this type?"
+  options: ["Calls `String()` and prints its result", "Ignores the method and prints the raw value", "Prints the raw value and then the `String()` result", "Calls `String()` only with `Printf` and `%s`"]
   answer: 0
-  explanation: "`Temp` satisfies `fmt.Stringer`, so `fmt.Println` calls `String()` and prints its result."
+  explanation: "The type satisfies `fmt.Stringer`, and the `fmt` functions call `String()` for such values and print what it returns."
 - question: "`Clicks` has only the method `func (c *Clicks) Add()`, and `type Adder interface { Add() }`. Which line compiles?"
   options: ["`var a Adder = Clicks{}`", "`var a Adder = &Clicks{}`", "Both lines", "Neither line"]
   answer: 1
   explanation: "A method with a pointer receiver belongs only to `*Clicks`, so only a pointer satisfies `Adder`."
-- question: "`var s Shape; s = Rect{Width: 1, Height: 2}`. What does `fmt.Printf(\"%T\", s)` print?"
-  options: ["`Shape`", "`main.Shape`", "`<nil>`", "`main.Rect`"]
+- question: "What does an interface value hold?"
+  options: ["Only a pointer to the value", "A list of the methods it requires", "A copy of the interface's method code", "A dynamic type and a dynamic value"]
   answer: 3
-  explanation: "`%T` prints the dynamic type, the concrete type currently stored in the interface."
-- question: "What happens when you run `var s Shape; fmt.Println(s.Area())`?"
+  explanation: "An interface value holds the concrete type stored in it and the value of that type. A nil interface holds neither."
+- question: "What happens when you call a method on a nil interface, like `s.Area()` after `var s Shape`?"
   options: ["It prints `0`", "The program panics", "It doesn't compile", "It prints `<nil>`"]
   answer: 1
   explanation: "`s` is a nil interface: it holds no type and no value, so there is no `Area` method to call, and the program panics at run time."

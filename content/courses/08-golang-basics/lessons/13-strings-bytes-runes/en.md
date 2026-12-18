@@ -17,8 +17,6 @@ In this lesson you will learn:
 
 ## 📖 Explanation
 
-As before, every example is a complete program: put it in `main.go` and run `go run .`.
-
 ### Code points and Unicode escapes
 
 **Unicode** is a big table that gives every character in the world a number, its **code point**. `A` is 65, `é` is 233, and 🚀 is 128640. A rune holds one code point; UTF-8 is only the way those numbers are stored as bytes.
@@ -118,10 +116,10 @@ llo
 Slicing is safe when you know the positions are at character borders: positions from `strings.Index` (below), from `range`, or text you know is plain ASCII. To take "the first 3 characters" of any text, convert it to runes first (see the last section).
 
 ```check
-question: "What does `\"añejo\"[0:2]` give?"
-options: ["`\"añ\"`", "`\"a\"` plus half of `ñ`", "`\"ñe\"`"]
+question: "What do the positions in a string slice `s[i:j]` count?"
+options: ["Characters", "Bytes", "Characters for ASCII, bytes for other text"]
 answer: 1
-explanation: "Slicing uses byte positions. `a` is byte 0, and `ñ` takes bytes 1 and 2, so `[0:2]` cuts `ñ` in half."
+explanation: "Slicing always uses byte positions. A character like `ñ` takes 2 bytes, so a slice can cut it in half."
 ```
 
 ### Strings can't be changed
@@ -190,10 +188,10 @@ func main() {
 There are many more functions, such as `Count`, `Fields` and `Split`; see `go doc strings` or pkg.go.dev.
 
 ```check
-question: "`s := \"hello\"`, then `strings.ToUpper(s)`, then `fmt.Println(s)`. What is printed?"
-options: ["`HELLO`", "`hello`", "A compile error"]
+question: "What does `strings.ToUpper(s)` do with `s`?"
+options: ["It changes `s` in place", "It returns a new string and leaves `s` as it was", "It changes `s` and also returns it"]
 answer: 1
-explanation: "`ToUpper` returns a new string and doesn't change `s`. You'd need `s = strings.ToUpper(s)`."
+explanation: "Strings are immutable, so `strings` functions return new strings. To keep the result, write `s = strings.ToUpper(s)`."
 ```
 
 ### Converting to bytes and runes
@@ -444,24 +442,24 @@ There's no error, but it prints `hÃ©llo`. Each byte of `é` is printed as if i
 ## ❓ Quiz
 
 ```quiz
-- question: "What does `\"héllo\"[1:3]` give?"
-  options: ["`\"él\"`", "`\"é\"`", "`\"ll\"`", "Half of `é`"]
+- question: "What does indexing a string, `s[i]`, give you?"
+  options: ["The character at position `i`, as a `rune`", "The byte at byte position `i`, as a `byte`", "A one-character string", "The `i`-th word of `s`"]
   answer: 1
-  explanation: "Slicing uses byte positions. `é` takes bytes 1 and 2, so `[1:3]` gives exactly `\"é\"`."
+  explanation: "Indexing a string works with bytes. For a character that takes several bytes, `s[i]` gives only one of them."
 - question: "What happens with `s := \"go\"` followed by `s[0] = 'G'`?"
   options: ["`s` becomes `\"Go\"`", "The program panics when it runs", "Nothing: the line is ignored", "The program doesn't compile"]
   answer: 3
   explanation: "Strings are immutable, so assigning to one byte is a compile error. Build a new string instead: `s = \"G\" + s[1:]`."
-- question: "What does `len([]rune(\"añejo\"))` return?"
-  options: ["`5`", "`6`", "`4`", "`10`"]
+- question: "How do you count the characters, not the bytes, of a string `s`?"
+  options: ["`len([]rune(s))`", "`len(s)`", "`len([]byte(s))`", "`len(s) / 2`"]
   answer: 0
-  explanation: "`[]rune` has one element per character, and `añejo` has 5 characters. `len(\"añejo\")` would be 6, because `ñ` takes 2 bytes."
+  explanation: "`[]rune(s)` has one element per character. `len(s)` and `len([]byte(s))` count bytes, and a character like `ñ` takes 2 bytes."
 - question: "Which check is `true` for the rune `'Ж'`?"
   options: ["`r >= 'A' && r <= 'Z'`", "`unicode.IsDigit(r)`", "`unicode.IsLetter(r)`", "`unicode.IsLower(r)`"]
   answer: 2
   explanation: "`Ж` is an upper case Cyrillic letter. `unicode.IsLetter` knows every alphabet; the range `'A'` to `'Z'` covers only English letters."
-- question: "What does `strings.Index(\"café au lait\", \"au\")` return?"
-  options: ["`5`", "`6`", "`-1`", "`true`"]
+- question: "What does `strings.Index(s, sub)` return?"
+  options: ["The character position of `sub`, or `-1`", "The byte position of `sub`, or `-1` if it isn't there", "`true` if `s` contains `sub`", "The number of times `sub` appears"]
   answer: 1
-  explanation: "`Index` returns a byte position. `c`, `a`, `f` take 1 byte each, `é` takes 2, and the space 1, so `au` starts at byte 6."
+  explanation: "`Index` returns a byte position, so you can use it for slicing. When `sub` isn't found, it returns `-1`."
 ```

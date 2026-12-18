@@ -17,8 +17,6 @@ In this lesson you will learn:
 
 ## 📖 Explanation
 
-As before, every example is a complete program: put it in `main.go` and run `go run .`.
-
 ### The problem: one function per type
 
 ```go
@@ -182,10 +180,10 @@ func main() {
 `Pop` must return something when the stack is empty, but it doesn't know what `T` is. `var zero T` gives the **zero value** of whatever `T` is: `""` for strings, `0` for ints, `nil` for pointers. Together with `ok`, the caller can tell "empty" from a real value.
 
 ```check
-question: "`var s Stack[bool]` is empty. What does `fmt.Println(s.Pop())` print?"
-options: ["`<nil> false`", "`false false`", "`true false`"]
+question: "Why does the generic `Pop` return `ok` next to the item?"
+options: ["Methods of generic types must return two values", "The zero value of `T` alone can't tell \"empty\" from a real item", "`ok` converts the item to `T`"]
 answer: 1
-explanation: "The zero value of `bool` is `false`, so `Pop` returns `false` for the item and `false` for `ok`."
+explanation: "On an empty stack `Pop` returns the zero value of `T`, which could also be a real item, like `0` or `false`. `ok` tells the two cases apart."
 ```
 
 ### Generics in the standard library
@@ -431,10 +429,10 @@ The receiver must name the type parameter too: `func (s *Stack[T]) Push(v T)`.
   options: ["It converts the arguments to one type", "It lists which types `T` may be, and so which operators you can use", "It makes the function run faster", "It sorts the arguments"]
   answer: 1
   explanation: "A constraint limits the allowed types. Because every `cmp.Ordered` type supports `<` and `>`, the function body may use them."
-- question: "`func Map[T, U any](s []T, f func(T) U) []U`. In `Map([]int{1, 2}, strconv.Itoa)`, what are `T` and `U`?"
-  options: ["`T` is `int`, `U` is `string`", "Both are `any`", "`T` is `string`, `U` is `int`", "Both are `int`"]
+- question: "You call a generic function without square brackets, like `Max(3, 7)`. How does Go choose `T`?"
+  options: ["It infers `T` from the types of the arguments", "It uses `any` for `T`", "It picks `T` at run time from the values", "It doesn't: the call doesn't compile"]
   answer: 0
-  explanation: "Go infers the types from the arguments: the slice is `[]int`, and `strconv.Itoa` is a `func(int) string`."
+  explanation: "This is type inference: the compiler works out `T` from the argument types. You give it yourself, like `Max[float64]`, only when Go can't infer it or you want a function value."
 - question: "Which line creates a normal function value from `func Max[T cmp.Ordered](a, b T) T`?"
   options: ["`f := Max`", "`f := Max(int)`", "`f := Max[T]`", "`f := Max[int]`"]
   answer: 3

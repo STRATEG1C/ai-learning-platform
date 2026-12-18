@@ -16,8 +16,6 @@ In this lesson you will learn:
 
 ## 📖 Explanation
 
-As before, every example is a complete program: put it in `main.go` and run `go run .`.
-
 ### Your first method
 
 ```go
@@ -160,10 +158,10 @@ Go can take the address only of something that has one, like a variable, a struc
 Which receiver should you pick? Use a pointer receiver when the method changes the value, or when the struct is big and copying it would be wasteful. And a simple rule of thumb: **if one method of a type needs a pointer receiver, give all methods of that type pointer receivers.** That's why `Show` above takes `*Counter`, even though it only reads. Mixed receivers work, but they are confusing, and you'll see in [Interfaces](interfaces) that they also matter for interfaces.
 
 ```check
-question: "`func (c Counter) Reset() { c.N = 0 }`. After `c := Counter{N: 4}` and `c.Reset()`, what is `c.N`?"
-options: ["`0`", "`4`", "It doesn't compile"]
+question: "A method with a value receiver, `func (c Counter) Reset()`, sets `c.N = 0`. What happens to the caller's `Counter`?"
+options: ["Its `N` becomes 0", "Nothing: the method changed a copy", "It doesn't compile: value receivers are read-only"]
 answer: 1
-explanation: "`Reset` has a value receiver, so it sets `N` on a copy. The original keeps 4. Use `(c *Counter)` to change it."
+explanation: "A value receiver gets a copy of the value, so changes are lost when the method returns. Use a pointer receiver, `(c *Counter)`, to change the original."
 ```
 
 ### Method values and method expressions

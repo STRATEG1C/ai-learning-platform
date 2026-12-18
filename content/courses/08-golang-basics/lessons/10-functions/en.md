@@ -16,8 +16,6 @@ In this lesson you will learn:
 
 ## 📖 Explanation
 
-As before, every example is a complete program: put it in `main.go` and run `go run .`.
-
 ### Declaring and calling a function
 
 ```go
@@ -396,22 +394,22 @@ You must receive every result. Use `_` for the one you don't need: `low, _ := mi
 ## ❓ Quiz
 
 ```quiz
-- question: "`func f(x int) { x = 100 }`. `n := 5`, then `f(n)`. What is `n`?"
-  options: ["`100`", "`5`", "`0`", "It doesn't compile"]
+- question: "You pass an `int` variable to a function, and the function assigns a new value to its parameter. What happens to your variable?"
+  options: ["It gets the new value too", "It stays the same: the parameter is a copy", "It doesn't compile: parameters are read-only", "It gets the new value when the function returns"]
   answer: 1
-  explanation: "`x` gets a copy of `n`. Changing the copy doesn't change `n`, so it stays 5."
+  explanation: "Go passes arguments by value: the parameter is a copy of your variable. Changing the copy doesn't change the original."
 - question: "Which is a correct way to call `func greet(greeting string, names ...string)`?"
   options: ["`greet(5, \"Ana\")`", "`greet()`", "`greet(\"Hi\", 1, 2)`", "`greet(\"Hi\", \"Ana\", \"Bo\")`"]
   answer: 3
   explanation: "The first argument is the greeting string; after it, any number of strings, including none. `greet()` lacks the greeting, and `5`, `1` and `2` aren't strings."
-- question: "`func split(t int) (half, rest int) { half = t / 2; rest = t % 2; return }`. What does `split(7)` return?"
-  options: ["`3 1`", "`0 0`", "`3.5 0`", "It doesn't compile: `return` has no values"]
+- question: "In a function with named results, what does a bare `return` give back?"
+  options: ["The current values of the named results", "Zero values, whatever the body assigned", "Nothing: the caller gets no values", "It doesn't compile: `return` needs values"]
   answer: 0
-  explanation: "A bare `return` returns the named results as they are: `half` is 3 and `rest` is 1."
-- question: "`func sum(nums ...int) int`. What does `sum()` return, if the body adds up all numbers starting from 0?"
-  options: ["It doesn't compile: an argument is needed", "`0`", "`1`", "It stops with a panic"]
+  explanation: "Named results are variables of the function. A bare `return` hands back their current values; any result never assigned keeps its zero value."
+- question: "Can you call `func sum(nums ...int) int` with no arguments, as `sum()`?"
+  options: ["No, a variadic parameter needs at least one argument", "Yes, and `nums` simply has no items", "Yes, and `nums` holds one `0`", "Only if you write `sum(nil)`"]
   answer: 1
-  explanation: "A variadic parameter accepts zero arguments too. The list is empty, so the loop does nothing and the total stays 0."
+  explanation: "A variadic parameter accepts any number of arguments, including none. With none, `nums` has no items: `len(nums)` is `0`."
 - question: "Why does `low := minMax(8, 3)` not compile when `minMax` returns two values?"
   options: ["Because `:=` can't be used with functions", "Because the arguments are in the wrong order", "Because every result must be received; use `low, _ :=`", "Because `minMax` needs named results"]
   answer: 2

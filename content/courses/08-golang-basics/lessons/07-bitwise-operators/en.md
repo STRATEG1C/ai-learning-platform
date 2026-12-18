@@ -17,8 +17,6 @@ In this lesson you will learn:
 
 ## 📖 Explanation
 
-As before, every example is a complete program: put it in `main.go` and run `go run .`.
-
 ### Numbers as bits
 
 In binary, each position is worth twice as much as the one to its right: 1, 2, 4, 8, 16, and so on. The number 13 is `1101`: one 8, one 4, no 2, and one 1.
@@ -365,8 +363,8 @@ There's no error, but the settings share bits: `Read` is `0`, so it can never be
   options: ["`perms ^= Write`", "`perms &= Write`", "`perms &^= Write`", "`perms -= Write`"]
   answer: 2
   explanation: "`&^=` clears the `Write` bit and nothing else. `^=` flips it, so it turns `Write` back on if it was off; `&=` clears every other setting; `-=` breaks the number if `Write` was already off."
-- question: "`var x int8 = 127`, then `x++`. What happens?"
-  options: ["The program stops with an overflow error", "`x` wraps around to −128, with no warning", "`x` stays at its maximum, 127", "`x` silently becomes an `int16` that holds 128"]
+- question: "What does Go do when a signed integer like an `int8` goes past its maximum at run time?"
+  options: ["The program stops with an overflow error", "It wraps around to the most negative value, with no warning", "It stays at its maximum", "It silently becomes a bigger type, like `int16`"]
   answer: 1
   explanation: "Go doesn't check for overflow at run time. The extra bit lands in the leftmost bit, which counts as negative in an `int8`. Use a bigger type when a value can reach the limit."
 ```

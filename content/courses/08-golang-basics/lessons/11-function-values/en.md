@@ -17,8 +17,6 @@ In this lesson you will learn:
 
 ## 📖 Explanation
 
-As before, every example is a complete program: put it in `main.go` and run `go run .`.
-
 ### A function in a variable
 
 Write a function's name without `()`, and you get the function itself instead of calling it:
@@ -387,24 +385,24 @@ The zero value of a function variable is `nil`: no function at all. Assign a fun
 ## ❓ Quiz
 
 ```quiz
-- question: "`f := strings.ToUpper`. What does `fmt.Printf(\"%T\", f)` print?"
-  options: ["`func(string) string`", "`strings.ToUpper`", "`string`", "`func`"]
+- question: "What is the type of a function value, such as `f := strings.ToUpper`?"
+  options: ["A `func` type made of its parameter and result types", "`string`, the type of its result", "`func`, the same type for every function", "It has no type; only its calls have one"]
   answer: 0
-  explanation: "`f` holds the function itself. Its type lists the parameter and result types: one `string` in, one `string` out."
-- question: "What does `fmt.Println(func(n int) int { return n * n }(4))` print?"
-  options: ["`4`", "`8`", "`16`", "It doesn't compile"]
-  answer: 2
-  explanation: "The anonymous function is called right away with `4`, and returns `4 * 4`."
-- question: "`next := counter()` and `other := counter()`, where `counter` returns a closure that counts from 1. What does `fmt.Println(next(), next(), other())` print?"
-  options: ["`1 2 3`", "`1 1 1`", "`1 2 2`", "`1 2 1`"]
+  explanation: "A function value's type lists what goes in and what comes out. `strings.ToUpper` has the type `func(string) string`."
+- question: "What do the `(4)` after `func(n int) int { return n * n }(4)` do?"
+  options: ["They set the function's result type", "They call the anonymous function right away with `4`", "They make 4 copies of the function", "They don't compile: a function literal can't be called"]
+  answer: 1
+  explanation: "A function literal is a value, and `(...)` after it calls it at once, like any other function."
+- question: "`next := counter()` and `other := counter()`, where `counter` returns a closure that counts. Do `next` and `other` share one count?"
+  options: ["Yes, there is one count for the whole program", "Yes, but each closure reads a copy of it", "No, a closure can't change variables around it", "No, each call to `counter` creates its own count"]
   answer: 3
-  explanation: "Each call to `counter` creates its own `count`. `next` counts 1, 2, and `other` starts again at 1."
+  explanation: "The count is a local variable of `counter`, so every call creates a new one. Each closure keeps its own count alive."
 - question: "What is a callback?"
   options: ["A function that calls itself", "A function passed to another function, which calls it when needed", "A function that returns two values", "A function without parameters"]
   answer: 1
   explanation: "You hand the function to another function, which calls it back, for example once for every item."
-- question: "`func multiplier(k int) func(int) int { return func(n int) int { return n * k } }`. What is `multiplier(4)(5)`?"
-  options: ["`9`", "`45`", "`20`", "It doesn't compile"]
+- question: "`func multiplier(k int) func(int) int { return func(n int) int { return n * k } }`. Why can the returned function still use `k` after `multiplier` returns?"
+  options: ["Because Go runs `multiplier` again on every call", "Because `k` becomes a package-level variable", "Because the returned closure keeps `k` alive", "It can't: using `k` there doesn't compile"]
   answer: 2
-  explanation: "`multiplier(4)` returns a function that multiplies by 4. Calling it with `5` gives 20."
+  explanation: "A function that uses variables from around it is a closure. It keeps those variables alive as long as the closure exists."
 ```

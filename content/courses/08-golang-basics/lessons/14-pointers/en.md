@@ -17,8 +17,6 @@ In this lesson you will learn:
 
 ## 📖 Explanation
 
-As before, every example is a complete program: put it in `main.go` and run `go run .`.
-
 ### Addresses and the `&` operator
 
 Every variable is stored somewhere in the computer's memory. The place where it's stored is its **address**, a number that points to it. The `&` operator gives you the address of a variable:
@@ -86,10 +84,10 @@ Go has no **pointer arithmetic**: you can't write `p + 1` to move to the next pl
 :::
 
 ```check
-question: "`x := 3`, `p := &x`, `*p = 7`. What is `x` now?"
-options: ["`3`", "`7`", "An address", "It doesn't compile"]
+question: "`p := &x`. What does `*p = 7` do?"
+options: ["It makes `p` point to the number 7", "It writes 7 into `x`, the variable `p` points to", "It stores the address 7 in `p`", "It doesn't compile"]
 answer: 1
-explanation: "`p` points to `x`, so `*p = 7` writes 7 into `x` itself."
+explanation: "`*p` is the variable that `p` points to. Assigning to `*p` changes `x` itself; `p` still holds the same address."
 ```
 
 ### The nil pointer
@@ -240,10 +238,10 @@ func main() {
 `p` and `q` point to two different variables that happen to hold the same value. To compare the values, dereference both: `*p == *q`.
 
 ```check
-question: "`a := 1`, `b := 1`. What is `&a == &b`?"
-options: ["`true`: both hold 1", "`false`: they are different variables", "It doesn't compile"]
+question: "When are two pointers equal with `==`?"
+options: ["When the values they point to are equal", "When they point to the same variable", "Never: `==` doesn't work on pointers"]
 answer: 1
-explanation: "Pointers are equal only when they point to the same variable. `a` and `b` are two variables, so their addresses differ."
+explanation: "`==` on pointers compares addresses. Two different variables have different addresses, even when they hold the same value."
 ```
 
 ### Putting it together
@@ -454,18 +452,18 @@ panic: runtime error: invalid memory address or nil pointer dereference
   options: ["`string`", "`*string`", "`&string`", "`*int`"]
   answer: 1
   explanation: "`&name` is the address of a `string` variable, so `p` is a pointer to string: `*string`."
-- question: "`func inc(n int) { n++ }` and `func incP(n *int) { *n++ }`. With `x := 1`, you call `inc(x)` and then `incP(&x)`. What is `x`?"
-  options: ["`1`", "`3`", "`2`", "It doesn't compile"]
-  answer: 2
-  explanation: "`inc` changes only its own copy, so `x` stays 1. `incP` gets the address of `x` and changes `x` itself, so `x` becomes 2."
+- question: "`func inc(n int) { n++ }` and `func incP(n *int) { *n++ }`. Why can only `incP` change the caller's variable?"
+  options: ["`incP` gets the variable's address; `inc` gets a copy of its value", "`inc` is missing a `return`", "A pointer parameter makes the variable global", "`n++` only works on pointers"]
+  answer: 0
+  explanation: "Arguments are copied. A copy of an `int` is a separate number, but a copy of an address still points to the caller's variable."
 - question: "What happens when you run `var p *int; fmt.Println(*p)`?"
   options: ["It prints `0`", "It prints `<nil>`", "It doesn't compile", "The program stops with a panic"]
   answer: 3
   explanation: "`p` is `nil` and points to no variable, so reading `*p` causes a nil pointer dereference panic at run time."
-- question: "`a, b := 2, 2; p, q := &a, &b`. What does `fmt.Println(p == q, *p == *q)` print?"
-  options: ["`false true`", "`true true`", "`true false`", "`false false`"]
-  answer: 0
-  explanation: "`p` and `q` point to different variables, so `p == q` is false. The values they point to are both 2, so `*p == *q` is true."
+- question: "For two pointers `p` and `q`, what is the difference between `p == q` and `*p == *q`?"
+  options: ["There is none: both compare the values", "`p == q` compares values; `*p == *q` compares addresses", "`p == q` compares addresses; `*p == *q` compares the values", "`*p == *q` doesn't compile"]
+  answer: 2
+  explanation: "`p == q` is true only if both point to the same variable. `*p == *q` reads the two values and compares them."
 - question: "Is it safe for a function to return `&count`, where `count` is its own local variable?"
   options: ["No, `count` is gone after the function ends", "Yes, Go keeps `count` alive while a pointer points to it", "Only if `count` is a constant", "It doesn't compile"]
   answer: 1

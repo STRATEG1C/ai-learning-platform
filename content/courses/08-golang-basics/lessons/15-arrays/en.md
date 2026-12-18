@@ -17,8 +17,6 @@ In this lesson you will learn:
 
 ## 📖 Explanation
 
-As before, every example is a complete program: put it in `main.go` and run `go run .`.
-
 ### Declaring an array
 
 ```go
@@ -50,10 +48,10 @@ func main() {
 `[3]int` and `[4]int` are **different types**, like `int` and `string`. The length is fixed when you write the code and can never change: an array can't grow or shrink. You also can't use a variable as the length; it must be a constant, such as `3` or a `const` name.
 
 ```check
-question: "`var days [7]string`. What is `days[6]`?"
-options: ["It doesn't exist: the last index is 7", "`\"\"`, the empty string", "`nil`"]
+question: "What does a new array `var days [7]string` hold before you set any item?"
+options: ["Nothing: reading an item panics", "Seven empty strings `\"\"`", "Seven `nil` values"]
 answer: 1
-explanation: "Indexes go from 0 to 6, so `days[6]` is the last item. A new array is filled with zero values, and the zero value of `string` is `\"\"`."
+explanation: "A new array is filled with the zero value of its item type. The zero value of `string` is `\"\"`."
 ```
 
 ### Array literals
@@ -206,10 +204,10 @@ func main() {
 Comparing `[3]string` with `[4]string` doesn't compile: they are different types.
 
 ```check
-question: "`a := [2]int{1, 2}`, `b := a`, `b[1] = 5`. What does `fmt.Println(a, a == b)` print?"
-options: ["`[1 5] true`", "`[1 2] false`", "`[1 2] true`"]
+question: "What happens when you assign an array to another variable, `b := a`?"
+options: ["`b` refers to the same array as `a`", "All items are copied; `b` is a separate array", "It doesn't compile: arrays can't be assigned"]
 answer: 1
-explanation: "`b := a` copies the array, so `a` stays `[1 2]`. `b` is now `[1 5]`, so the arrays are no longer equal."
+explanation: "An array is a value, so assigning it copies every item. Changing `b` later doesn't change `a`."
 ```
 
 ### Multidimensional arrays
@@ -453,10 +451,10 @@ There's no error, but `board` is still `[1 2 3]`. `reset` cleared its own copy. 
 ## ❓ Quiz
 
 ```quiz
-- question: "What does `fmt.Println([4]int{7, 8})` print?"
-  options: ["`[7 8]`", "`[7 8 0 0]`", "`[0 0 7 8]`", "It doesn't compile: two values are missing"]
+- question: "An array literal lists fewer values than its length, like `[4]int{7, 8}`. What happens to the other items?"
+  options: ["It doesn't compile: all 4 values are needed", "They get the zero value of the item type", "The array's length becomes 2", "They repeat the last value given"]
   answer: 1
-  explanation: "Values fill the array from index 0, and the items you don't give keep their zero value, `0`."
+  explanation: "The values fill the array from index 0. Items you don't give keep their zero value, here `0`."
 - question: "What is the type of `x := [...]string{\"a\", \"b\", \"c\"}`?"
   options: ["`[3]string`", "`[...]string`", "`[]string`"]
   answer: 0
@@ -465,12 +463,12 @@ There's no error, but `board` is still `[1 2 3]`. `reset` cleared its own copy. 
   options: ["It prints `0`", "It doesn't compile", "It prints `3`, the last item", "The program compiles, then stops with a panic"]
   answer: 3
   explanation: "The compiler can't know the value of the variable `i`, so it compiles. When it runs, Go checks the index and panics: `index out of range [5] with length 3`."
-- question: "`func f(a [2]int) { a[0] = 9 }`. `x := [2]int{1, 2}`, then `f(x)`. What is `x`?"
-  options: ["`[9 2]`", "`[1 2]`", "`[0 0]`", "It doesn't compile"]
-  answer: 1
-  explanation: "An array is a value, so `f` gets a copy of all its items. Changing the copy doesn't change `x`; for that, `f` would need a `*[2]int`."
-- question: "`var g [2][3]int`. Which statement sets the last item of the last row?"
-  options: ["`g[3][2] = 1`", "`g[2][3] = 1`", "`g[1][2] = 1`", "`g[2][1] = 1`"]
+- question: "You pass an array to a function, and the function changes one of its items. What happens to the caller's array?"
+  options: ["It changes too: arrays are passed by reference", "It doesn't compile: array parameters are read-only", "It stays the same: the function got a copy of all items", "Only the changed item is shared with the caller"]
   answer: 2
-  explanation: "`g` has 2 rows (indexes 0 and 1), and each row has 3 items (indexes 0 to 2). So the last item of the last row is `g[1][2]`."
+  explanation: "An array is a value, so the function gets a full copy. To change the caller's array, pass a pointer such as `*[2]int`."
+- question: "What does `var g [2][3]int` declare?"
+  options: ["An array of 2 rows, each an array of 3 `int`s", "An array of 3 rows, each with 2 `int`s", "A grid that can grow to 2 by 3", "One array with indexes from 2 to 3"]
+  answer: 0
+  explanation: "`[2][3]int` is an array of 2 items, and each item is a `[3]int`. So `g[i]` is a row and `g[i][j]` is one `int`."
 ```

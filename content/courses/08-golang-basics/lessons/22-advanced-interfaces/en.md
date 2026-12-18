@@ -17,8 +17,6 @@ In this lesson you will learn:
 
 ## 📖 Explanation
 
-As before, every example is a complete program: put it in `main.go` and run `go run .`.
-
 ### The empty interface and `any`
 
 An interface lists the methods a type must have. The **empty interface**, `interface{}`, lists no methods at all, so every type satisfies it. Go has a shorter name for it: `any`.
@@ -79,8 +77,8 @@ if s, ok := v.(fmt.Stringer); ok {
 If the value has a `String()` method, `s` is a `fmt.Stringer` you can call it on. This is how `fmt.Println` itself finds out whether to use your `String()` method.
 
 ```check
-question: "`var v any = 3.5`. What does `n, ok := v.(int)` give?"
-options: ["`3 true`", "`0 false`", "A panic", "`3.5 false`"]
+question: "`v` is an `any` that holds a `float64`. What does the comma-ok form `n, ok := v.(int)` do?"
+options: ["It converts the value to `int`", "`ok` is `false`, `n` is the zero value of `int`", "It panics: the type is wrong", "`ok` is `false`, `n` is `nil`"]
 answer: 1
 explanation: "`v` holds a `float64`, not an `int`. The comma-ok form doesn't panic: `ok` is `false` and `n` is the zero value of `int`."
 ```
@@ -430,18 +428,18 @@ With two types in one case, `x` stays an `any`. Give each type its own case, `ca
   options: ["It's a new type that only holds basic values", "It's another name for `interface{}`", "It turns off type checking at run time", "It can't hold `nil`"]
   answer: 1
   explanation: "`any` is an alias for the empty interface `interface{}`. Every type satisfies it, because it requires no methods."
-- question: "`var v any = \"hi\"`. What happens on `n := v.(int)`?"
-  options: ["`n` is `0`", "It doesn't compile", "`n` is `2`", "The program panics"]
+- question: "What happens when a one-value type assertion like `n := v.(int)` fails?"
+  options: ["`n` gets the zero value of `int`", "It doesn't compile", "Go converts the value to `int`", "The program panics"]
   answer: 3
   explanation: "The one-value form panics when the type is wrong: `interface conversion: interface {} is string, not int`. Use the comma-ok form to avoid it."
 - question: "`type Named interface { Name() string }` and `type Person interface { Named; Age() int }`. What must a type have to satisfy `Person`?"
   options: ["Both `Name()` and `Age()`", "Only `Age()`", "Only `Name()`", "A field of type `Named`"]
   answer: 0
   explanation: "An embedded interface adds its methods, so `Person` requires `Name() string` and `Age() int`."
-- question: "A function returns `Describer` and ends with `var c *Course; return c`. The caller checks `if d == nil`. What happens?"
-  options: ["The check is `true`", "It doesn't compile", "The check is `false`, because the interface holds a type", "The program panics on return"]
+- question: "When is an interface value equal to `nil`?"
+  options: ["When the value inside is a nil pointer", "When it holds the zero value of any type", "Only when it holds no type and no value", "When its dynamic type has no methods"]
   answer: 2
-  explanation: "The interface holds the type `*Course` with a nil value, so it isn't `nil`. Return a plain `nil` to get a nil interface."
+  explanation: "An interface that holds a nil `*Course` still holds a type, so it isn't `nil`. Return a plain `nil` to get a nil interface."
 - question: "When should you prefer `any` over a concrete type or a small interface?"
   options: ["Always, it's more flexible", "When the data is really mixed and you can't know the types in advance", "Whenever a function has more than one parameter", "Never, `any` is deprecated"]
   answer: 1

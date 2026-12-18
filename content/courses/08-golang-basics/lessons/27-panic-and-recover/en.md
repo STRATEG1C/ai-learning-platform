@@ -17,8 +17,6 @@ In this lesson you will learn:
 
 ## 📖 Explanation
 
-As before, every example is a complete program: put it in `main.go` and run `go run .`.
-
 ### What a panic is
 
 A **panic** is Go's way to say "something went so wrong that this code can't go on". You've met several panics already. The Go runtime raises them itself:
@@ -113,10 +111,10 @@ goroutine 1 [running]:
 None of the "end" lines are printed, but every deferred call runs. This is called **unwinding**: the panic climbs up the call stack, one function at a time. When it leaves `main`, the program crashes. That's why deferred clean-up is safe: it runs even when something panics.
 
 ```check
-question: "A function defers `fmt.Println(\"A\")`, then defers `fmt.Println(\"B\")`, then panics. What is printed before the panic message?"
-options: ["`A` then `B`", "Nothing", "`B` then `A`", "Only `B`"]
+question: "A function panics and nobody recovers. Which code still runs before the program crashes?"
+options: ["The rest of the function after `panic`", "Nothing at all", "The deferred calls of that function and of each caller up to `main`", "Only the deferred calls in `main`"]
 answer: 2
-explanation: "Deferred calls still run during a panic, in the usual last-in, first-out order: `B` first, then `A`."
+explanation: "A panic stops the function at once, but unwinding runs the deferred calls of every function on the way up to `main`. Code after `panic` never runs."
 ```
 
 ### Stopping a panic with recover
@@ -441,8 +439,8 @@ A user typing `abc` is normal, not a bug, and it shouldn't crash the program. Pr
   options: ["The user typed a wrong date", "A config file is missing", "`regexp.MustCompile` with a pattern written in the code", "A web server didn't answer"]
   answer: 2
   explanation: "A wrong fixed pattern is a programmer's bug, found on the first run. The other cases can normally go wrong, so they should be errors."
-- question: "`main` contains `defer fmt.Println(\"bye\")` and then `os.Exit(1)`. What is printed?"
-  options: ["`bye`", "Nothing", "`bye` and a stack trace", "`panic: exit 1`"]
+- question: "What happens to deferred calls when the program calls `os.Exit`?"
+  options: ["They run first, then the program exits", "They are skipped", "Only the ones in `main` run", "They run like during a panic"]
   answer: 1
-  explanation: "`os.Exit` stops the program at once and skips deferred calls, so `bye` is never printed."
+  explanation: "`os.Exit` stops the program at once and skips all deferred calls. A panic runs them; `os.Exit` doesn't."
 ```
