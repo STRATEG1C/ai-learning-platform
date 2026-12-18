@@ -111,7 +111,7 @@ Output:
 double is 84
 ```
 
-`strconv.Atoi` returns a number and an error, as you saw in lesson 8.05. `err != nil` means "there is an error". With `text := "forty"`, the program would print `not a number: forty`.
+`strconv.Atoi` returns a number and an error, as you saw in [Basic types](basic-types). `err != nil` means "there is an error". With `text := "forty"`, the program would print `not a number: forty`.
 
 Why declare `n` and `err` here, and not on the line above? Because they are only needed for this decision. After the `if` they disappear, so they can't be used by mistake later, and the names are free again. You'll see this pattern in almost every Go program.
 

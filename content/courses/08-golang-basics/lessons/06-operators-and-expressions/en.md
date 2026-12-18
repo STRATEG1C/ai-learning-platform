@@ -167,10 +167,10 @@ When you aren't sure, add parentheses. `(age >= 18 && hasTicket) || isStaff` giv
 :::
 
 ```check
-question: "What does `fmt.Println(10 - 4/2)` print?"
-options: ["`3`", "`8`", "`6`"]
+question: "`gofmt` writes `10 - 4/2`, with no spaces around `/`. What does the spacing tell you?"
+options: ["Nothing, it's only a style choice", "`/` runs first, because it has the higher precedence", "`-` runs first, because it comes first"]
 answer: 1
-explanation: "`/` goes before `-`, so Go computes `4/2` = 2 first, then `10 - 2` = 8."
+explanation: "`gofmt` removes the spaces around the operator that runs first, so the layout shows the order: `10 - (4/2)`."
 ```
 
 ### The order things happen
@@ -404,14 +404,14 @@ panic: runtime error: integer divide by zero
 ## ❓ Quiz
 
 ```quiz
-- question: "What does `fmt.Println(2 + 3*4 - 6/2)` print?"
-  options: ["`17`", "`7`", "`11`", "`4`"]
+- question: "How does Go group `age >= 18 && hasTicket || isStaff`?"
+  options: ["`age >= 18 && (hasTicket || isStaff)`", "It doesn't compile: mixing `&&` and `||` needs parentheses", "`(age >= 18 && hasTicket) || isStaff`", "`age >= (18 && hasTicket) || isStaff`"]
   answer: 2
-  explanation: "`*` and `/` go first: `3*4` = 12 and `6/2` = 3. Then left to right: `2 + 12 - 3` = 11."
-- question: "`x := 5`, then `x += 3` and `x *= 2`. What is `x`?"
-  options: ["`16`", "`11`", "`13`", "`10`"]
+  explanation: "Comparisons go first, then `&&`, and `||` comes last. When you mix them, parentheses make your intent clear to readers."
+- question: "`value(\"a\") + value(\"b\")*value(\"c\")`, where `value` prints its name. In which order are the names printed?"
+  options: ["`a`, `b`, `c`: calls always run from left to right", "`b`, `c`, `a`: `*` goes first, so its calls run first", "`c`, `b`, `a`: Go works from right to left", "The order changes from run to run"]
   answer: 0
-  explanation: "`x += 3` makes it 8, and `x *= 2` doubles it to 16."
+  explanation: "Precedence only decides how the results are combined. The calls themselves run from left to right."
 - question: "Which line does NOT compile?"
   options: ["`n++`", "`n += 1`", "`n = n + 1`", "`m := n++`"]
   answer: 3

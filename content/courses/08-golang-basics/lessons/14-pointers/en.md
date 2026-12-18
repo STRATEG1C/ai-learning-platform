@@ -5,7 +5,7 @@ summary: "Use the address of a variable to read and change it from another place
 
 ## 🎯 Goal
 
-In lesson 8.10 you saw that a function gets a **copy** of each argument, so it can't change the caller's variable. A **pointer** solves this: instead of the value, you pass the place where the value lives. Pointers are everywhere in Go code, so it's worth learning them well early.
+In [Functions](functions) you saw that a function gets a **copy** of each argument, so it can't change the caller's variable. A **pointer** solves this: instead of the value, you pass the place where the value lives. Pointers are everywhere in Go code, so it's worth learning them well early.
 
 In this lesson you will learn:
 
@@ -127,7 +127,7 @@ You'll see an error like this:
 panic: runtime error: invalid memory address or nil pointer dereference
 ```
 
-It's the same panic you saw in lesson 8.11 when calling a `nil` function. When a pointer may be `nil`, check it first:
+It's the same panic you saw in [Functions as values](function-values) when calling a `nil` function. When a pointer may be `nil`, check it first:
 
 ```go
 if p != nil {
@@ -137,7 +137,7 @@ if p != nil {
 
 ### Passing a pointer to a function
 
-Here is the example from lesson 8.10 again, but now the function takes a `*int`:
+Here is the example from [Functions](functions) again, but now the function takes a `*int`:
 
 ```go
 package main
@@ -193,7 +193,7 @@ func main() {
 ```
 
 :::tip
-Don't reach for a pointer by default. If a function only computes a new value, return it: `score = withBonus(score)` is often clearer than `addBonus(&score)`. Use a pointer when the function really needs to change the caller's variable. Later you'll also pass pointers to avoid copying large structs (lesson 8.18).
+Don't reach for a pointer by default. If a function only computes a new value, return it: `score = withBonus(score)` is often clearer than `addBonus(&score)`. Use a pointer when the function really needs to change the caller's variable. Later you'll also pass pointers to avoid copying large structs ([Structs](structs)).
 :::
 
 ### Returning a pointer and comparing pointers
@@ -217,7 +217,7 @@ func main() {
 }
 ```
 
-In some languages this is a bug, because the local variable is gone when the function ends. In Go it's **safe**: Go sees that the variable is still used and keeps it alive as long as a pointer points to it. You'll see how this works in lesson 8.19.
+In some languages this is a bug, because the local variable is gone when the function ends. In Go it's **safe**: Go sees that the variable is still used and keeps it alive as long as a pointer points to it. You'll see how this works in [Memory management](memory).
 
 Two pointers are equal with `==` when they point to the **same variable**, not when the values are equal:
 

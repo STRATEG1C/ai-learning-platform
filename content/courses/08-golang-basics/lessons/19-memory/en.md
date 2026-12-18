@@ -26,7 +26,7 @@ You never write "give me 8 bytes" in Go. You create values, and Go finds the mem
 
 ### Creating values: new, & and make
 
-You already know `&x`, which gives the address of a variable (lesson 8.14). Go has two built-in functions that also create values: `new` and `make`.
+You already know `&x`, which gives the address of a variable ([Pointers](pointers)). Go has two built-in functions that also create values: `new` and `make`.
 
 `new(T)` creates a new variable of type `T`, sets it to the zero value, and returns a **pointer** to it:
 
@@ -110,7 +110,7 @@ You don't choose between them in Go. There is no keyword for "put this on the he
 
 ### Escape analysis
 
-In lesson 8.14 you returned a pointer to a local variable, and it worked. But a local variable lives on the stack, and the stack piece is thrown away when the function returns. So why is it safe?
+In [Pointers](pointers) you returned a pointer to a local variable, and it worked. But a local variable lives on the stack, and the stack piece is thrown away when the function returns. So why is it safe?
 
 Because the compiler checks each value before the program runs. If a value may still be used after its function returns, it **escapes**, and the compiler puts it on the heap instead. This check is called **escape analysis**.
 

@@ -57,7 +57,7 @@ timeout after 50ms
 - `time.Sleep` pauses a goroutine; `time.Millisecond` is one millisecond.
 - `select` **waits** until one case is ready. The work takes 200 ms and the timeout is 50 ms, so the timeout wins.
 - If several cases are ready at the same moment, `select` picks one **at random**. The order of the cases doesn't matter.
-- The buffer of 1 lets the goroutine send its value later, even though nobody reads it. You'll see why that matters in lesson 8.32.
+- The buffer of 1 lets the goroutine send its value later, even though nobody reads it. You'll see why that matters in [Managing concurrency](concurrency-management).
 
 A `default` case runs when **no other case is ready**, so `select` doesn't wait at all. With `default`, a receive becomes "take a value if there is one", and a send becomes "send if there is room, otherwise drop it": `select { case jobs <- j: default: fmt.Println("queue full") }`.
 
@@ -69,7 +69,7 @@ explanation: "When several cases are ready, select picks one at random. Without 
 ```
 
 :::note
-A `nil` channel blocks forever (lesson 8.30), so a `select` case on a `nil` channel is **never chosen**. That's how you switch a case off. When you read from two channels in a loop and one is closed, set it to `nil` (`if !ok { a = nil; continue }`). Otherwise the closed channel is ready all the time, returns `0, false` again and again, and the loop spins. Stop the loop when both are `nil`.
+A `nil` channel blocks forever ([Channels](channels)), so a `select` case on a `nil` channel is **never chosen**. That's how you switch a case off. When you read from two channels in a loop and one is closed, set it to `nil` (`if !ok { a = nil; continue }`). Otherwise the closed channel is ready all the time, returns `0, false` again and again, and the loop spins. Stop the loop when both are `nil`.
 :::
 
 ### Shared data and sync.Mutex
@@ -114,8 +114,8 @@ Output:
 1000
 ```
 
-- `Lock` with `defer Unlock` (lesson 8.12) makes sure the lock is always released, even on an early return. The zero value of a `sync.Mutex` is unlocked and ready to use.
-- `Inc` has a **pointer receiver** (lesson 8.20). A copy of a mutex is a different lock, so it protects nothing.
+- `Lock` with `defer Unlock` ([Scope and defer](scope-and-defer)) makes sure the lock is always released, even on an early return. The zero value of a `sync.Mutex` is unlocked and ready to use.
+- `Inc` has a **pointer receiver** ([Methods](methods)). A copy of a mutex is a different lock, so it protects nothing.
 - `main` reads `c.n` after `wg.Wait()`, when no goroutine runs any more. While goroutines run, reads need the lock too.
 
 ### Many readers: sync.RWMutex

@@ -53,7 +53,7 @@ read
 2 review
 ```
 
-The type `[]string` means "a slice of strings". The length isn't part of the type, so a `[]string` can hold 3 items now and 300 later. Indexing, `len` and `range` work the same way as with arrays in lesson 8.15.
+The type `[]string` means "a slice of strings". The length isn't part of the type, so a `[]string` can hold 3 items now and 300 later. Indexing, `len` and `range` work the same way as with arrays in [Arrays](arrays).
 
 ### Slicing: a window on an array
 
@@ -96,7 +96,7 @@ func main() {
 You can leave out either bound: `s[:2]` means `s[0:2]`, `s[2:]` means "from 2 to the end", and `s[:]` is the whole thing.
 
 :::warning
-Every slice taken from the same array shares that array. A function that receives a slice can change the caller's items, even though the slice itself is passed as a copy (lesson 8.10): the copy still points to the same backing array.
+Every slice taken from the same array shares that array. A function that receives a slice can change the caller's items, even though the slice itself is passed as a copy ([Functions](functions)): the copy still points to the same backing array.
 :::
 
 ```check

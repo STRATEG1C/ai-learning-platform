@@ -150,7 +150,7 @@ G.o.!.
 ```
 
 - `range 3` counts `0`, `1`, `2`: three rounds, starting at 0.
-- Over a string, `range` gives the byte position and the rune of each character, as you saw in lesson 8.05.
+- Over a string, `range` gives the byte position and the rune of each character, as you saw in [Basic types](basic-types).
 - When you don't need the position, write `_` instead of a name. Go doesn't allow unused variables, and `_` throws the value away.
 
 You'll use `range` with lists and other collections in later lessons.

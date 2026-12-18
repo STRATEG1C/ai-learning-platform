@@ -21,7 +21,7 @@ As before, every example is a complete program: put it in `main.go` and run `go 
 
 ### Errors are values
 
-In lesson 8.21 you saw that `error` is an interface with one method, `Error() string`. Any type with that method is an error. A function that can fail returns an `error` as its **last result**. `nil` means "no error":
+In [Interfaces](interfaces) you saw that `error` is an interface with one method, `Error() string`. Any type with that method is an error. A function that can fail returns an `error` as its **last result**. `nil` means "no error":
 
 ```go
 package main
@@ -185,10 +185,10 @@ func main() {
 
 `errors.As(err, &ve)` walks the chain like `errors.Is`. When it finds an error of the type of `ve` (here `*ValidationError`), it stores it in `ve` and returns `true`. Then you can read its fields. Always pass a **pointer** to your variable: `&ve`.
 
-You could also use a type assertion, `err.(*ValidationError)` (lesson 8.22), but it only checks the outer error. With wrapping, it fails, while `errors.As` still works.
+You could also use a type assertion, `err.(*ValidationError)` ([More about interfaces](advanced-interfaces)), but it only checks the outer error. With wrapping, it fails, while `errors.As` still works.
 
 :::warning
-`checkName` returns a plain `nil` when everything is fine, not a nil `*ValidationError`. A nil pointer inside an `error` is not a nil error: it's the typed-nil trap from lesson 8.22.
+`checkName` returns a plain `nil` when everything is fine, not a nil `*ValidationError`. A nil pointer inside an `error` is not a nil error: it's the typed-nil trap from [More about interfaces](advanced-interfaces).
 :::
 
 | You want to know… | Use |

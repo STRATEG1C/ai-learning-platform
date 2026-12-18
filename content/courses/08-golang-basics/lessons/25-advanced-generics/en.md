@@ -5,7 +5,7 @@ summary: "Write your own constraints with unions and ~, use comparable for sets 
 
 ## 🎯 Goal
 
-In lesson 8.24 you used ready-made constraints: `any`, `comparable` and `cmp.Ordered`. Sometimes none of them fits. You want "any kind of number", or "any type with a `String` method". In this lesson you write your own constraints, and you finally see what `cmp.Ordered` is made of.
+In [Generics](generics) you used ready-made constraints: `any`, `comparable` and `cmp.Ordered`. Sometimes none of them fits. You want "any kind of number", or "any type with a `String` method". In this lesson you write your own constraints, and you finally see what `cmp.Ordered` is made of.
 
 In this lesson you will learn:
 
@@ -46,7 +46,7 @@ func main() {
 }
 ```
 
-`Number` is an interface, but it doesn't list methods like the interfaces in lesson 8.21. It lists **types**. `int | float64` is a **union**: "`int` or `float64`".
+`Number` is an interface, but it doesn't list methods like the interfaces in [Interfaces](interfaces). It lists **types**. `int | float64` is a **union**: "`int` or `float64`".
 
 Think of every constraint as a **type set**: the set of types that `T` may be. The type set of `any` is every type. The type set of `Number` is exactly two types.
 
@@ -60,7 +60,7 @@ An interface with a union is a **constraint only**: it describes the allowed typ
 
 ### The tilde `~` and underlying types
 
-In lesson 8.05 you made a defined type: `type Celsius float64`. Its **underlying type** is `float64`. Let's try a generic function with it:
+In [Basic types](basic-types) you made a defined type: `type Celsius float64`. Its **underlying type** is `float64`. Let's try a generic function with it:
 
 ```go
 package main
@@ -94,7 +94,7 @@ func Double[T ~int | ~float64](x T) T {
 
 Most constraints you write should use `~`, so that people with their own types, like `Celsius` or `UserID`, can use your function.
 
-Now you can also read how `cmp.Ordered` from lesson 8.24 is defined in the standard library:
+Now you can also read how `cmp.Ordered` from [Generics](generics) is defined in the standard library:
 
 ```go
 type Ordered interface {
@@ -105,7 +105,7 @@ type Ordered interface {
 }
 ```
 
-No magic: it's one big union of `~` types, all the types that support `<` and `>`. A long union can go over several lines; each line ends with `|`. Because of the `~`, `Max` from lesson 8.24 also works with `Celsius` values.
+No magic: it's one big union of `~` types, all the types that support `<` and `>`. A long union can go over several lines; each line ends with `|`. Because of the `~`, `Max` from [Generics](generics) also works with `Celsius` values.
 
 ```check
 question: "`type ID int` and `type Name string`. Which of them satisfy `interface{ ~int | string }`?"
@@ -116,9 +116,9 @@ explanation: "`~int` allows every type with the underlying type `int`, so `ID` i
 
 ### `comparable`: equality and map keys
 
-Lesson 8.24 described `comparable` in one line: types you can use with `==`. Those are numbers, strings, bools, pointers, and arrays and structs whose fields are all comparable. Slices, maps and functions are not comparable.
+[Generics](generics) described `comparable` in one line: types you can use with `==`. Those are numbers, strings, bools, pointers, and arrays and structs whose fields are all comparable. Slices, maps and functions are not comparable.
 
-`comparable` matters most for maps, because a map key must be comparable (lesson 8.17). This `Count` works for any key type:
+`comparable` matters most for maps, because a map key must be comparable ([Maps](maps)). This `Count` works for any key type:
 
 ```go
 package main
@@ -157,7 +157,7 @@ explanation: "Maps can't be compared with `==`, so they are not `comparable`. Ar
 
 ### Constraints with methods
 
-A constraint can also list methods, like the interfaces from lesson 8.21. `fmt.Stringer` works as a constraint as it is. You can also mix types and methods in one constraint:
+A constraint can also list methods, like the interfaces from [Interfaces](interfaces). `fmt.Stringer` works as a constraint as it is. You can also mix types and methods in one constraint:
 
 ```go
 package main
@@ -374,7 +374,7 @@ You'll see an error like this:
 ./main.go:10:8: cannot use type Number outside a type constraint: interface contains type constraints
 ```
 
-`Number` can only go in square brackets. To hold "an `int` or a `float64`" in one variable, use `any` and a type switch (lesson 8.22), or make the function generic with `[T Number]`.
+`Number` can only go in square brackets. To hold "an `int` or a `float64`" in one variable, use `any` and a type switch ([More about interfaces](advanced-interfaces)), or make the function generic with `[T Number]`.
 
 **Passing a type that isn't in the type set.**
 

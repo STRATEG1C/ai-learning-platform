@@ -5,7 +5,7 @@ summary: "Share names across the files of a package, import packages in differen
 
 ## 🎯 Goal
 
-In lesson 8.03 you split a program into files and packages. Now you'll see what a package shares between its files, other ways to import a package, and what Go runs before `main` starts.
+In [The parts of a program](parts-of-a-program) you split a program into files and packages. Now you'll see what a package shares between its files, other ways to import a package, and what Go runs before `main` starts.
 
 In this lesson you will learn:
 
@@ -17,7 +17,7 @@ In this lesson you will learn:
 
 ## 📖 Explanation
 
-Some examples are one file of a bigger program; their first line names the file, as in lesson 8.03. The others are complete programs: put them in `main.go` and run `go run .`.
+Some examples are one file of a bigger program; their first line names the file, as in [The parts of a program](parts-of-a-program). The others are complete programs: put them in `main.go` and run `go run .`.
 
 ### Package scope
 
@@ -50,7 +50,7 @@ func main() {
 }
 ```
 
-`counter.go` uses `lastPage` from `main.go`, and `main.go` uses `visits` and `visit` from `counter.go`, in any file order. This is the outer level of the scopes from lesson 8.12: local variables stay inside their function, but package-level names are seen in the whole package. Lowercase names like `visits` are shared by all files of the package, but other packages can't see them (lesson 8.03). Only imports are different: each file has its own.
+`counter.go` uses `lastPage` from `main.go`, and `main.go` uses `visits` and `visit` from `counter.go`, in any file order. This is the outer level of the scopes from [Scope and defer](scope-and-defer): local variables stay inside their function, but package-level names are seen in the whole package. Lowercase names like `visits` are shared by all files of the package, but other packages can't see them ([The parts of a program](parts-of-a-program)). Only imports are different: each file has its own.
 
 ```check
 question: "In package `greet`, the file `words.go` declares `var words = []string{\"Hi\"}` outside any function. Where can you use `words`?"
@@ -72,7 +72,7 @@ import (
 
 In this file, `crypto/rand` is called `crand`: `crand.Text()` and `rand.Intn(6)` now both work. Rename only when names clash; renaming `strings` to `str` only makes code harder to read.
 
-**Blank import.** `import _ "image/png"` imports a package only for its setup code (its `init` functions, which you'll meet below), without using any of its names. `image/png` uses this to register the PNG format, so `image.Decode` can read PNG files; database drivers register themselves the same way. Without the `_`, the unused import would be a compile error (lesson 8.03).
+**Blank import.** `import _ "image/png"` imports a package only for its setup code (its `init` functions, which you'll meet below), without using any of its names. `image/png` uses this to register the PNG format, so `image.Decode` can read PNG files; database drivers register themselves the same way. Without the `_`, the unused import would be a compile error ([The parts of a program](parts-of-a-program)).
 
 **Dot import.** `import . "strings"` lets you write `ToUpper(s)` instead of `strings.ToUpper(s)`. It exists, but avoid it: readers can no longer see where a name comes from.
 
@@ -219,7 +219,7 @@ Keep `init` small, or don't use it. It runs on every start, can't return an erro
 
 - **`os.Args`** is a `[]string` with the command-line arguments. `os.Args[0]` is the program itself, so your own arguments are `os.Args[1:]`.
 - **`os.Exit(code)`** ends the program at once with an **exit code**: `0` means success, anything else means failure. When `main` returns normally, the code is `0`. Scripts and other tools check it, and `go run` prints `exit status 1` for a non-zero code.
-- `os.Exit` skips deferred calls (lesson 8.12), so call it only in `main`.
+- `os.Exit` skips deferred calls ([Scope and defer](scope-and-defer)), so call it only in `main`.
 
 ### Putting it together
 

@@ -41,7 +41,7 @@ func SumFloats(nums []float64) float64 {
 
 The two bodies are the same; only the types differ. Add `int64` and `float32`, and you have four copies to keep in sync.
 
-You could take `[]any` (lesson 8.22), but then the compiler no longer knows the type. You need type switches inside, and you get `any` back, not an `int`. Generics solve this without losing the type.
+You could take `[]any` ([More about interfaces](advanced-interfaces)), but then the compiler no longer knows the type. You need type switches inside, and you get `any` back, not an `int`. Generics solve this without losing the type.
 
 ### Type parameters
 
@@ -112,7 +112,7 @@ func main() {
 | `comparable` | types you can use with `==` | also `==` and `!=` |
 | `cmp.Ordered` | integers, floats, strings | also `<`, `>`, `<=`, `>=` |
 
-And `SumInts` from the start? `+` needs a constraint that allows only numbers. You'll write that kind of constraint yourself in lesson 8.25.
+And `SumInts` from the start? `+` needs a constraint that allows only numbers. You'll write that kind of constraint yourself in [More about generics](advanced-generics).
 
 ```check
 question: "`func First[T any](s []T) T`. Which line inside `First` doesn't compile?"
@@ -134,7 +134,7 @@ fmt.Println(maxInt(10, 3)) // 10
 
 Giving the type, `Max[float64]`, is called **instantiation**: Go creates a normal function from the generic one, with `T` replaced by `float64`.
 
-You need it when Go can't infer the type, for example when a type parameter is used only in the result, and when you want a function value (lesson 8.11): `maxInt := Max[int]` is a plain `func(int, int) int`, but `maxInt := Max` doesn't compile.
+You need it when Go can't infer the type, for example when a type parameter is used only in the result, and when you want a function value ([Functions as values](function-values)): `maxInt := Max[int]` is a plain `func(int, int) int`, but `maxInt := Max` doesn't compile.
 
 ### Generic types
 
@@ -176,7 +176,7 @@ func main() {
 ```
 
 - `Stack[T any]` declares the type with a type parameter. `Stack[string]` and `Stack[int]` are two different types.
-- In a method, the receiver repeats the parameter: `func (s *Stack[T]) Push(v T)`. Methods use the pointer receiver from lesson 8.20, because they change the stack.
+- In a method, the receiver repeats the parameter: `func (s *Stack[T]) Push(v T)`. Methods use the pointer receiver from [Methods](methods), because they change the stack.
 - To use the type, you must give `T`: `var words Stack[string]`. A plain `Stack` doesn't compile.
 
 `Pop` must return something when the stack is empty, but it doesn't know what `T` is. `var zero T` gives the **zero value** of whatever `T` is: `""` for strings, `0` for ints, `nil` for pointers. Together with `ok`, the caller can tell "empty" from a real value.
@@ -190,10 +190,10 @@ explanation: "The zero value of `bool` is `false`, so `Pop` returns `false` for 
 
 ### Generics in the standard library
 
-You already used one generic package: `slices` (lesson 8.17 used `slices.Sort`). Most of its functions are generic. `slices.Contains(langs, "go")` reports whether a slice has a value, and `slices.Index(langs, "go")` returns its position or `-1`. They work for `[]string`, `[]int` and slices of your own types. Before you write a generic helper, look in `slices` and `maps` first.
+You already used one generic package: `slices` ([Maps](maps) used `slices.Sort`). Most of its functions are generic. `slices.Contains(langs, "go")` reports whether a slice has a value, and `slices.Index(langs, "go")` returns its position or `-1`. They work for `[]string`, `[]int` and slices of your own types. Before you write a generic helper, look in `slices` and `maps` first.
 
 :::warning
-Don't make everything generic. If a function works with only one type, write it for that type. If the types share behaviour through methods, an interface (lesson 8.21) is often simpler. Use generics when the code is the same for many types and only the type changes, like containers and slice helpers.
+Don't make everything generic. If a function works with only one type, write it for that type. If the types share behaviour through methods, an interface ([Interfaces](interfaces)) is often simpler. Use generics when the code is the same for many types and only the type changes, like containers and slice helpers.
 :::
 
 ### Putting it together

@@ -21,7 +21,7 @@ As before, every example is a complete program: put it in `main.go` and run `go 
 
 ### Embedding promotes methods
 
-In lesson 8.18 you saw that embedding a struct promotes its **fields**. It promotes its **methods** too:
+In [Structs](structs) you saw that embedding a struct promotes its **fields**. It promotes its **methods** too:
 
 ```go
 package main
@@ -57,10 +57,10 @@ func main() {
 
 The receiver is still the inner `Logger`, not the `Course`. So `Log` sees `Prefix`, but it knows nothing about `Title`. That's why we put the title in the message.
 
-Promoted methods count for interfaces (lesson 8.21). `Course` has a `Log` method, so it satisfies `Loggable`, and `runTask` accepts it. This is the main power of embedding: write a behaviour once in a small type, embed it, and every outer type gets the method and fits the same interfaces.
+Promoted methods count for interfaces ([Interfaces](interfaces)). `Course` has a `Log` method, so it satisfies `Loggable`, and `runTask` accepts it. This is the main power of embedding: write a behaviour once in a small type, embed it, and every outer type gets the method and fits the same interfaces.
 
 :::note
-If the inner method has a pointer receiver, `func (l *Logger) Log(...)`, the promoted method belongs only to `*Course` (the same rule as in lesson 8.21). Then pass `&c`, not `c`, to `runTask`.
+If the inner method has a pointer receiver, `func (l *Logger) Log(...)`, the promoted method belongs only to `*Course` (the same rule as in [Interfaces](interfaces)). Then pass `&c`, not `c`, to `runTask`.
 :::
 
 ### The outer method wins
@@ -92,7 +92,7 @@ func main() {
 }
 ```
 
-Now `c.Log` means `Course.Log`. It **shadows** the promoted method, the same way an outer field hides an inner field with the same name (lesson 8.18). The inner method is still there: you call it with the full path, `c.Logger.Log(...)`.
+Now `c.Log` means `Course.Log`. It **shadows** the promoted method, the same way an outer field hides an inner field with the same name ([Structs](structs)). The inner method is still there: you call it with the full path, `c.Logger.Log(...)`.
 
 This is a common pattern. The outer method adds something small (here the title) and passes the real work on to the inner method.
 

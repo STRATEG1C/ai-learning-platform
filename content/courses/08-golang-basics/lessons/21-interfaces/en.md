@@ -162,10 +162,10 @@ You'll see an error like this:
 
 Use a pointer instead: `var c Counter = &Clicks{}`. Then `c.Add()` changes the `Clicks` that the interface points to, and `c.Count()` returns `1`.
 
-Why the rule? An interface holds a **copy** of the value you put in. If Go let `Add` run on that hidden copy, the change would be lost, like with a value receiver in lesson 8.20. With a pointer in the interface, the method changes the real thing.
+Why the rule? An interface holds a **copy** of the value you put in. If Go let `Add` run on that hidden copy, the change would be lost, like with a value receiver in [Methods](methods). With a pointer in the interface, the method changes the real thing.
 
 :::note
-When you call `clicks.Add()` on a variable directly, Go takes `&clicks` for you (lesson 8.20). Interfaces don't do this: put `&clicks` in yourself.
+When you call `clicks.Add()` on a variable directly, Go takes `&clicks` for you ([Methods](methods)). Interfaces don't do this: put `&clicks` in yourself.
 :::
 
 ### What an interface value holds

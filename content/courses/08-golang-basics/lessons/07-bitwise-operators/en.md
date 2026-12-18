@@ -41,7 +41,7 @@ func main() {
 }
 ```
 
-As you saw in lesson 8.05, `0b` writes a number in binary in your code.
+As you saw in [Basic types](basic-types), `0b` writes a number in binary in your code.
 
 ### Combining bits
 
@@ -96,10 +96,10 @@ tabs:
 :::
 
 ```check
-question: "What is `0b0110 & 0b0011`?"
-options: ["`0b0111`", "`0b0010`", "`0b0101`"]
+question: "What does `^x` do when `^` has only one operand?"
+options: ["Raises `x` to a power", "Flips every bit of `x`", "Clears every bit of `x`"]
 answer: 1
-explanation: "`&` keeps a `1` only where both numbers have a `1`. That's only the second position from the right, so the result is `0010`."
+explanation: "With one operand, `^` flips each bit: every `0` becomes `1` and every `1` becomes `0`. With two operands it's XOR. Go has no power operator at all."
 ```
 
 ### Moving bits
@@ -168,7 +168,7 @@ You'll meet this idea again with file permissions: `0o644`, an octal number, is 
 
 ### Why integers wrap around
 
-In lesson 8.05, `uint8` 255 plus 1 gave `0`. Now you can see why:
+In [Basic types](basic-types), `uint8` 255 plus 1 gave `0`. Now you can see why:
 
 ```go
 package main
@@ -234,7 +234,7 @@ week streak: false
 0100
 ```
 
-`Badge` is a type of its own, as in lesson 8.05, so a badge can't be mixed up with a plain number. A `uint8` has room for eight badges; for more, use a bigger type like `uint32`.
+`Badge` is a type of its own, as in [Basic types](basic-types), so a badge can't be mixed up with a plain number. A `uint8` has room for eight badges; for more, use a bigger type like `uint32`.
 
 ## 🛠 Try it
 
@@ -349,24 +349,24 @@ There's no error, but the settings share bits: `Read` is `0`, so it can never be
 ## ❓ Quiz
 
 ```quiz
-- question: "What does `fmt.Println(12 & 10)` print?"
-  options: ["`14`", "`6`", "`8`", "`2`"]
-  answer: 2
-  explanation: "12 is `1100` and 10 is `1010`. `&` keeps only the bits set in both: `1000`, which is 8."
-- question: "What is `1 << 4`?"
-  options: ["`16`", "`4`", "`5`", "`8`"]
-  answer: 0
-  explanation: "`1 << 4` moves the bit 4 positions to the left: `10000`, which is 16."
-- question: "`perms := Read | Write`. Which expression checks whether `Write` is on?"
-  options: ["`perms == Write`", "`perms | Write != 0`", "`perms&Write != 0`", "`perms && Write`"]
-  answer: 2
-  explanation: "`perms&Write` keeps only the `Write` bit; it's not `0` when the setting is on. `perms == Write` is `false` here, because `Read` is on too."
-- question: "What does `fmt.Println(2 ^ 3)` print?"
-  options: ["`8`", "`1`", "`6`", "`5`"]
+- question: "`perms := Read | Write`. Why is `perms == Write` the wrong way to check whether `Write` is on?"
+  options: ["`==` doesn't work on integers", "It's `false` whenever any other setting is on too, like `Read` here", "It only works after `perms |= Write`", "It's the right way; it works the same as `perms&Write != 0`"]
   answer: 1
-  explanation: "`^` is XOR, not a power: `10 ^ 11` is `01`, which is 1."
-- question: "`var x int8 = 127`, then `x++`. What does `fmt.Println(x)` print?"
-  options: ["`128`", "`127`", "`0`", "`-128`"]
+  explanation: "`==` compares all bits at once. To look at one setting, keep only its bit with `&`: `perms&Write != 0`."
+- question: "Why does `perms&Write != 0` work without parentheses?"
+  options: ["Go always reads operators from left to right", "`!=` runs first, and then `&`", "Go adds parentheses around every `&` by itself", "`&` has a higher precedence than `!=`, so it means `(perms&Write) != 0`"]
   answer: 3
-  explanation: "127 is `01111111`. Adding 1 gives `10000000`, and in an `int8` the leftmost bit counts as −128."
+  explanation: "Like `*`, the `&` operator binds tighter than comparisons, so the bits are combined first and the result is compared with `0`."
+- question: "What does `2 ^ 3` mean in Go?"
+  options: ["XOR: a bit is `1` where 2 and 3 are different", "2 to the power of 3", "A compile error: Go wants `**` for powers", "2 AND 3, bit by bit"]
+  answer: 0
+  explanation: "`^` is XOR, not a power, and there's no error to warn you. For powers of 2, use a shift like `1 << 3`; for other powers, use `math.Pow`."
+- question: "Which line turns the `Write` setting off and leaves the other settings alone?"
+  options: ["`perms ^= Write`", "`perms &= Write`", "`perms &^= Write`", "`perms -= Write`"]
+  answer: 2
+  explanation: "`&^=` clears the `Write` bit and nothing else. `^=` flips it, so it turns `Write` back on if it was off; `&=` clears every other setting; `-=` breaks the number if `Write` was already off."
+- question: "`var x int8 = 127`, then `x++`. What happens?"
+  options: ["The program stops with an overflow error", "`x` wraps around to −128, with no warning", "`x` stays at its maximum, 127", "`x` silently becomes an `int16` that holds 128"]
+  answer: 1
+  explanation: "Go doesn't check for overflow at run time. The extra bit lands in the leftmost bit, which counts as negative in an `int8`. Use a bigger type when a value can reach the limit."
 ```

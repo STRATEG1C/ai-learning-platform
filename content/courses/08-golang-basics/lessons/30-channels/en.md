@@ -5,7 +5,7 @@ summary: "Send values between goroutines with channels: unbuffered and buffered 
 
 ## 🎯 Goal
 
-In lesson 8.29 you started goroutines and collected their results in a slice, with a `WaitGroup` to wait for them. Go has a tool made for exactly this job: a **channel**, a pipe that one goroutine puts values into and another takes them out of.
+In [Goroutines](goroutines) you started goroutines and collected their results in a slice, with a `WaitGroup` to wait for them. Go has a tool made for exactly this job: a **channel**, a pipe that one goroutine puts values into and another takes them out of.
 
 In this lesson you will learn:
 
@@ -37,7 +37,7 @@ func main() {
 }
 ```
 
-- `chan string` is the type: a channel that carries `string` values only. `make(chan string)` creates the channel; as you saw in lesson 8.19, `make` builds slices, maps and channels.
+- `chan string` is the type: a channel that carries `string` values only. `make(chan string)` creates the channel; as you saw in [Memory management](memory), `make` builds slices, maps and channels.
 - `ch <- "hello..."` **sends** a value: the arrow points into the channel. `msg := <-ch` **receives** one: the arrow points out of it.
 
 There is no `WaitGroup` here, and yet `main` doesn't end too early. The receive `<-ch` **blocks**: `main` waits on that line until a value arrives. This channel is **unbuffered**: it has no room to store a value. A send waits until another goroutine receives, and a receive waits until another goroutine sends. The two goroutines meet, hand the value over, and both go on:
@@ -56,7 +56,7 @@ There is no `WaitGroup` here, and yet `main` doesn't end too early. The receive 
 
 ### Collecting results with a channel
 
-In lesson 8.29 each goroutine wrote its result into its own slice element. With a channel, each goroutine sends its result, and `main` receives exactly as many values as it started goroutines:
+In [Goroutines](goroutines) each goroutine wrote its result into its own slice element. With a channel, each goroutine sends its result, and `main` receives exactly as many values as it started goroutines:
 
 ```go
 package main
@@ -80,7 +80,7 @@ func main() {
 ```
 
 - Four goroutines each send one value to `results`. The loop receives four times. Each receive waits until some goroutine sends, so after the loop every goroutine has done its work.
-- The results arrive **in any order**: `16` may come before `1`. That's fine for a sum. If the order matters, keep the slice-by-index trick from lesson 8.29.
+- The results arrive **in any order**: `16` may come before `1`. That's fine for a sum. If the order matters, keep the slice-by-index trick from [Goroutines](goroutines).
 
 ### Buffered channels
 
@@ -152,7 +152,7 @@ got 20
 ```
 
 - The goroutine sends three values, then closes the channel. The `range` loop ends after the last value. After that, a receive from a closed, empty channel doesn't block: it returns the **zero value** of the type at once.
-- The **comma-ok** form tells you why you got a value: `ok` is `true` for a real value and `false` when the channel is closed. It's the same idea as `v, ok := m[key]` for maps (lesson 8.17).
+- The **comma-ok** form tells you why you got a value: `ok` is `true` for a real value and `false` when the channel is closed. It's the same idea as `v, ok := m[key]` for maps ([Maps](maps)).
 
 **Only the sender closes**, because only the sender knows when it's done. Sending on a closed channel is a bug, and the program panics with `panic: send on closed channel`. Close a channel only when receivers need to know that the values have ended, for example for a `range` loop. A channel that nobody closes is cleaned up by the garbage collector like any other value.
 
@@ -191,10 +191,10 @@ goroutine 1 [chan send]:
 The send waits for a receiver that doesn't exist. `goroutine 1 [chan send]` tells you where `main` got stuck. Fix it by receiving in another goroutine, or by giving the channel a buffer.
 
 :::warning
-The runtime reports a deadlock only when **all** goroutines are stuck. If some other goroutine is still running or sleeping, a stuck goroutine just waits forever, with no message. You'll learn how to find such goroutine leaks in lesson 8.32.
+The runtime reports a deadlock only when **all** goroutines are stuck. If some other goroutine is still running or sleeping, a stuck goroutine just waits forever, with no message. You'll learn how to find such goroutine leaks in [Managing concurrency](concurrency-management).
 :::
 
-The zero value of a channel type is `nil`. A **nil channel** was declared but never created with `make`. Sending to it or receiving from it blocks forever. (That has a use with `select`, which you'll meet in lesson 8.31.) Here is what each operation does:
+The zero value of a channel type is `nil`. A **nil channel** was declared but never created with `make`. Sending to it or receiving from it blocks forever. (That has a use with `select`, which you'll meet in [Select and synchronization](select-and-sync).) Here is what each operation does:
 
 | Operation | `nil` channel | Open channel | Closed channel |
 |---|---|---|---|
@@ -397,7 +397,7 @@ You'll see an error like this:
 panic: send on closed channel
 ```
 
-`main` wanted only one value and closed the channel, but the goroutine was still sending, so its next send panics. (`done` only lets `main` wait for the goroutine.) Only the sender knows when it's done, so let it close the channel. If the receiver needs to stop the sender, you'll learn the right tools in lessons 8.31 and 8.32.
+`main` wanted only one value and closed the channel, but the goroutine was still sending, so its next send panics. (`done` only lets `main` wait for the goroutine.) Only the sender knows when it's done, so let it close the channel. If the receiver needs to stop the sender, you'll learn the right tools in [Select and synchronization](select-and-sync) and [Managing concurrency](concurrency-management).
 
 **Forgetting `make`.**
 

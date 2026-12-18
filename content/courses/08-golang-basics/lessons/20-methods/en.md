@@ -53,7 +53,7 @@ Both do the same work. The method belongs to the type, so it's easy to find (`go
 
 ### Methods on any type you define
 
-A receiver doesn't have to be a struct. Any type you define in your package can have methods, for example `Celsius` from lesson 8.05:
+A receiver doesn't have to be a struct. Any type you define in your package can have methods, for example `Celsius` from [Basic types](basic-types):
 
 ```go
 package main
@@ -86,7 +86,7 @@ explanation: "You can only add methods to types defined in your own package. `st
 
 ### Value receivers get a copy
 
-A receiver is a parameter, and parameters are copies (lesson 8.10). So a method with a **value receiver** works on a copy of the value, just like a function that takes a struct (lesson 8.18):
+A receiver is a parameter, and parameters are copies ([Functions](functions)). So a method with a **value receiver** works on a copy of the value, just like a function that takes a struct ([Structs](structs)):
 
 ```go
 package main
@@ -120,7 +120,7 @@ outside: 0
 
 ### Pointer receivers change the original
 
-To change the value, use a **pointer receiver**: `(c *Counter)`. The method then gets the address of the value, as functions do in lesson 8.14:
+To change the value, use a **pointer receiver**: `(c *Counter)`. The method then gets the address of the value, as functions do in [Pointers](pointers):
 
 ```go
 package main
@@ -157,7 +157,7 @@ Look at `c.Add(5)`. `c` is a `Counter`, not a pointer, yet you didn't write `(&c
 Go can take the address only of something that has one, like a variable, a struct field or a slice element. A map element or a value returned by a function has no address, so `Counter{}.Add(1)` doesn't compile. You'll see this in Common mistakes.
 :::
 
-Which receiver should you pick? Use a pointer receiver when the method changes the value, or when the struct is big and copying it would be wasteful. And a simple rule of thumb: **if one method of a type needs a pointer receiver, give all methods of that type pointer receivers.** That's why `Show` above takes `*Counter`, even though it only reads. Mixed receivers work, but they are confusing, and you'll see in lesson 8.21 that they also matter for interfaces.
+Which receiver should you pick? Use a pointer receiver when the method changes the value, or when the struct is big and copying it would be wasteful. And a simple rule of thumb: **if one method of a type needs a pointer receiver, give all methods of that type pointer receivers.** That's why `Show` above takes `*Counter`, even though it only reads. Mixed receivers work, but they are confusing, and you'll see in [Interfaces](interfaces) that they also matter for interfaces.
 
 ```check
 question: "`func (c Counter) Reset() { c.N = 0 }`. After `c := Counter{N: 4}` and `c.Reset()`, what is `c.N`?"
@@ -202,7 +202,7 @@ func main() {
 }
 ```
 
-- A **method value** like `c.Add` is a function that **remembers its receiver**. `add(3)` means `c.Add(3)`. Its type is `func(int)`, so you can pass it as a callback (lesson 8.11).
+- A **method value** like `c.Add` is a function that **remembers its receiver**. `add(3)` means `c.Add(3)`. Its type is `func(int)`, so you can pass it as a callback ([Functions as values](function-values)).
 - A **method expression** like `(*Counter).Show` is written with the type, not a value. It turns the method into a plain function that takes the receiver as its **first argument**: `show(&c)`. For a value receiver, you write the type without `*`, for example `Celsius.ToF`. Method expressions are rare; it's enough to recognise them.
 
 ### Putting it together

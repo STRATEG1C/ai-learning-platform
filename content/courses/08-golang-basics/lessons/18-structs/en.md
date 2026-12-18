@@ -43,14 +43,14 @@ func main() {
 }
 ```
 
-`type Learner struct { ... }` defines a new type, the same way `type Celsius float64` did in lesson 8.05. Each line inside is a **field**: a name and a type. Fields of the same type can share a line: `Name, Email string`.
+`type Learner struct { ... }` defines a new type, the same way `type Celsius float64` did in [Basic types](basic-types). Each line inside is a **field**: a name and a type. Fields of the same type can share a line: `Name, Email string`.
 
 `Learner{...}` is a **struct literal**: it creates a value of the type. You read a field with a dot, `ana.Name`, and change it with `=`, like any variable.
 
 `%v` prints only the values; `%+v` also prints the field names, which is easier to read when you debug.
 
 :::note
-Field names follow the same rule as other names (lesson 8.03): `Name` with a capital letter is exported and visible to other packages, `name` is not. This matters for JSON later in this lesson.
+Field names follow the same rule as other names ([The parts of a program](parts-of-a-program)): `Name` with a capital letter is exported and visible to other packages, `name` is not. This matters for JSON later in this lesson.
 :::
 
 ### Literals and the zero value
@@ -120,7 +120,7 @@ func main() {
 
 - `b := a` copies every field. Changing `b` doesn't touch `a`.
 - `==` compares two structs field by field. It works when all fields can be compared, like strings and numbers. A struct with a slice or map field can't be compared with `==`.
-- To let a function change the caller's struct, pass a pointer, as you did with other variables in lesson 8.14.
+- To let a function change the caller's struct, pass a pointer, as you did with other variables in [Pointers](pointers).
 
 Inside `levelUp`, `l` is a `*Learner`, yet you write `l.Level`, not `(*l).Level`. Go follows the pointer for you when you use a dot. You'll often create the pointer right away: `p := &Learner{Name: "Bo"}`.
 

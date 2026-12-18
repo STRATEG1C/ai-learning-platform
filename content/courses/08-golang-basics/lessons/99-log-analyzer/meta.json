@@ -1,0 +1,9 @@
+{
+  "id": "8.B",
+  "slug": "log-analyzer",
+  "order": 99,
+  "type": "boss",
+  "xp": 280,
+  "durationMin": 180,
+  "status": "draft"
+}

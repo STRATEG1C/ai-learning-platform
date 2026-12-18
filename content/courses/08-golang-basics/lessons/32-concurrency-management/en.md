@@ -20,7 +20,7 @@ As before, every example is a complete program: put it in `main.go` and run `go 
 
 ### Stopping goroutines with a context
 
-In lesson 8.29 you saw that you can't kill a goroutine from outside: it has to stop by itself. So you need a way to tell it "please stop now". In Go, a **context** carries that message. It's a value of type `context.Context` from the `context` package:
+In [Goroutines](goroutines) you saw that you can't kill a goroutine from outside: it has to stop by itself. So you need a way to tell it "please stop now". In Go, a **context** carries that message. It's a value of type `context.Context` from the `context` package:
 
 ```go
 package main
@@ -58,7 +58,7 @@ func main() {
 ```
 
 - `context.Background()` is the empty starting context. `context.WithCancel` makes a new context from it and returns a **cancel function**; calling `cancel()` cancels the context.
-- `ctx.Done()` returns a channel that is closed on cancel. A receive from a closed channel never blocks (lesson 8.30), so the `select` picks `<-ctx.Done()` and `count` returns.
+- `ctx.Done()` returns a channel that is closed on cancel. A receive from a closed channel never blocks ([Channels](channels)), so the `select` picks `<-ctx.Done()` and `count` returns.
 - `ctx.Err()` tells you why the context ended. It is `nil` while the context is active.
 - The output is `1 2 3`, then `count: stopped`, then `main: context canceled`: `wg.Wait()` waits until `count` has returned.
 
@@ -77,7 +77,7 @@ ctx, cancel := context.WithTimeout(context.Background(), 50*time.Millisecond)
 defer cancel()
 ```
 
-`ctx.Err()` returns `context.Canceled` after `cancel()`, and `context.DeadlineExceeded` when the time is over. They are sentinel errors (lesson 8.26): if you wrap them with `%w`, check them with `errors.Is`, not `==`.
+`ctx.Err()` returns `context.Canceled` after `cancel()`, and `context.DeadlineExceeded` when the time is over. They are sentinel errors ([Error handling](error-handling)): if you wrap them with `%w`, check them with `errors.Is`, not `==`.
 
 A context made from `ctx`, like `context.WithTimeout(ctx, ...)`, is also cancelled when `ctx` is, so one `cancel()` in `main` can stop all the work below it. You'll see a full timeout program in "Putting it together".
 
@@ -90,7 +90,7 @@ explanation: "`ctx.Err()` is `nil` while the context is active. It changes only 
 
 ### Data races and the race detector
 
-A **data race** happens when two goroutines use the same variable at the same time, at least one of them writes, and nothing synchronizes them. In lesson 8.31 you saw the result: lost updates. Races are hard to find, because the program often looks fine. This one almost always prints `2`:
+A **data race** happens when two goroutines use the same variable at the same time, at least one of them writes, and nothing synchronizes them. In [Select and synchronization](select-and-sync) you saw the result: lost updates. Races are hard to find, because the program often looks fine. This one almost always prints `2`:
 
 ```go
 package main
@@ -127,7 +127,7 @@ Found 1 data race(s)
 exit status 66
 ```
 
-The report names both lines: the `count++` in the goroutine (line 11) and the one in `main` (line 12). The result was right this time, but the program is still wrong: another run can lose an update. Fix it with a `sync.Mutex` or an `atomic.Int64` (lesson 8.31), and the report disappears.
+The report names both lines: the `count++` in the goroutine (line 11) and the one in `main` (line 12). The result was right this time, but the program is still wrong: another run can lose an update. Fix it with a `sync.Mutex` or an `atomic.Int64` ([Select and synchronization](select-and-sync)), and the report disappears.
 
 :::note
 The race detector needs cgo, Go's bridge to C, so on Windows you must install a C compiler (for example, MinGW-w64) first. It finds only races that really happen during the run and makes the program slower, so use it while developing and testing: `go test -race ./...`.
@@ -135,7 +135,7 @@ The race detector needs cgo, Go's bridge to C, so on Windows you must install a 
 
 ### Deadlocks
 
-A **deadlock** means goroutines wait for each other forever. The two classic causes are **waiting on a channel that nobody uses** (lesson 8.30) and **waiting on a lock that is never released**. For example, when a goroutine calls `mu.Lock()` twice on the same mutex, the second `Lock` waits for an `Unlock` that can never come. You'll see an error like this:
+A **deadlock** means goroutines wait for each other forever. The two classic causes are **waiting on a channel that nobody uses** ([Channels](channels)) and **waiting on a lock that is never released**. For example, when a goroutine calls `mu.Lock()` twice on the same mutex, the second `Lock` waits for an `Unlock` that can never come. You'll see an error like this:
 
 ```text
 fatal error: all goroutines are asleep - deadlock!
@@ -199,7 +199,7 @@ Without synchronization, one goroutine may **not see** what another wrote, or se
 | `sync.WaitGroup` | everything a goroutine did is visible after `Wait` returns |
 | `sync/atomic` | a value stored atomically is seen by an atomic `Load` |
 
-That's why "write into a slice by index, then `wg.Wait()`" from lesson 8.29 works. A plain `bool` flag that one goroutine sets and another reads in a loop has no such order: it's a data race, and the reader may never see the change.
+That's why "write into a slice by index, then `wg.Wait()`" from [Goroutines](goroutines) works. A plain `bool` flag that one goroutine sets and another reads in a loop has no such order: it's a data race, and the reader may never see the change.
 
 ### Putting it together
 
@@ -422,7 +422,7 @@ fatal error: all goroutines are asleep - deadlock!
 goroutine 1 [sync.WaitGroup.Wait]:
 ```
 
-`work` gets a copy, so `Done` lowers the copy's counter, and `main` waits forever. It's the same trap as copying a mutex in lesson 8.31. Pass a pointer, `wg *sync.WaitGroup`, or use `wg.Go` with a closure; `go vet` reports `passes lock by value`.
+`work` gets a copy, so `Done` lowers the copy's counter, and `main` waits forever. It's the same trap as copying a mutex in [Select and synchronization](select-and-sync). Pass a pointer, `wg *sync.WaitGroup`, or use `wg.Go` with a closure; `go vet` reports `passes lock by value`.
 
 ## ❓ Quiz
 

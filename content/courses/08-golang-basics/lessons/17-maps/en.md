@@ -80,7 +80,7 @@ func main() {
 
 What happens if you read a key that isn't there? There's no error. You get the **zero value** of the value type: with `scores := map[string]int{"Ana": 90, "Dan": 0}`, both `scores["Zoe"]` and `scores["Dan"]` give `0`.
 
-This is handy for counting (you'll see it below), but here it hides something: Zoe has no score, while Dan scored 0. To tell them apart, use the **comma-ok** form. It's the same `(value, ok)` habit you saw for functions in lesson 8.10:
+This is handy for counting (you'll see it below), but here it hides something: Zoe has no score, while Dan scored 0. To tell them apart, use the **comma-ok** form. It's the same `(value, ok)` habit you saw for functions in [Functions](functions):
 
 ```go
 package main
@@ -118,7 +118,7 @@ explanation: "A missing key gives the zero value of the value type, `false` for 
 
 ### make and the nil map
 
-You can also create an empty map with `make`, as you did for slices in lesson 8.16:
+You can also create an empty map with `make`, as you did for slices in [Slices](slices):
 
 ```go
 package main
@@ -242,7 +242,7 @@ You'll see an error like this:
 ./main.go:4:16: invalid map key type []string
 ```
 
-An array works, because arrays can be compared (lesson 8.15). For example, a board position as `[2]int`:
+An array works, because arrays can be compared ([Arrays](arrays)). For example, a board position as `[2]int`:
 
 ```go
 package main
@@ -269,7 +269,7 @@ explanation: "A slice can't be compared with `==`, so `[]int` can't be a key. Ar
 
 ### Maps are shared, not copied
 
-In lesson 8.10 you saw that parameters are copies. A map is different: the map variable only **refers** to the data. Assigning it or passing it to a function copies the reference, so both names see the same entries:
+In [Functions](functions) you saw that parameters are copies. A map is different: the map variable only **refers** to the data. Assigning it or passing it to a function copies the reference, so both names see the same entries:
 
 ```go
 package main

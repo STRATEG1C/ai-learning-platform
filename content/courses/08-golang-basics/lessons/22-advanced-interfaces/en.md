@@ -5,7 +5,7 @@ summary: "Hold any value with any, get the concrete type back with type assertio
 
 ## 🎯 Goal
 
-In lesson 8.21 you used interfaces to work with any type that has the right methods. Sometimes you need the opposite: you have an interface value and want to know what is really inside it. This lesson shows how to look inside, and how to avoid one famous interface trap.
+In [Interfaces](interfaces) you used interfaces to work with any type that has the right methods. Sometimes you need the opposite: you have an interface value and want to know what is really inside it. This lesson shows how to look inside, and how to avoid one famous interface trap.
 
 In this lesson you will learn:
 
@@ -40,7 +40,7 @@ func main() {
 }
 ```
 
-`any` is an alias (lesson 8.05), so `any` and `interface{}` are the same type. Prefer `any`; it's easier to read. Like every interface value, `v` holds a dynamic type and a dynamic value (lesson 8.21), so it can hold an `int` first and a `string` later. You've used `any` all along: `fmt.Println` is declared as `func Println(a ...any) (n int, err error)`. That's why it accepts values of every type.
+`any` is an alias ([Basic types](basic-types)), so `any` and `interface{}` are the same type. Prefer `any`; it's easier to read. Like every interface value, `v` holds a dynamic type and a dynamic value ([Interfaces](interfaces)), so it can hold an `int` first and a `string` later. You've used `any` all along: `fmt.Println` is declared as `func Println(a ...any) (n int, err error)`. That's why it accepts values of every type.
 
 The price: you can't do much with an `any` directly. `v + 1` doesn't compile, even when `v` holds an `int`, because the compiler only knows that `v` is an `any`. To use the value, you need to get it back out.
 
@@ -66,7 +66,7 @@ func main() {
 
 - `n := v.(int)` gives you a real `int`, so `n + 1` works.
 - If you're wrong, the one-value form **panics**. `v.(string)` alone would stop the program with `panic: interface conversion: interface {} is int, not string`.
-- The **comma-ok** form `s, ok := v.(string)` never panics. When the type is wrong, `ok` is `false` and `s` is the zero value of `string`. It's the same comma-ok idea you know from maps (lesson 8.17).
+- The **comma-ok** form `s, ok := v.(string)` never panics. When the type is wrong, `ok` is `false` and `s` is the zero value of `string`. It's the same comma-ok idea you know from maps ([Maps](maps)).
 
 `T` can also be an interface. Then the question is "does the value inside `v` have these methods?":
 
@@ -130,7 +130,7 @@ other type: string
 - **`case nil`** matches an interface that holds nothing at all.
 - **`default`** catches every other type. Here `x` is also an `any`.
 
-Cases are checked from top to bottom, and the first match wins, as in a normal `switch` (lesson 8.08).
+Cases are checked from top to bottom, and the first match wins, as in a normal `switch` ([Conditions: if and switch](conditionals)).
 
 ### Embedding interfaces
 
@@ -286,7 +286,7 @@ title    "Go Basics"
 - `4.8` is a `float64`, which no case lists, so `default` reports it instead of guessing.
 
 :::tip
-`any` throws away the type checks the compiler does for you. Prefer concrete types and small interfaces whenever you know what you need, and keep `any` for really mixed data like the map above. For code that works with many types in a type-safe way, Go has generics (lesson 8.24).
+`any` throws away the type checks the compiler does for you. Prefer concrete types and small interfaces whenever you know what you need, and keep `any` for really mixed data like the map above. For code that works with many types in a type-safe way, Go has generics ([Generics](generics)).
 :::
 
 ## 🛠 Try it
@@ -445,5 +445,5 @@ With two types in one case, `x` stays an `any`. Give each type its own case, `ca
 - question: "When should you prefer `any` over a concrete type or a small interface?"
   options: ["Always, it's more flexible", "When the data is really mixed and you can't know the types in advance", "Whenever a function has more than one parameter", "Never, `any` is deprecated"]
   answer: 1
-  explanation: "`any` loses the compiler's type checks, so use it only for really mixed data. Otherwise use concrete types, small interfaces or generics (lesson 8.24)."
+  explanation: "`any` loses the compiler's type checks, so use it only for really mixed data. Otherwise use concrete types, small interfaces or generics (“Generics”)."
 ```

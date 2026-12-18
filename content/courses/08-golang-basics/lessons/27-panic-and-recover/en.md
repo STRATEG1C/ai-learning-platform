@@ -5,7 +5,7 @@ summary: "Understand what a panic does, how it travels up through your functions
 
 ## 🎯 Goal
 
-You've already seen programs stop with `panic: ...` on a nil map or a wrong index. In lesson 8.26 you handled problems with error values. This lesson explains the other mechanism: what a panic really does, how to catch one, and why you should use it rarely.
+You've already seen programs stop with `panic: ...` on a nil map or a wrong index. In [Error handling](error-handling) you handled problems with error values. This lesson explains the other mechanism: what a panic really does, how to catch one, and why you should use it rarely.
 
 In this lesson you will learn:
 
@@ -31,7 +31,7 @@ A **panic** is Go's way to say "something went so wrong that this code can't go 
 | Writing to a `nil` map | `panic: assignment to entry in nil map` | 8.17 |
 | A failed type assertion | `panic: interface conversion: interface {} is int, not string` | 8.22 |
 
-All of them are **bugs** in the program, not problems with the outside world. A missing file or a wrong user input is normal; you handle those with errors (lesson 8.26). A panic means the code itself is wrong.
+All of them are **bugs** in the program, not problems with the outside world. A missing file or a wrong user input is normal; you handle those with errors ([Error handling](error-handling)). A panic means the code itself is wrong.
 
 ### Calling panic yourself
 
@@ -70,7 +70,7 @@ goroutine 1 [running]:
 
 ### How a panic travels
 
-When a function panics, it stops right there. But it doesn't vanish without a trace: Go runs its **deferred calls** (lesson 8.12), then returns to the caller, which also stops and runs its deferred calls, and so on up to `main`:
+When a function panics, it stops right there. But it doesn't vanish without a trace: Go runs its **deferred calls** ([Scope and defer](scope-and-defer)), then returns to the caller, which also stops and runs its deferred calls, and so on up to `main`:
 
 ```go
 package main
@@ -152,7 +152,7 @@ recovered: something broke
 main goes on
 ```
 
-- `recover()` returns the value that was passed to `panic`, here the string `"something broke"`. Its type is `any` (lesson 8.22), because `panic` accepts any value.
+- `recover()` returns the value that was passed to `panic`, here the string `"something broke"`. Its type is `any` ([More about interfaces](advanced-interfaces)), because `panic` accepts any value.
 - After `recover`, the panic is over. `risky` returns normally to `main`, which goes on.
 - When there is no panic, `recover()` returns `nil`. That's why the code checks `r != nil`.
 - The rest of `risky` after the `panic` line never runs. `recover` saves the caller, not the function that panicked.
@@ -163,7 +163,7 @@ main goes on
 
 ### Turning a panic into an error
 
-Often you want the caller to get a normal error instead of a crash. You can do it with a deferred `recover` and a **named result** (lesson 8.10):
+Often you want the caller to get a normal error instead of a crash. You can do it with a deferred `recover` and a **named result** ([Functions](functions)):
 
 ```go
 package main
@@ -200,7 +200,7 @@ In real code, check `b == 0` and return an error before dividing. Use this patte
 
 ### Panic or error?
 
-Use an **error** for everything that can normally go wrong: bad input, a missing file, a network problem. The caller can react to it, as you saw in lesson 8.26. Use a **panic** only when continuing makes no sense:
+Use an **error** for everything that can normally go wrong: bad input, a missing file, a network problem. The caller can react to it, as you saw in [Error handling](error-handling). Use a **panic** only when continuing makes no sense:
 
 - **A programmer's bug:** a value that "can't happen", like `level(5)` when the code only ever creates levels 1 to 3.
 - **Setup that must work:** a `Must...` function. It returns the result directly and panics instead of returning an error.

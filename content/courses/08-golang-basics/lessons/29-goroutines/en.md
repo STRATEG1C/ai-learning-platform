@@ -35,7 +35,7 @@ Go gives you concurrency with goroutines. If your computer has several cores, Go
 
 ### Starting a goroutine
 
-A **goroutine** is a function running on its own, next to the rest of the program. In lesson 8.27 you saw that `main` itself runs in goroutine 1. To start a new one, write `go` before a function call:
+A **goroutine** is a function running on its own, next to the rest of the program. In [Panic and recover](panic-and-recover) you saw that `main` itself runs in goroutine 1. To start a new one, write `go` before a function call:
 
 ```go
 package main
@@ -54,11 +54,11 @@ func main() {
 
 Most of the time, this prints only `main: done`. Where is `hello, Ana`? The `go` statement starts `greet` and returns at once; it doesn't wait. `main` prints its line and returns. **When `main` returns, the program ends, and all other goroutines stop with it**, finished or not. On some runs `greet` might print, and that's exactly the problem: you can't rely on it.
 
-The life of a goroutine is short and simple. It **starts** with `go`, **runs** its function, and **ends** when the function returns. There's no way to stop a goroutine from outside. If you need that, the goroutine must check for a "please stop" signal itself; you'll learn how in lesson 8.32.
+The life of a goroutine is short and simple. It **starts** with `go`, **runs** its function, and **ends** when the function returns. There's no way to stop a goroutine from outside. If you need that, the goroutine must check for a "please stop" signal itself; you'll learn how in [Managing concurrency](concurrency-management).
 
 ### Waiting for goroutines
 
-A first idea is to make `main` sleep for a while. `time.Sleep` pauses the current goroutine; `time.Millisecond` is one thousandth of a second. This example also starts an **anonymous function** (lesson 8.11); don't forget the `()` at the end, which calls it:
+A first idea is to make `main` sleep for a while. `time.Sleep` pauses the current goroutine; `time.Millisecond` is one thousandth of a second. This example also starts an **anonymous function** ([Functions as values](function-values)); don't forget the `()` at the end, which calls it:
 
 ```go
 package main
@@ -111,7 +111,7 @@ This time the output is the same on every run: `hello from a goroutine`, then `m
 
 ### Getting results back
 
-A goroutine can't return a value to the caller: `go` throws the results away. Until you learn channels in lesson 8.30, here is a safe way: make a slice with one element per task, and let **each goroutine write only to its own element**:
+A goroutine can't return a value to the caller: `go` throws the results away. Until you learn channels in [Channels](channels), here is a safe way: make a slice with one element per task, and let **each goroutine write only to its own element**:
 
 ```go
 package main
@@ -153,7 +153,7 @@ explanation: "Writing different elements of a slice from different goroutines is
 
 ### Cheap goroutines and the scheduler
 
-Goroutines are cheap. Each one starts with a small stack of a few kilobytes that grows when needed (lesson 8.19). Starting 10 000 of them is no problem:
+Goroutines are cheap. Each one starts with a small stack of a few kilobytes that grows when needed ([Memory management](memory)). Starting 10 000 of them is no problem:
 
 ```go
 package main
@@ -398,7 +398,7 @@ func main() {
 }
 ```
 
-There's no error, but the program often prints less than `1000`, a different number on each run. Two goroutines can read the same old slice at the same moment, and one `append` overwrites the other. Create the slice with `make([]int, 1000)` and write `results[i] = i`. Lesson 8.31 shows other ways to share data.
+There's no error, but the program often prints less than `1000`, a different number on each run. Two goroutines can read the same old slice at the same moment, and one `append` overwrites the other. Create the slice with `make([]int, 1000)` and write `results[i] = i`. [Select and synchronization](select-and-sync) shows other ways to share data.
 
 **Expecting a result from go.**
 

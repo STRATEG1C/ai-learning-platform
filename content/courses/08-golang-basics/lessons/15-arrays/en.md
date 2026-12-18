@@ -120,7 +120,7 @@ day 5 23
 average: 23.1
 ```
 
-`range` over an array works like `range` over a string (lesson 8.09): it gives the index and a **copy** of the item. Use `_` when you only need one of them. To change the items, write to `temps[i]`, as the first loop does; changing `t` would only change the copy.
+`range` over an array works like `range` over a string ([Loops](loops)): it gives the index and a **copy** of the item. Use `_` when you only need one of them. To change the items, write to `temps[i]`, as the first loop does; changing `t` would only change the copy.
 
 #### Indexes that don't exist
 
@@ -179,10 +179,10 @@ func main() {
 ```
 
 - `b := a` copies the three numbers, so changing `b` leaves `a` alone.
-- `addBonus` gets a copy too, like any parameter (lesson 8.10). Its change is lost.
-- `addBonusPtr` gets a **pointer** to `a`, as in lesson 8.14, so it changes the caller's array. With a pointer to an array, Go lets you write `scores[0]` instead of `(*scores)[0]`.
+- `addBonus` gets a copy too, like any parameter ([Functions](functions)). Its change is lost.
+- `addBonusPtr` gets a **pointer** to `a`, as in [Pointers](pointers), so it changes the caller's array. With a pointer to an array, Go lets you write `scores[0]` instead of `(*scores)[0]`.
 
-Copying is cheap for a small array, but a function that takes `[10000]int` copies 10,000 numbers on every call. That's one reason Go programs usually use **slices** instead, which you'll learn in lesson 8.16.
+Copying is cheap for a small array, but a function that takes `[10000]int` copies 10,000 numbers on every call. That's one reason Go programs usually use **slices** instead, which you'll learn in [Slices](slices).
 
 #### Comparing arrays
 
@@ -248,7 +248,7 @@ Output:
 
 - `board[1][1]` means "row 1, then column 1 inside that row".
 - `range board` gives the row indexes, and `range board[row]` the column indexes of that row.
-- `string(line[:])` turns a row of runes into text. `line[:]` makes a slice of the whole array, which `string` can convert; you'll see why in lesson 8.16.
+- `string(line[:])` turns a row of runes into text. `line[:]` makes a slice of the whole array, which `string` can convert; you'll see why in [Slices](slices).
 
 Every row has the same length, and the whole board is one value: `saved := board` copies all 9 cells.
 
@@ -403,7 +403,7 @@ You'll see an error like this:
 ./main.go:11:20: cannot use scores (variable of type [4]int) as [3]int value in argument to total
 ```
 
-`[4]int` and `[3]int` are different types, so a function for one can't take the other. Use arrays of the same length, or a slice (lesson 8.16) when the length can vary.
+`[4]int` and `[3]int` are different types, so a function for one can't take the other. Use arrays of the same length, or a slice ([Slices](slices)) when the length can vary.
 
 **Going one step too far in a loop.**
 

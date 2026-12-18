@@ -5,7 +5,7 @@ summary: "Work with text in Go: Unicode code points, the unicode and strings pac
 
 ## 🎯 Goal
 
-Almost every program handles text: names, messages, search terms. In lesson 8.05 you saw that a string is UTF-8 bytes and that a rune is one character. Now you learn to work with that text: check and change characters, cut and search strings, and do it safely with any language.
+Almost every program handles text: names, messages, search terms. In [Basic types](basic-types) you saw that a string is UTF-8 bytes and that a rune is one character. Now you learn to work with that text: check and change characters, cut and search strings, and do it safely with any language.
 
 In this lesson you will learn:
 
@@ -84,7 +84,7 @@ Don't write checks like `r >= 'a' && r <= 'z'` to find letters. They miss `é`, 
 
 ### Indexing and slicing work with bytes
 
-You saw in lesson 8.05 that `s[i]` gives a **byte**. **Slicing** `s[a:b]` gives a new string with the bytes from position `a` up to, but not including, `b`. Leave out `a` to start at 0, or `b` to go to the end.
+You saw in [Basic types](basic-types) that `s[i]` gives a **byte**. **Slicing** `s[a:b]` gives a new string with the bytes from position `a` up to, but not including, `b`. Leave out `a` to start at 0, or `b` to go to the end.
 
 The positions are **byte** positions, not character positions. Here is how `"héllo"` is stored:
 
@@ -198,7 +198,7 @@ explanation: "`ToUpper` returns a new string and doesn't change `s`. You'd need 
 
 ### Converting to bytes and runes
 
-You can convert a string to a list of its bytes, `[]byte`, or to a list of its characters, `[]rune`. Such a list is called a **slice**; you'll learn slices in lesson 8.16. For now, you need only three things: `len` gives its length, `x[i]` reads or **changes** one element, and `string(x)` turns it back into a string.
+You can convert a string to a list of its bytes, `[]byte`, or to a list of its characters, `[]rune`. Such a list is called a **slice**; you'll learn slices in [Slices](slices). For now, you need only three things: `len` gives its length, `x[i]` reads or **changes** one element, and `string(x)` turns it back into a string.
 
 ```go
 package main

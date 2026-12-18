@@ -5,7 +5,7 @@ summary: "Write your own functions: parameters, return values, several results a
 
 ## 🎯 Goal
 
-A **function** is a named piece of code you can run again and again. You've already called many, such as `fmt.Println` and `strconv.Atoi`, and in lesson 8.03 you saw a first one of your own. Now you'll write them properly, so you can split a program into small parts that each do one job.
+A **function** is a named piece of code you can run again and again. You've already called many, such as `fmt.Println` and `strconv.Atoi`, and in [The parts of a program](parts-of-a-program) you saw a first one of your own. Now you'll write them properly, so you can split a program into small parts that each do one job.
 
 In this lesson you will learn:
 
