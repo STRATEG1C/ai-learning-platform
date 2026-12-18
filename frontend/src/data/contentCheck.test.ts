@@ -494,3 +494,39 @@ describe('checkContent: categories', () => {
     ]);
   });
 });
+
+describe('checkContent: lesson links', () => {
+  const withLink = (href: string) => ({
+    [`${L}/en.md`]: md(lessonBody(`See [the boss](${href}).`)),
+  });
+
+  it('accepts links to lessons of the same course and of another course', () => {
+    expect(run(withLink('boss')).errors).toEqual([]);
+    expect(run(withLink('boss#step-1')).errors).toEqual([]);
+    expect(run(withLink('../basics/setup')).errors).toEqual([]);
+    expect(run(withLink('https://go.dev/doc')).errors).toEqual([]);
+  });
+
+  it('reports links to unknown lessons and unsupported forms', () => {
+    expect(messages(run(withLink('nope')).errors)).toEqual([
+      `${L}/en.md: Link to unknown lesson "nope"`,
+    ]);
+    expect(messages(run(withLink('../other/setup')).errors)).toEqual([
+      `${L}/en.md: Link to unknown lesson "../other/setup"`,
+    ]);
+    expect(messages(run(withLink('/en/basics/setup')).errors)).toEqual([
+      `${L}/en.md: Unsupported link "/en/basics/setup" (use "slug" or "../course-id/slug")`,
+    ]);
+  });
+
+  it('ignores links inside code', () => {
+    const body = lessonBody('`[x](nope)`\n\n```go\n// [x](nope)\n```');
+    expect(run({ [`${L}/en.md`]: md(body) }).errors).toEqual([]);
+  });
+
+  it('rejects lesson links in course files', () => {
+    expect(messages(run({ [`${S}/en.md`]: md('See [setup](setup).') }).errors)).toEqual([
+      `${S}/en.md: Links to lessons work only in lesson files: "setup"`,
+    ]);
+  });
+});

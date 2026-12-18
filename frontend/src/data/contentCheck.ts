@@ -69,7 +69,13 @@ interface LocaleDoc {
   quiz: QuizQuestion[] | null;
   /** Group titles by id (course files only). */
   groups: Record<string, string>;
+  /** Markdown links outside code, with lines relative to `body`. */
+  links: Array<{ href: string; line: number }>;
 }
+
+const EXTERNAL_LINK = /^(https?:|mailto:|#)/i;
+/** A link to another lesson: `slug` in the same course, or `../course-id/slug`; an optional `#anchor`. */
+const LESSON_LINK = /^(?:\.\.\/([a-z0-9-]+)\/)?([a-z0-9-]+)(?:#[\w-]+)?$/;
 
 /** Checks the whole content folder. Pure: gets file paths (relative to content/) and texts. */
 export function checkContent(
@@ -250,9 +256,16 @@ export function checkContent(
       text.replace(/^\uFEFF/, '').split(/\r?\n/).length - parsed.body.split(/\r?\n/).length;
     const titles = fm.success ? (fm.data as { groups?: Record<string, string> }).groups : undefined;
     const groups = titles ?? {};
-    const doc: LocaleDoc = { path, body: parsed.body, offset, quiz: null, groups };
+    const scan = scanMarkdown(parsed.body);
+    const doc: LocaleDoc = {
+      path,
+      body: parsed.body,
+      offset,
+      quiz: null,
+      groups,
+      links: scan.links,
+    };
     if (kind === 'lesson') {
-      const scan = scanMarkdown(parsed.body);
       // Headings are translated, so only the English file is checked. Bosses have no quiz.
       if (locale === 'en') {
         const headings = scan.headings.map((h) => h.text);
@@ -313,7 +326,15 @@ export function checkContent(
         warn(path, 'Code block without a language', line + offset);
       }
     } else {
-      const scan = scanMarkdown(parsed.body);
+      for (const link of scan.links) {
+        if (!EXTERNAL_LINK.test(link.href)) {
+          error(
+            path,
+            `Links to lessons work only in lesson files: "${link.href}"`,
+            link.line + offset,
+          );
+        }
+      }
       for (const d of scan.directives) {
         if (!KNOWN_DIRECTIVES.has(d.name))
           warn(path, `Unknown directive ":::${d.name}"`, d.line + offset);
@@ -391,6 +412,9 @@ export function checkContent(
       }
     }
   };
+
+  /** Lesson docs whose links are checked once every course's lessons are known. */
+  const linkDocs: Array<{ courseId: string | undefined; doc: LocaleDoc }> = [];
 
   const sortedCourses = [...courses.values()].sort((a, b) => a.dir.localeCompare(b.dir));
   const requiresById = new Map(
@@ -504,10 +528,39 @@ export function checkContent(
       if (en) {
         for (const [locale, doc] of docs) if (locale !== 'en' && doc) compareQuiz(en, doc);
       }
+      for (const doc of docs.values()) if (doc) linkDocs.push({ courseId: meta?.id, doc });
     }
   }
 
   for (const metaPath of unusedCategories.values()) warn(metaPath, 'Category has no courses');
+
+  // Links between lessons: `[Title](slug)` or `[Title](../course-id/slug)`.
+  const slugsByCourse = new Map(
+    sortedCourses.flatMap((c) =>
+      c.meta
+        ? [[c.meta.id, new Set(c.lessons.flatMap((l) => (l.meta ? [l.meta.slug] : [])))] as const]
+        : [],
+    ),
+  );
+  for (const { courseId, doc } of linkDocs) {
+    for (const { href, line } of doc.links) {
+      if (EXTERNAL_LINK.test(href)) continue;
+      const match = LESSON_LINK.exec(href);
+      if (!match) {
+        error(
+          doc.path,
+          `Unsupported link "${href}" (use "slug" or "../course-id/slug")`,
+          line + doc.offset,
+        );
+        continue;
+      }
+      const target = match[1] ?? courseId;
+      const slug = match[2] ?? '';
+      if (!target || !slugsByCourse.get(target)?.has(slug)) {
+        error(doc.path, `Link to unknown lesson "${href}"`, line + doc.offset);
+      }
+    }
+  }
 
   // 3. Coverage: share of course + lesson .md files present per locale.
   const coverage: CheckResult['coverage'] = {};

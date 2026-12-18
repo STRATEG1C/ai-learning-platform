@@ -30,7 +30,8 @@ Also read:
 - **Explain every new term** the first time it appears, in plain words. Then use it consistently.
 - **Show, then explain:** a small example first, then what it does and why.
 - **Plain English** at about B2 level, so translators and non-native readers can follow. Avoid idioms and jokes that don't translate.
-- **No forward references** to topics from later lessons, unless you say so explicitly ("you'll learn how in lesson 1.13"). A lesson may only use concepts from **earlier** lessons and its own.
+- **No forward references** to topics from later lessons, unless you say so explicitly ("you'll learn how in [Functions](functions)"). A lesson may only use concepts from **earlier** lessons and its own.
+- **Refer to another lesson by a link with its title, not by its number:** `as you saw in [Basic types](basic-types)`. The link target is the lesson's `slug` (same course) or `../course-id/slug` (another course); `npm run content:check` reports links to unknown lessons. Inside fenced blocks (quiz, check, flow, tabs, facts) links don't render: write the title in quotes there, like “Basic types”.
 
 ## 4. Python version and code
 

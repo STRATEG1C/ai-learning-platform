@@ -9,6 +9,7 @@ import {
 } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { ExtraProps } from 'react-markdown';
+import { Link, useInRouterContext, useLocation } from 'react-router';
 import { VisuallyHidden } from '@/components/VisuallyHidden';
 import { LessonBlock } from '@/features/lesson/blocks/LessonBlock';
 import { Quiz } from '@/features/lesson/quiz/Quiz';
@@ -65,6 +66,13 @@ export function MarkdownLink(props: Props<'a'>) {
         <ExternalLink className={styles.externalIcon} size={14} aria-hidden="true" />
         <VisuallyHidden> {t('lesson.externalLink')}</VisuallyHidden>
       </a>
+    );
+  }
+  if (href && !href.startsWith('#') && !/^[a-z][a-z0-9+.-]*:/i.test(href)) {
+    return (
+      <LessonLink {...rest} href={href}>
+        {children}
+      </LessonLink>
     );
   }
   return (
@@ -142,4 +150,37 @@ export function Blockquote(props: Props<'blockquote'>) {
 
 export function Rule(props: Props<'hr'>) {
   return <hr {...omitNode(props)} className={styles.rule} />;
+}
+
+/**
+ * A link to another lesson, written relative to the lesson's URL: `slug` for the same course,
+ * `../course-id/slug` for another. Navigates inside the app instead of reloading the page.
+ */
+function LessonLink({ href, children, ...rest }: ComponentPropsWithoutRef<'a'> & { href: string }) {
+  if (!useInRouterContext()) {
+    return (
+      <a {...rest} className={styles.link} href={href}>
+        {children}
+      </a>
+    );
+  }
+  return (
+    <RouterLessonLink {...rest} href={href}>
+      {children}
+    </RouterLessonLink>
+  );
+}
+
+function RouterLessonLink({
+  href,
+  children,
+  ...rest
+}: ComponentPropsWithoutRef<'a'> & { href: string }) {
+  const { pathname } = useLocation();
+  const url = new URL(href, `http://app${pathname}`);
+  return (
+    <Link {...rest} className={styles.link} to={url.pathname + url.search + url.hash}>
+      {children}
+    </Link>
+  );
 }

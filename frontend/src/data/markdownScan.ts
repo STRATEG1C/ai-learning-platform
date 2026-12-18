@@ -3,11 +3,18 @@ export interface MarkdownScan {
   directives: Array<{ name: string; line: number }>;
   /** Line numbers of code fences opened without a language. */
   fencesWithoutLanguage: number[];
+  /** Targets of Markdown links `[text](href)`, outside code. */
+  links: Array<{ href: string; line: number }>;
 }
 
 /** Line-based scan that ignores everything inside fenced code blocks. */
 export function scanMarkdown(body: string): MarkdownScan {
-  const result: MarkdownScan = { headings: [], directives: [], fencesWithoutLanguage: [] };
+  const result: MarkdownScan = {
+    headings: [],
+    directives: [],
+    fencesWithoutLanguage: [],
+    links: [],
+  };
   let fence: string | null = null;
   body.split(/\r?\n/).forEach((text, index) => {
     const line = index + 1;
@@ -27,6 +34,10 @@ export function scanMarkdown(body: string): MarkdownScan {
       fence = fenceMatch[1];
       if (!fenceMatch[2]?.trim()) result.fencesWithoutLanguage.push(line);
       return;
+    }
+    const prose = text.replace(/(`+)[^`]*?\1/g, '');
+    for (const link of prose.matchAll(/\[[^\]]*\]\(([^)\s]+)\)/g)) {
+      if (link[1]) result.links.push({ href: link[1], line });
     }
     const heading = /^##\s+(.+?)\s*#*\s*$/.exec(text);
     if (heading && heading[1]) {
