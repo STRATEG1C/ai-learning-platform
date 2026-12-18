@@ -4,6 +4,7 @@ import { Loader } from '@/app/Loader';
 import { PageOutlet } from '@/app/PageOutlet';
 import { RootRedirect } from '@/app/RootRedirect';
 import { RouteError } from '@/app/RouteError';
+import type { RouteHandle } from '@/app/routeHandle';
 import { NotFoundPage } from '@/pages/NotFoundPage';
 
 /** Page components are lazy-loaded; each one gets its own chunk. */
@@ -21,6 +22,7 @@ export const routes: RouteObject[] = [
         children: [
           {
             index: true,
+            handle: { fillScreen: true } satisfies RouteHandle,
             lazy: async () => ({
               Component: (await import('@/pages/WorldPage')).WorldPage,
             }),

@@ -20,6 +20,15 @@
   overscroll-behavior: contain;
 }
 
+/*
+ * On a page that fills the screen (the world map), the column adds no height of its own: it takes
+ * the height the page leaves and scrolls inside it, so the footer still fits on screen.
+ */
+[data-fill-screen] .sticky {
+  block-size: 0;
+  min-block-size: 100%;
+}
+
 .sidebar[data-collapsed] {
   inline-size: auto;
 }

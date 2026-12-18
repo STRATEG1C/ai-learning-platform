@@ -11,6 +11,7 @@ import {
 } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router';
+import { Loader } from '@/app/Loader';
 import { VisuallyHidden } from '@/components/VisuallyHidden';
 import { useCatalog, useContentLocale } from '@/data/hooks';
 import { WORLD_HEIGHT, WORLD_WIDTH } from '@/data/schemas';
@@ -23,15 +24,14 @@ import { useLockNote } from '@/features/progress/useLockNote';
 import type { View } from './geometry/view';
 import {
   mistClearings,
-  wildDecorations,
   zoneDecorations,
-  zonePaths,
   zonesBounds,
   ZONE_REACH,
   type Bounds,
   type Zone,
 } from './geometry/worldGeometry';
 import { usePanZoom } from './usePanZoom';
+import { useWorldGeometry } from './useWorldGeometry';
 import styles from './WorldMap.module.css';
 
 /** Used until the stage has a size (and in tests, where nothing has one). */
@@ -68,27 +68,30 @@ export function WorldMap() {
     [courses],
   );
   const bounds = useMemo(() => zonesBounds(zones), [zones]);
-  const outlines = useMemo(() => zonePaths(zones), [zones]);
+  // Computed once per set of zones and cached; null only while it is first computed.
+  const geometry = useWorldGeometry(WORLD, zones);
+  const outlines = geometry?.outlines;
   // The scene only changes with the courses, progress and hover, never while panning.
   const ground = useMemo(
     () => (
       <>
         <rect {...FAR} fill="url(#world-ground)" />
-        {wildDecorations(WORLD, zones).map(({ biome, decoration }, i) => (
+        {geometry?.wild.map(({ biome, decoration }, i) => (
           <g key={i} style={biomeStyle(biome)} className={styles.wild}>
             <MapDecoration biome={biome} decoration={decoration} />
           </g>
         ))}
       </>
     ),
-    [zones],
+    [geometry],
   );
   const land = useMemo(
     () => (
       <>
         {courses.map((course, i) => {
           const zone = zones[i];
-          if (!zone) return null;
+          const outline = outlines?.[i];
+          if (!zone || !outline) return null;
           const locked = (locks.get(course.id)?.length ?? 0) > 0;
           const open = course.status === 'available' && !locked;
           return (
@@ -103,7 +106,7 @@ export function WorldMap() {
               onPointerLeave={open ? () => setHovered(null) : undefined}
               onClick={() => navigate(`/${locale}/${course.id}`)}
             >
-              <path d={outlines[i]} className={styles.zone} />
+              <path d={outline} className={styles.zone} />
               {zoneDecorations(zone, course.biome).map((decoration, j) => (
                 <MapDecoration key={j} biome={course.biome} decoration={decoration} />
               ))}
@@ -164,75 +167,85 @@ export function WorldMap() {
         onKeyDown={handleKeyDown}
         aria-describedby="world-help"
       >
-        <svg className={styles.svg} aria-hidden="true">
-          <defs>
-            <pattern id="world-ground" width="96" height="96" patternUnits="userSpaceOnUse">
-              <path className={styles.groundMark} d="M14 30 q3 -9 6 0 M19 30 q3 -11 6 0" />
-              <path className={styles.groundMark} d="M62 74 q3 -9 6 0 M67 74 q3 -11 6 0" />
-              <circle className={styles.groundDot} cx="70" cy="22" r="2.5" />
-              <circle className={styles.groundDot} cx="28" cy="70" r="2" />
-            </pattern>
-            <radialGradient id="world-clear">
-              <stop offset="0.5" stopColor="black" />
-              <stop offset="1" stopColor="black" stopOpacity="0" />
-            </radialGradient>
-            <radialGradient id="world-faint">
-              <stop offset="0.45" stopColor="black" stopOpacity="0.3" />
-              <stop offset="1" stopColor="black" stopOpacity="0" />
-            </radialGradient>
-          </defs>
-          <g transform={`translate(${shown.x} ${shown.y}) scale(${shown.scale})`}>
-            {ground}
-            {land}
-            {mist}
-          </g>
-        </svg>
-        <ol className={styles.zones}>
-          {courses.map((course, i) => {
-            const zone = zones[i];
-            if (!zone) return null;
-            const radius = zone.r * shown.scale;
-            return (
-              <ZoneItem
-                key={course.id}
-                left={zone.x * shown.scale + shown.x}
-                top={zone.y * shown.scale + shown.y}
-                maxWidth={radius * 2 * ZONE_REACH * LABEL_SHARE}
-                hovered={hovered === course.id}
-                onHover={isLocked(course) ? undefined : (on) => setHovered(on ? course.id : null)}
-              >
-                {isLocked(course) ? (
-                  <LockedZone
-                    course={course}
-                    missing={locks.get(course.id) ?? []}
-                    compact={course.status === 'planned' && radius < COMPACT_BELOW}
-                    onFocus={() => reveal(zone.x, zone.y)}
-                  />
-                ) : (
-                  <ZoneLink
-                    course={course}
-                    isHere={hereId === course.id}
-                    onFocus={() => reveal(zone.x, zone.y)}
-                  />
-                )}
-              </ZoneItem>
-            );
-          })}
-        </ol>
-        <div className={styles.controls}>
-          <button type="button" className={styles.control} onClick={zoomIn}>
-            <Plus size={18} aria-hidden="true" />
-            <VisuallyHidden>{t('world.zoomIn')}</VisuallyHidden>
-          </button>
-          <button type="button" className={styles.control} onClick={zoomOut}>
-            <Minus size={18} aria-hidden="true" />
-            <VisuallyHidden>{t('world.zoomOut')}</VisuallyHidden>
-          </button>
-          <button type="button" className={styles.control} onClick={fit}>
-            <Maximize size={18} aria-hidden="true" />
-            <VisuallyHidden>{t('world.fit')}</VisuallyHidden>
-          </button>
-        </div>
+        {geometry ? (
+          <>
+            <svg className={styles.svg} aria-hidden="true">
+              <defs>
+                <pattern id="world-ground" width="96" height="96" patternUnits="userSpaceOnUse">
+                  <path className={styles.groundMark} d="M14 30 q3 -9 6 0 M19 30 q3 -11 6 0" />
+                  <path className={styles.groundMark} d="M62 74 q3 -9 6 0 M67 74 q3 -11 6 0" />
+                  <circle className={styles.groundDot} cx="70" cy="22" r="2.5" />
+                  <circle className={styles.groundDot} cx="28" cy="70" r="2" />
+                </pattern>
+                <radialGradient id="world-clear">
+                  <stop offset="0.5" stopColor="black" />
+                  <stop offset="1" stopColor="black" stopOpacity="0" />
+                </radialGradient>
+                <radialGradient id="world-faint">
+                  <stop offset="0.45" stopColor="black" stopOpacity="0.3" />
+                  <stop offset="1" stopColor="black" stopOpacity="0" />
+                </radialGradient>
+              </defs>
+              <g transform={`translate(${shown.x} ${shown.y}) scale(${shown.scale})`}>
+                {ground}
+                {land}
+                {mist}
+              </g>
+            </svg>
+            <ol className={styles.zones}>
+              {courses.map((course, i) => {
+                const zone = zones[i];
+                if (!zone) return null;
+                const radius = zone.r * shown.scale;
+                return (
+                  <ZoneItem
+                    key={course.id}
+                    left={zone.x * shown.scale + shown.x}
+                    top={zone.y * shown.scale + shown.y}
+                    maxWidth={radius * 2 * ZONE_REACH * LABEL_SHARE}
+                    hovered={hovered === course.id}
+                    onHover={
+                      isLocked(course) ? undefined : (on) => setHovered(on ? course.id : null)
+                    }
+                  >
+                    {isLocked(course) ? (
+                      <LockedZone
+                        course={course}
+                        missing={locks.get(course.id) ?? []}
+                        compact={course.status === 'planned' && radius < COMPACT_BELOW}
+                        onFocus={() => reveal(zone.x, zone.y)}
+                      />
+                    ) : (
+                      <ZoneLink
+                        course={course}
+                        isHere={hereId === course.id}
+                        onFocus={() => reveal(zone.x, zone.y)}
+                      />
+                    )}
+                  </ZoneItem>
+                );
+              })}
+            </ol>
+            <div className={styles.controls}>
+              <button type="button" className={styles.control} onClick={zoomIn}>
+                <Plus size={18} aria-hidden="true" />
+                <VisuallyHidden>{t('world.zoomIn')}</VisuallyHidden>
+              </button>
+              <button type="button" className={styles.control} onClick={zoomOut}>
+                <Minus size={18} aria-hidden="true" />
+                <VisuallyHidden>{t('world.zoomOut')}</VisuallyHidden>
+              </button>
+              <button type="button" className={styles.control} onClick={fit}>
+                <Maximize size={18} aria-hidden="true" />
+                <VisuallyHidden>{t('world.fit')}</VisuallyHidden>
+              </button>
+            </div>
+          </>
+        ) : (
+          <div className={styles.loading}>
+            <Loader />
+          </div>
+        )}
       </div>
     </section>
   );

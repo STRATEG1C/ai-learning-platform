@@ -1,6 +1,10 @@
+/* Grows into the height the page leaves (see WorldPage), down to a usable minimum. */
 .world {
   display: grid;
+  /* The visually hidden title, the help line, then the stage. */
+  grid-template-rows: auto auto minmax(20rem, 1fr);
   gap: var(--space-2);
+  flex: 1;
 }
 
 .world > h2 {
@@ -16,7 +20,7 @@
 .stage {
   position: relative;
   overflow: hidden;
-  block-size: max(26rem, calc(100dvh - 9rem));
+  min-block-size: 20rem;
   --world-ground: #e8e0c4;
   --world-ground-mark: #cdbf96;
   --world-mist: #f7f4ed;
@@ -44,6 +48,16 @@
     --world-ground-mark: #3d3d30;
     --world-mist: #1b1b18;
   }
+}
+
+/* The map is first computed under this; it covers the stage so the page does not jump. */
+.loading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: var(--world-mist);
+  cursor: progress;
 }
 
 .svg {

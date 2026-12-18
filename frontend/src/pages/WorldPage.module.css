@@ -1,11 +1,16 @@
+/* The map at the end takes whatever height is left, so the page ends at the bottom of the screen. */
 .page {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  display: flex;
+  flex-direction: column;
   gap: var(--space-5);
-  align-content: start;
+  flex: 1;
 }
 
-/* The heading is for screen readers only; out of the grid, it leaves no gap. */
+.page > * {
+  min-inline-size: 0;
+}
+
+/* The heading is for screen readers only; out of the flow, it leaves no gap. */
 .page > h1 {
   position: absolute;
   margin: 0;

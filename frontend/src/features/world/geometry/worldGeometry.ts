@@ -246,6 +246,20 @@ function regionBiome(px: number, py: number): WildBiome {
   return WILD_BIOMES[Math.floor(random() * WILD_BIOMES.length)] ?? 'meadow';
 }
 
+/**
+ * The costly part of the world map: it depends only on where the zones lie, so it is computed once
+ * for a set of zones and cached (see useWorldGeometry).
+ */
+export interface WorldGeometry {
+  /** Each zone's outline, in the order of the zones. */
+  outlines: string[];
+  wild: WildDecoration[];
+}
+
+export function computeWorldGeometry(world: Bounds, zones: Zone[]): WorldGeometry {
+  return { outlines: zonePaths(zones), wild: wildDecorations(world, zones) };
+}
+
 /** A hole in the mist. `faint` ones (planned courses) let the mist thin out but not lift. */
 export interface Clearing {
   x: number;

@@ -57,3 +57,12 @@
     padding-inline: var(--space-6);
   }
 }
+
+/*
+ * A route with handle.fillScreen (the world map) stretches to the bottom of the screen instead of
+ * scrolling: the body takes the height the header and footer leave, and the page fills the main.
+ */
+.shell[data-fill-screen] .main {
+  display: flex;
+  flex-direction: column;
+}
