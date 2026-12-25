@@ -88,7 +88,7 @@ Output:
 390.5
 ```
 
-`import travel_journal.storage` works too, but then you must write the full name each time. A package can also have **sub-packages**: folders inside it with their own `__init__.py`. Small projects rarely need them.
+This works once the project is installed, which you will do later in this lesson. Until then, Python cannot find the package (the subsection about the src layout explains why). `import travel_journal.storage` works too, but then you must write the full name each time. A package can also have **sub-packages**: folders inside it with their own `__init__.py`. Small projects rarely need them.
 
 ### Absolute and relative imports
 
@@ -138,7 +138,7 @@ How do you start the journal? Running `python cli.py` breaks the relative import
 python -m travel_journal
 ```
 
-Python imports the package and runs its `__main__.py` file. Create it:
+Python imports the package and runs its `__main__.py` file. You will run this command from the project folder after you install the project, a few subsections below. Create the file now:
 
 ```python
 # file: src/travel_journal/__main__.py
@@ -239,7 +239,7 @@ Now the package can be imported from anywhere, and the `journal` command exists.
 ]
 ```
 
-Then run the package in both ways:
+The journal looks for `trips.json` in the folder you run it from, so stay in the project folder. Then run the package in both ways:
 
 ```bash
 journal
@@ -260,7 +260,7 @@ The command also accepts the file name: `journal other-trips.json`. If the file 
 
 You created the environment, activated it and installed the project in separate steps. **uv** is a modern tool that does all of this, and is very fast. It manages the project's environment, its dependencies and the Python version. Install it by following the instructions at `docs.astral.sh/uv`, or with `pip install uv`. This lesson used uv 0.13, and its messages change between versions.
 
-Create a new project with a package inside:
+Create a new project with a package inside. Run the command in the folder where you keep your projects, not inside a project. If the `travel-journal` folder from above is there, rename or delete it first: uv will not create a project in a folder that already has one.
 
 ```bash
 uv init --package --vcs none travel-journal
@@ -302,7 +302,7 @@ Poetry is another well-known tool with the same goals. It works in a similar way
 
 ### Putting it together
 
-Now you have the whole skeleton of the travel journal. With uv, you create it like this: run `uv init --package --vcs none travel-journal`, add the files `storage.py`, `cli.py` and `__main__.py` to `src/travel_journal/`, make the `pyproject.toml` from above, create an empty `tests` folder, and run:
+Now you have the whole skeleton of the travel journal. With uv, you create it like this: run `uv init --package --vcs none travel-journal`, add the files `storage.py`, `cli.py` and `__main__.py` to `src/travel_journal/`, make the `pyproject.toml` from above, create an empty `tests` folder, and run these commands in the `travel-journal` folder:
 
 ```bash
 uv run journal
