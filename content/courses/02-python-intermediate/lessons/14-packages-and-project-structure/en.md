@@ -21,18 +21,19 @@ In this lesson you will learn:
 
 In lesson 1.20 you wrote a **module**: one `.py` file you can import. A **package** is a folder of modules, which Python treats as one unit when the folder contains a file named `__init__.py`. That file runs when the package is first imported, and it is often empty or has just a short description.
 
-Here is the package you will build in this lesson, a small travel journal:
+Here is the package you will build in this lesson, a small travel journal. First create a project folder named `travel-journal`, and put everything inside it:
 
 ```text
-src/
-└── travel_journal/
-    ├── __init__.py
-    ├── __main__.py
-    ├── cli.py
-    └── storage.py
+travel-journal/
+└── src/
+    └── travel_journal/
+        ├── __init__.py
+        ├── __main__.py
+        ├── cli.py
+        └── storage.py
 ```
 
-(The extra `src` folder is explained in the subsection about the src layout.)
+(The extra `src` folder is explained in the subsection about the src layout. More files go into `travel-journal` later.)
 
 Start with `storage.py`, which loads and saves trips as JSON (lesson 1.26), using a dataclass (lesson 2.05):
 
@@ -88,7 +89,7 @@ Output:
 390.5
 ```
 
-This works once the project is installed, which you will do later in this lesson. Until then, Python cannot find the package (the subsection about the src layout explains why). `import travel_journal.storage` works too, but then you must write the full name each time. A package can also have **sub-packages**: folders inside it with their own `__init__.py`. Small projects rarely need them.
+Until you install the project later in this lesson, Python finds the package only from the `src` folder, so run this code there. From the project root it fails with `No module named 'travel_journal'` (the subsection about the src layout explains why). `import travel_journal.storage` works too, but then you must write the full name each time. A package can also have **sub-packages**: folders inside it with their own `__init__.py`. Small projects rarely need them.
 
 ### Absolute and relative imports
 
@@ -132,13 +133,7 @@ A relative import works only inside a package. If you run `cli.py` directly as a
 
 ### Running a package with python -m
 
-How do you start the journal? Running `python cli.py` breaks the relative import. Instead, run the package as a module with `-m` ("module"):
-
-```bash
-python -m travel_journal
-```
-
-Python imports the package and runs its `__main__.py` file. You will run this command from the project folder after you install the project, a few subsections below. Create the file now:
+Every program needs a place where it starts. For a package, that place is a file named `__main__.py`:
 
 ```python
 # file: src/travel_journal/__main__.py
@@ -154,6 +149,21 @@ The file only starts the program: all logic stays in `cli.py`. The `if __name__ 
 # file: src/travel_journal/__init__.py
 """A small travel journal."""
 ```
+
+How do you start the journal? Running `python cli.py` breaks the relative import. Instead, run the package as a module with `-m` ("module"): Python imports the package and runs its `__main__.py` file. The project is not installed yet, so for now run the command from the `src` folder:
+
+```bash
+cd src
+python -m travel_journal
+```
+
+Output:
+
+```text
+No trips yet.
+```
+
+`python -m` looks for the package in the current folder, and the package sits in `src`. From the project root you get `No module named travel_journal`. After you install the project (later in this lesson), the command works from the project root too.
 
 ### The src layout
 
@@ -172,7 +182,7 @@ travel-journal/
 └── tests/
 ```
 
-`pyproject.toml` describes the project (next subsection). `README.md` tells people what the project is. The `tests/` folder is empty for now, and lesson 2.15 fills it.
+`pyproject.toml` describes the project (next subsection). `README.md` tells people what the project is. Create it now in the project root, next to `src`: one line such as `# Travel journal` is enough, but the file must exist, or the installation fails (see "Common mistakes"). The `tests/` folder is empty for now, and lesson 2.15 fills it.
 
 Why the extra `src` folder? Python puts the **current folder** on the import path. If the package sat in the project's root, then `python` or your tests, started from the root, would import the code **from the folder**, even if the package was not installed. A project that works only from its own folder is a project that you have not really tested as an installed package. With the src layout, the package is not in the root, so Python cannot find it by accident. You must install it, and you always run the same code that your users get.
 
@@ -208,11 +218,11 @@ The `[project]` section holds the project's data:
 
 `[project.scripts]` creates a **command**. The line `journal = "travel_journal.cli:main"` means: when someone installs the project, create a command `journal` that calls the function `main` in the module `travel_journal.cli`. That is why `main()` has no parameters and reads the arguments itself.
 
-`[build-system]` says which tool builds the project when it is installed. This course uses `uv_build`, the builder of the tool `uv` (see below), but other builders, such as `hatchling` or `setuptools`, are common too. The exact version numbers in the file change over time.
+`[build-system]` says which tool builds the project when it is installed. This course uses `uv_build`, the builder of the tool `uv` (see below), but other builders, such as `hatchling` or `setuptools`, are common too. The exact version numbers in the file change over time. `uv_build` finds your package from `name`: it changes the hyphens to underscores, so `travel-journal` becomes `src/travel_journal/`. The name and the package folder must match.
 
 ### Installing your project in editable mode
 
-To use the project like any other package, install it into a virtual environment (lesson 1.02). Create and activate the environment in the project folder, then run pip with `-e` ("editable") and a dot for "the project in this folder":
+To use the project like any other package, install it into a virtual environment (lesson 1.02). Run these commands from the project root, the `travel-journal` folder with `pyproject.toml` in it. If you are still in the `src` folder from the previous step, go back to the project root first with `cd ..`. Then create and activate the environment, and run pip with `-e` ("editable") and a dot for "the project in this folder":
 
 ```bash
 python3 -m venv .venv
@@ -258,9 +268,36 @@ The command also accepts the file name: `journal other-trips.json`. If the file 
 
 ### uv: one tool for the whole project
 
-You created the environment, activated it and installed the project in separate steps. **uv** is a modern tool that does all of this, and is very fast. It manages the project's environment, its dependencies and the Python version. Install it by following the instructions at `docs.astral.sh/uv`, or with `pip install uv`. This lesson used uv 0.13, and its messages change between versions.
+You created the environment, activated it and installed the project in separate steps. **uv** is a modern tool that does all of this, and is very fast. It manages the project's environment, its dependencies and the Python version. This lesson used uv 0.13, and its messages change between versions.
 
-Create a new project with a package inside. Run the command in the folder where you keep your projects, not inside a project. If the `travel-journal` folder from above is there, rename or delete it first: uv will not create a project in a folder that already has one.
+**Install uv.** uv is a tool that you install globally on your machine, so you can use it in all your projects. Install it with its official installer. On macOS and Linux, run:
+
+```bash
+curl -LsSf https://astral.sh/uv/install.sh | sh
+```
+
+On macOS with Homebrew, `brew install uv` works too. On Windows, run this in PowerShell:
+
+```powershell
+powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
+```
+
+Then open a new terminal window, so that it finds the new `uv` command, and check the installation:
+
+```bash
+uv --version
+```
+
+The output is `uv` and a version number, for example `uv 0.13.5`. Don't install uv with `pip install uv`: outside a virtual environment, many computers have no `pip` command (`command not found: pip`), or they refuse to install packages into the system Python.
+
+**Choose where to create the project.** `uv init` creates a new project folder inside the current folder, so run it in the folder where you keep your projects, never inside a project. If you followed the previous subsections, you already have a `travel-journal` folder, and uv will not create a project where one exists. If the environment from the previous subsection is still active (you see `(.venv)` at the start of the prompt), leave it with `deactivate`. Then, starting from the old project root, give the old project another name:
+
+```bash
+cd ..
+mv travel-journal travel-journal-pip
+```
+
+Now create the new project with a package inside, and go into its folder:
 
 ```bash
 uv init --package --vcs none travel-journal
@@ -285,7 +322,7 @@ The main uv commands:
 
 - `uv run <command>` runs a command inside the project's environment. It creates the environment and installs the project first, if needed, so there is nothing to activate. Try `uv run travel-journal`.
 - `uv add <package>` adds a dependency: it updates `dependencies` in `pyproject.toml` and installs the package. For example, `uv add rich`.
-- `uv remove <package>` removes it again.
+- `uv remove <package>` removes a dependency: it deletes it from `dependencies` in `pyproject.toml` and uninstalls the package.
 - `uv sync` installs everything the project needs.
 
 After `uv add rich`, the file shows:
@@ -302,14 +339,23 @@ Poetry is another well-known tool with the same goals. It works in a similar way
 
 ### Putting it together
 
-Now you have the whole skeleton of the travel journal. With uv, you create it like this: run `uv init --package --vcs none travel-journal`, add the files `storage.py`, `cli.py` and `__main__.py` to `src/travel_journal/`, make the `pyproject.toml` from above, create an empty `tests` folder, and run these commands in the `travel-journal` folder:
+Now you have the whole skeleton of the travel journal. To finish the uv version, work in the `travel-journal` folder that `uv init` created: add the files `storage.py`, `cli.py` and `__main__.py` to `src/travel_journal/`, create an empty `tests` folder, and copy `trips.json` from `travel-journal-pip`.
+
+Then fix the command in `pyproject.toml`. uv wrote the command `travel-journal`, which calls the starter `main()` in `__init__.py`, but the journal's `main()` lives in `cli.py`. Replace the `[project.scripts]` section with the one from above:
+
+```toml
+[project.scripts]
+journal = "travel_journal.cli:main"
+```
+
+Now run the journal in both ways, in the `travel-journal` folder:
 
 ```bash
 uv run journal
 uv run python -m travel_journal
 ```
 
-Both print the three lines of the summary you saw earlier. Without a `trips.json` file in the folder, they print `No trips yet.`.
+`uv run journal` runs the `journal` command from `[project.scripts]`, and `uv run python -m travel_journal` runs the package's `__main__.py`. Both run inside the project's environment, and both print the three lines of the summary you saw earlier. Without a `trips.json` file in the folder, they print `No trips yet.`.
 
 Every project in this course from now on uses this shape. In lesson 2.15 you will test it. In boss level 2.B you will turn your Section 1 expense tracker into a package like this one, with tests and type hints.
 
@@ -421,6 +467,30 @@ SyntaxError: invalid syntax
 ```
 
 Python reads `travel-journal` as "travel minus journal". Name the folder `travel_journal`, and import it with the underscore. The project name in `pyproject.toml` may have a hyphen, but the folder inside `src` may not.
+
+**A project name that does not match the package folder.**
+
+```toml
+# file: pyproject.toml
+[project]
+name = "travel-jornal"
+```
+
+`pip install -e .` fails, and you'll see an error like this in its output:
+
+```text
+Error: Expected a Python module at: src/travel_jornal/__init__.py
+```
+
+`uv_build` looks for the package folder that matches `name`, and a typo sends it to a folder that does not exist. Fix `name` so that it matches the folder in `src`, with hyphens instead of underscores: `travel-journal` for `src/travel_journal/`.
+
+**Forgetting the README file.** `pyproject.toml` has the line `readme = "README.md"`, but the project root has no `README.md`. `pip install -e .` fails, and you'll see an error like this in its output:
+
+```text
+Error: failed to open file `/home/anna/travel-journal/README.md`: No such file or directory (os error 2)
+```
+
+The builder reads the file named in `readme` and stops if it is missing. Create `README.md` in the project root, next to `pyproject.toml`. (The path in the message is the path to your project. It differs on your computer.)
 
 **Committing the wrong files.** Commit `pyproject.toml` and `uv.lock`, but not `.venv`. The environment is large and specific to your computer. The lock file is small, and it is what lets other people rebuild the same environment.
 
