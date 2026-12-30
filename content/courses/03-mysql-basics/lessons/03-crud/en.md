@@ -593,8 +593,8 @@ UPDATE trips SET cost = 0;
 Output:
 
 ```text
-Query OK, 11 rows affected
-Rows matched: 11  Changed: 11  Warnings: 0
+Query OK, 10 rows affected
+Rows matched: 10  Changed: 10  Warnings: 0
 ```
 
 All ten costs are now `0.00`, and there is no undo. Run `seed-trips.sql` to get your data back. In a real database, you would need a backup. That is why you run the `SELECT` first.
